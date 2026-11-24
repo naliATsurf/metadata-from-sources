@@ -1,0 +1,562 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000008",
+   "curie": "UO:1000008",
+   "label": [
+    "meter based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.90472,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000094",
+   "curie": "UO:0000094",
+   "label": [
+    "meter per second"
+   ],
+   "synonym": [
+    "m/s",
+    "metre per second"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A speed/velocity unit which is equal to the speed of an object traveling 1 meter distance in one second.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.894947,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000060",
+    "http://purl.obolibrary.org/obo/UO_1000094"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000008",
+   "curie": "UO:0000008",
+   "label": [
+    "meter"
+   ],
+   "synonym": [
+    "m",
+    "metre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A length unit which is equal to the length of the path traveled by light in vacuum during a time interval of 1/299 792 458 of a second.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "BIPM:BIPM",
+        "NIST:NIST"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.870776,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_0000045",
+    "http://purl.obolibrary.org/obo/UO_1000008"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010045",
+   "curie": "UO:0010045",
+   "label": [
+    "metric cup"
+   ],
+   "synonym": [
+    "C"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A metric cup is a unit of measurement of volume widely used in cooking recipes and pharmaceutic prescriptions. It equals a 250mL volume.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Cooking_weights_and_measures"
+      }
+     ]
+    }
+   ],
+   "score": 0.843887,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000094",
+   "curie": "UO:1000094",
+   "label": [
+    "meter per second based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.843787,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000060"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000077",
+   "curie": "UO:0000077",
+   "label": [
+    "meter per second per second"
+   ],
+   "synonym": [
+    "m/s^[2]",
+    "metre per second per second"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An acceleration unit which is equal to the acceleration an object changing its velocity by 1meter/s over a time period that equals one second.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.840252,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000048",
+    "http://purl.obolibrary.org/obo/UO_1000077"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010040",
+   "curie": "UO:0010040",
+   "label": [
+    "teaspoon"
+   ],
+   "synonym": [
+    "metric teaspoon",
+    "tsp"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A metric teaspoon is a unit of measurement of volume widely used in cooking recipes and pharmaceutic prescriptions. It equals a 5mL volume.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Teaspoon"
+      }
+     ]
+    }
+   ],
+   "score": 0.832496,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095",
+    "http://purl.obolibrary.org/obo/UO_1010040"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010042",
+   "curie": "UO:0010042",
+   "label": [
+    "tablespoon"
+   ],
+   "synonym": [
+    "metric tablespoon",
+    "tbsp"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A metric tablespoon is a unit of measurement of volume widely used in cooking recipes and pharmaceutic prescriptions. It equals a 15mL volume.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Tablespoon"
+      }
+     ]
+    }
+   ],
+   "score": 0.830564,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000077",
+   "curie": "UO:1000077",
+   "label": [
+    "meter per second per second based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.80612,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000048"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000264",
+   "curie": "UO:0000264",
+   "label": [
+    "siemens"
+   ],
+   "synonym": [
+    "A V^-1",
+    "S",
+    "mho"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An electrical conduction unit which is equal to A/V.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.773173,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000261",
+    "http://purl.obolibrary.org/obo/UO_0000262",
+    "http://purl.obolibrary.org/obo/UO_1000264"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010005",
+   "curie": "UO:0010005",
+   "label": [
+    "millimeters per day"
+   ],
+   "synonym": [
+    "mm/day"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A speed/velocity unit which is equal to the speed of an object traveling 1 millimeter distance in one day.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOB:LKSR"
+      }
+     ]
+    }
+   ],
+   "score": 0.77053,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000060"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000062",
+   "curie": "UO:0000062",
+   "label": [
+    "molar"
+   ],
+   "synonym": [
+    "M"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit of concentration which expresses a concentration of 1 mole of solute per liter of solution (mol/L).",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.766301,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000061",
+    "http://purl.obolibrary.org/obo/UO_1000062"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000016",
+   "curie": "UO:0000016",
+   "label": [
+    "millimeter"
+   ],
+   "synonym": [
+    "millimetre",
+    "mm"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A length unit which is equal to one thousandth of a meter or 10^[-3] m.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.766205,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_1000008"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000235",
+   "curie": "UO:0000235",
+   "label": [
+    "megabyte"
+   ],
+   "synonym": [
+    "MB"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An information unit which is equal to 1000 kB.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.764143,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000231",
+    "http://purl.obolibrary.org/obo/UO_1000233"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000028",
+   "curie": "UO:0000028",
+   "label": [
+    "millisecond"
+   ],
+   "synonym": [
+    "ms"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A time unit which is equal to one thousandth of a second or 10^[-3] s.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.763549,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000003",
+    "http://purl.obolibrary.org/obo/UO_1000010"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010017",
+   "curie": "UO:0010017",
+   "label": [
+    "mile"
+   ],
+   "synonym": [
+    "mi"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A length unit which is equal to 1,609.344 metres, or 8 furlongs.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikpiedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.762367,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_0000045",
+    "http://purl.obolibrary.org/obo/UO_1010017"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000013",
+   "curie": "UO:0000013",
+   "label": [
+    "mole"
+   ],
+   "synonym": [
+    "mol"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A substance unit which is equal to the amount of substance of a molecular system which contains as many elementary entities as there are atoms in 0.012 kilogram of carbon 12.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "BIPM:BIPM",
+        "NIST:NIST"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.76097,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000006",
+    "http://purl.obolibrary.org/obo/UO_0000045",
+    "http://purl.obolibrary.org/obo/UO_1000013"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1010017",
+   "curie": "UO:1010017",
+   "label": [
+    "mile based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.760397,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000247",
+   "curie": "UO:0000247",
+   "label": [
+    "millivolt"
+   ],
+   "synonym": [
+    "mV"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An electric potential difference unit which is equal to one thousandth of a volt or 10^[-3] V.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.758136,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000217",
+    "http://purl.obolibrary.org/obo/UO_1000218"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000017",
+   "curie": "UO:0000017",
+   "label": [
+    "micrometer"
+   ],
+   "synonym": [
+    "micrometre",
+    "micron",
+    "um"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A length unit which is equal to one millionth of a meter or 10^[-6] m.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.753708,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_1000008"
+   ]
+  }
+ ]
+}

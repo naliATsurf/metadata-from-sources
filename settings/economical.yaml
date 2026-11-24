@@ -1,0 +1,7 @@
+# Fewer, larger model calls: for iterating on a large bundle, when a missed passage or a
+# less independent answer is an acceptable price. Like every profile, it builds on
+# default.yaml and holds only what it changes.
+thresholds:
+  router_max_fields_per_call: 80       # 40: more fields per judge call
+  router_read_all_max_passages: 3      # 10: BM25 narrows each field's passages sooner
+  catalog_prose_read_k: 2              # 3: fewer chunks of a long document per column

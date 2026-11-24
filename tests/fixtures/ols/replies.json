@@ -1,0 +1,47 @@
+{
+ "https://www.ebi.ac.uk/ols4/api/ontologies/envo?": {
+  "file": "00.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?allChildrenOf=http://purl.obolibrary.org/obo/ENVO_00000428&fieldList=iri,label,obo_id,synonym,description&local=true&ontology=envo&q=freshwater river&queryFields=label,synonym&rows=10&type=class": {
+  "file": "01.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/envo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=freshwater river&size=20": {
+  "file": "02.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?allChildrenOf=http://purl.obolibrary.org/obo/ENVO_00000428&fieldList=iri,label,obo_id,synonym,description&local=true&ontology=envo&q=terrestrial&queryFields=label,synonym&rows=10&type=class": {
+  "file": "03.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/envo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=terrestrial&size=20": {
+  "file": "04.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?fieldList=iri,label,obo_id,synonym,description&local=true&ontology=envo&q=freshwater river&queryFields=label,synonym&rows=10&type=class": {
+  "file": "05.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/ontologies/uo?": {
+  "file": "06.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?fieldList=iri,label,obo_id,synonym,description&local=true&ontology=uo&q=ppm&queryFields=label,synonym&rows=10&type=class": {
+  "file": "09.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/uo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=ppm&size=20": {
+  "file": "10.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?fieldList=iri,label,obo_id,synonym,description&local=true&ontology=uo&q=meter&queryFields=label,synonym&rows=10&type=class": {
+  "file": "11.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/uo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=meter&size=20": {
+  "file": "12.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?fieldList=iri,label,obo_id,synonym,description&local=true&ontology=uo&q=kPa&queryFields=label,synonym&rows=10&type=class": {
+  "file": "13.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/uo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=kPa&size=20": {
+  "file": "14.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/search?fieldList=iri,label,obo_id,synonym,description&local=true&ontology=uo&q=°C&queryFields=label,synonym&rows=10&type=class": {
+  "file": "15.json"
+ },
+ "https://www.ebi.ac.uk/ols4/api/v2/ontologies/uo/classes/llm_search?isDefiningOntology=true&model=llama-embed-nemotron-8b_pca512&q=°C&size=20": {
+  "file": "16.json"
+ }
+}

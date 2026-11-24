@@ -1,0 +1,587 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000027",
+   "curie": "UO:0000027",
+   "label": [
+    "degree Celsius"
+   ],
+   "synonym": [
+    "C"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A temperature unit which is equal to one kelvin degree. However, they have their zeros at different points. The centigrade scale has its zero at 273.15 K.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.793174,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000005",
+    "http://purl.obolibrary.org/obo/UO_1000027"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000005",
+   "curie": "UO:0000005",
+   "label": [
+    "temperature unit"
+   ],
+   "synonym": [
+    "temperature derived unit"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit which is a standard measure of the average kinetic energy of the particles in a sample of matter.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.789933,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000027",
+   "curie": "UO:1000027",
+   "label": [
+    "degree Celsius based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.788237,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000005"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000298",
+   "curie": "UO:0000298",
+   "label": [
+    "centi"
+   ],
+   "synonym": [
+    "10^[-2]",
+    "c"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A prefix in the metric system denoting a factor of one hundredth.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UO:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.771686,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000046"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000326",
+   "curie": "UO:0000326",
+   "label": [
+    "centiMorgan"
+   ],
+   "synonym": [
+    "cM"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit used to express distances on a genetic map. In genetic mapping, distances between markers are determined by measuring the rate of meiotic recombination between them, which increases proportionately with the distance separating them. A cM is defined as the length of an interval in which there is a 1% probability of recombination. On the average, 1 cM is roughly equivalent to 1 megabase (Mb) of DNA, although this can vary widely due to hot and cold spots of recombination.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "http://www.ncbi.nlm.nih.gov/SCIENCE96/Glossary.html"
+      }
+     ]
+    }
+   ],
+   "score": 0.770639,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010037",
+   "curie": "UO:0010037",
+   "label": [
+    "hundredweight"
+   ],
+   "synonym": [
+    "cwt"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An imperial mass unit which is equivalent to 50.802,345,44 kilograms, 112 pounds, or 8 stone.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.762887,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000002",
+    "http://purl.obolibrary.org/obo/UO_1010037"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000327",
+   "curie": "UO:0000327",
+   "label": [
+    "centiRay"
+   ],
+   "synonym": [
+    "cR"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit of genetic map distance defined corresponding to an interval in which there is a 1% probability of X-irradiation induced breakage. To be completely specified, the unit must be qualified by the radiation in dosage in rads (e.g. cR8000), because this determines the actual breakage probability.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "http://www.ncbi.nlm.nih.gov/SCIENCE96/Glossary.html"
+      }
+     ]
+    }
+   ],
+   "score": 0.76286,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010045",
+   "curie": "UO:0010045",
+   "label": [
+    "metric cup"
+   ],
+   "synonym": [
+    "C"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A metric cup is a unit of measurement of volume widely used in cooking recipes and pharmaceutic prescriptions. It equals a 250mL volume.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Cooking_weights_and_measures"
+      }
+     ]
+    }
+   ],
+   "score": 0.757535,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000220",
+   "curie": "UO:0000220",
+   "label": [
+    "coulomb"
+   ],
+   "synonym": [
+    "C"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An electrical charge unit which is equal to the amount of charge transferred by a current of 1 ampere in 1 second.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "WordNet:WordNet"
+      }
+     ]
+    }
+   ],
+   "score": 0.757535,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000219",
+    "http://purl.obolibrary.org/obo/UO_1000220"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000096",
+   "curie": "UO:0000096",
+   "label": [
+    "cubic meter"
+   ],
+   "synonym": [
+    "cubic metre",
+    "m^[3]"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A volume unit which is equal to the volume of a cube with edges one meter in length. One cubic meter equals to 1000 liters.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.75605,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095",
+    "http://purl.obolibrary.org/obo/UO_1000096"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000014",
+   "curie": "UO:0000014",
+   "label": [
+    "candela"
+   ],
+   "synonym": [
+    "cd"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A luminous intensity unit which equal to the luminous intensity, in a given direction, of a source that emits monochromatic radiation of frequency 540 x 1012 hertz and that has a radiant intensity in that direction of 1/683 watt per steradian.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "BIPM:BIPM",
+        "NIST:NIST"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.752304,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000007",
+    "http://purl.obolibrary.org/obo/UO_0000045",
+    "http://purl.obolibrary.org/obo/UO_0000157",
+    "http://purl.obolibrary.org/obo/UO_1000014"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010055",
+   "curie": "UO:0010055",
+   "label": [
+    "centigray"
+   ],
+   "synonym": [
+    "cGy"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An absorbed dose unit which is equal to 0.01 gray (Gy)",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.749363,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000127",
+    "http://purl.obolibrary.org/obo/UO_0000129",
+    "http://purl.obolibrary.org/obo/UO_1000134"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010021",
+   "curie": "UO:0010021",
+   "label": [
+    "cable"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A maritime length unit which is equal to 608 feet, 100 fathoms, or 185.3184 metres",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikpiedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.748253,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_0010019",
+    "http://purl.obolibrary.org/obo/UO_1010019",
+    "http://purl.obolibrary.org/obo/UO_1010021"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010061",
+   "curie": "UO:0010061",
+   "label": [
+    "centigray per minute"
+   ],
+   "synonym": [
+    "cGy/min"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A derived absorbed dose unit which is equal to one centigray absorbed per minute.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.746599,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000127",
+    "http://purl.obolibrary.org/obo/UO_0000129",
+    "http://purl.obolibrary.org/obo/UO_1010060"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000195",
+   "curie": "UO:0000195",
+   "label": [
+    "degree Fahrenheit"
+   ],
+   "synonym": [
+    "F"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A temperature unit which is equal to 5/9ths of a kelvin. Negative 40 degrees Fahrenheit is equal to negative 40 degrees Celsius.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.746346,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000005",
+    "http://purl.obolibrary.org/obo/UO_1000195"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000097",
+   "curie": "UO:0000097",
+   "label": [
+    "cubic centimeter"
+   ],
+   "synonym": [
+    "cc",
+    "cm^3",
+    "cubic centimetre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A volume unit which is equal to one millionth of a cubic meter or 10^[-9] m^[3], or to 1 ml.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.743201,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095",
+    "http://purl.obolibrary.org/obo/UO_1000097"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010077",
+   "curie": "UO:0010077",
+   "label": [
+    "PCR quantification cycle"
+   ],
+   "synonym": [
+    "Ct"
+   ],
+   "definition": [
+    "A count unit of how many Polymerase Chain Reaction (PCR) cycles it took to detect a real signal from a sample. Equivalent to the PCR cycle number at which a sample's reaction curve intersects the threshold line."
+   ],
+   "score": 0.741209,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_0000189"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000015",
+   "curie": "UO:0000015",
+   "label": [
+    "centimeter"
+   ],
+   "synonym": [
+    "centimetre",
+    "cm"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A length unit which is equal to one hundredth of a meter or 10^[-2] m.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.738903,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000001",
+    "http://purl.obolibrary.org/obo/UO_1000008"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000100",
+   "curie": "UO:0000100",
+   "label": [
+    "cubic decimeter"
+   ],
+   "synonym": [
+    "cubic decimetre",
+    "dm^[3]"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A volume unit which is equal to one thousand of a cubic meter or 10^[-3] m^[3], or to 1 L.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.736017,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000095",
+    "http://purl.obolibrary.org/obo/UO_1000100"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000090",
+   "curie": "UO:0000090",
+   "label": [
+    "cubic centimeter per mole"
+   ],
+   "synonym": [
+    "cm^[3]/mol",
+    "cubic centimetre per mole"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A molar volume unit which is equal to 1 cubic centimeter occupied by one mole of a substance in the form of a solid, liquid, or gas.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.726467,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000056",
+    "http://purl.obolibrary.org/obo/UO_0000095",
+    "http://purl.obolibrary.org/obo/UO_1000090"
+   ]
+  }
+ ]
+}

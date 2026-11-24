@@ -1,0 +1,41 @@
+{$SERVER_NAME} {
+	encode zstd gzip
+
+	request_body {
+		max_size 50MB
+	}
+
+	# Authentik, the login service (docs/deployment/accounts.md). Its pages are reachable
+	# without a login: they are where one logs in, registers and resets a password.
+	# Its admin and user pages end in a slash, and without one are Not Found.
+	@authentik_page_without_slash path_regexp ^/auth(/if/(admin|user))?$
+	redir @authentik_page_without_slash {path}/
+
+	handle /auth/* {
+		reverse_proxy authentik-server:9000
+	}
+	handle /outpost.goauthentik.io/* {
+		reverse_proxy authentik-server:9000
+	}
+
+	# Everything else, the app and the documentation, needs a login: Caddy asks
+	# Authentik about every request and sends a visitor without a session to log in.
+	handle {
+		forward_auth authentik-server:9000 {
+			uri /outpost.goauthentik.io/auth/caddy
+			copy_headers X-Authentik-Username X-Authentik-Name X-Authentik-Email X-Authentik-Groups
+			trusted_proxies private_ranges
+		}
+
+		redir /docs /docs/
+
+		handle_path /docs/* {
+			root * /srv/docs
+			file_server
+		}
+
+		handle {
+			reverse_proxy metadata-demo:8501
+		}
+	}
+}

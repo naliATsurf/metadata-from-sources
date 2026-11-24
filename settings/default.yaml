@@ -1,0 +1,6 @@
+# The profile used when no other is chosen, and the one every other profile builds on:
+# the choices every run shares. What is not set here keeps its built-in default, which
+# settings/template.yaml lists. An endpoint is chosen by name and defined in .env.
+llm:
+  endpoint: gratis                          # every role, unless it names its own
+  model: Qwen/Qwen2.5-VL-32B-Instruct-AWQ

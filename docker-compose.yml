@@ -1,0 +1,136 @@
+# The demo, behind a login (docs/deployment/). Caddy serves the site; Authentik decides
+# who may see it, and is itself served by Caddy under /auth/.
+
+# What the Authentik server and worker both read. Each is passed by name, so the app's
+# own keys in .env never reach them.
+x-authentik-environment: &authentik-environment
+  AUTHENTIK_SECRET_KEY: ${AUTHENTIK_SECRET_KEY:?Set AUTHENTIK_SECRET_KEY in .env; see docs/deployment/setup.md}
+  AUTHENTIK_POSTGRESQL__HOST: authentik-postgresql
+  AUTHENTIK_POSTGRESQL__NAME: authentik
+  AUTHENTIK_POSTGRESQL__USER: authentik
+  AUTHENTIK_POSTGRESQL__PASSWORD: ${AUTHENTIK_DB_PASSWORD:?Set AUTHENTIK_DB_PASSWORD in .env; see docs/deployment/setup.md}
+  AUTHENTIK_WEB__PATH: /auth/
+  # The first admin, akadmin: read on the first start only.
+  AUTHENTIK_BOOTSTRAP_EMAIL: ${AUTHENTIK_BOOTSTRAP_EMAIL:?Set AUTHENTIK_BOOTSTRAP_EMAIL in .env, the first admin's address}
+  AUTHENTIK_BOOTSTRAP_PASSWORD: ${AUTHENTIK_BOOTSTRAP_PASSWORD:-}
+  # Who sends the approval and password-reset emails.
+  AUTHENTIK_EMAIL__HOST: ${AUTHENTIK_EMAIL__HOST:-}
+  AUTHENTIK_EMAIL__PORT: ${AUTHENTIK_EMAIL__PORT:-587}
+  AUTHENTIK_EMAIL__USERNAME: ${AUTHENTIK_EMAIL__USERNAME:-}
+  AUTHENTIK_EMAIL__PASSWORD: ${AUTHENTIK_EMAIL__PASSWORD:-}
+  AUTHENTIK_EMAIL__USE_TLS: ${AUTHENTIK_EMAIL__USE_TLS:-true}
+  AUTHENTIK_EMAIL__USE_SSL: ${AUTHENTIK_EMAIL__USE_SSL:-false}
+  AUTHENTIK_EMAIL__FROM: ${AUTHENTIK_EMAIL__FROM:-}
+  # Nothing is sent to Authentik's own servers.
+  AUTHENTIK_DISABLE_UPDATE_CHECK: "true"
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"
+  # Read by the blueprint (authentik/blueprints/access-control.yaml) for the site's address.
+  SERVER_NAME: ${SERVER_NAME:?Set SERVER_NAME in .env to your public domain}
+
+x-authentik-image: &authentik-image ghcr.io/goauthentik/server:2026.8.3
+
+services:
+  # The two images built here are named, so images built on another computer and loaded
+  # on the server run as they are, with `up --no-build` (docs/deployment/images.md).
+  metadata-demo:
+    image: metadata-from-sources-demo
+    build:
+      context: .
+      target: demo
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Each user's own workspace, deleted at log-out: the server is shared, so nobody
+      # sees another's files. Here rather than in .env, which `make demo` reads too: run
+      # on your own computer, without the login, the workspace is data/.
+      METASOURCE_WORKSPACE_PER_SESSION: "true"
+      # Where a user's saved data storage is kept, encrypted: a volume, so it
+      # outlives the container. The app trusts the login's username only because
+      # its port is not published: every request comes through Caddy and the login.
+      METASOURCE_CONNECTIONS_DIR: /var/lib/metasource/connections
+      # The key it is encrypted with, made by the app the first time one is saved: in
+      # a volume of its own, so a copy of the saved storage alone does not open it.
+      # METASOURCE_CONNECTIONS_KEY in .env, when set, is used instead.
+      METASOURCE_CONNECTIONS_KEY_FILE: /var/lib/metasource/key/connections.key
+    expose:
+      - "8501"
+    volumes:
+      - metasource_connections:/var/lib/metasource/connections
+      - metasource_key:/var/lib/metasource/key
+
+  caddy:
+    # Caddy with the built documentation inside (see the Dockerfile's proxy stage).
+    image: metadata-from-sources-proxy
+    build:
+      context: .
+      target: proxy
+    restart: unless-stopped
+    depends_on:
+      - metadata-demo
+      - authentik-server
+    environment:
+      SERVER_NAME: ${SERVER_NAME:?Set SERVER_NAME in .env to your public domain}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  authentik-postgresql:
+    image: docker.io/library/postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: authentik
+      POSTGRES_USER: authentik
+      POSTGRES_PASSWORD: ${AUTHENTIK_DB_PASSWORD:?Set AUTHENTIK_DB_PASSWORD in .env; see docs/deployment/setup.md}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d authentik -U authentik"]
+      interval: 30s
+      retries: 5
+      start_period: 20s
+      timeout: 5s
+    volumes:
+      - authentik_database:/var/lib/postgresql/data
+
+  authentik-server:
+    image: *authentik-image
+    command: server
+    restart: unless-stopped
+    shm_size: 512mb
+    depends_on:
+      authentik-postgresql:
+        condition: service_healthy
+    environment: *authentik-environment
+    expose:
+      - "9000"
+    volumes:
+      - authentik_data:/data
+      - ./authentik/blueprints:/blueprints/metadata-from-sources:ro
+      - ./authentik/templates:/templates:ro
+
+  authentik-worker:
+    # Without the Docker socket Authentik's reference setup gives it: the only outpost is
+    # the one embedded in the server, which needs no containers managed.
+    image: *authentik-image
+    command: worker
+    restart: unless-stopped
+    shm_size: 512mb
+    depends_on:
+      authentik-postgresql:
+        condition: service_healthy
+    environment: *authentik-environment
+    volumes:
+      - authentik_data:/data
+      - ./authentik/blueprints:/blueprints/metadata-from-sources:ro
+      - ./authentik/templates:/templates:ro
+
+volumes:
+  metasource_connections:
+  metasource_key:
+  caddy_data:
+  caddy_config:
+  authentik_database:
+  authentik_data:

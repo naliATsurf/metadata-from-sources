@@ -1,0 +1,554 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000169",
+   "curie": "UO:0000169",
+   "label": [
+    "parts per million"
+   ],
+   "synonym": [
+    "10^[-6]",
+    "ppm"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1,000,000 regardless of the units of measure used as long as they are the same or 1 part in 10^[6].",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.895169,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000169"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000170",
+   "curie": "UO:0000170",
+   "label": [
+    "parts per billion"
+   ],
+   "synonym": [
+    "10^[-9]",
+    "ppb"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1,000,000,000 regardless of the units of measure as long as they are the same or 1 part in 10^[9].",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.846272,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000170"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000172",
+   "curie": "UO:0000172",
+   "label": [
+    "parts per quadrillion"
+   ],
+   "synonym": [
+    "10^[-15]",
+    "ppq"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1,000,000,000,000 regardless of the units of measure used as long as they are the same or 1 part in 10^[15].",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.83613,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000172"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000167",
+   "curie": "UO:0000167",
+   "label": [
+    "parts per hundred"
+   ],
+   "synonym": [
+    "10^[-2]",
+    "pph"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 100 regardless of the units of measure as long as they are the same.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.824135,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000167"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000242",
+   "curie": "UO:0000242",
+   "label": [
+    "pixels per inch"
+   ],
+   "synonym": [
+    "pixel density",
+    "ppi"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A spatial resolution unit which is a standard measure of the resolution of a computer display, related to the size of the display in inches and the total number of pixels in the horizontal and vertical directions.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.822589,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000231",
+    "http://purl.obolibrary.org/obo/UO_0000236",
+    "http://purl.obolibrary.org/obo/UO_0000239",
+    "http://purl.obolibrary.org/obo/UO_1000242"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000168",
+   "curie": "UO:0000168",
+   "label": [
+    "parts per thousand"
+   ],
+   "synonym": [
+    "10^[-3]",
+    "ppth"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1000 regardless of the units of measure as long as they are the same.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.817006,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000168"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000042",
+   "curie": "UO:0000042",
+   "label": [
+    "picomole"
+   ],
+   "synonym": [
+    "pmol"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A substance unit equal to 10^[-12] mol.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.792826,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000006",
+    "http://purl.obolibrary.org/obo/UO_1000013"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000169",
+   "curie": "UO:1000169",
+   "label": [
+    "parts per million based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.791592,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000171",
+   "curie": "UO:0000171",
+   "label": [
+    "parts per trillion"
+   ],
+   "synonym": [
+    "10^[-12]",
+    "ppt"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1,000,000,000 regardless of the units of measure used as long as they are the same or 1 part in 10^[12].",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.760946,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_1000171"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000170",
+   "curie": "UO:1000170",
+   "label": [
+    "parts per billion based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.754332,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000066",
+   "curie": "UO:0000066",
+   "label": [
+    "picomolar"
+   ],
+   "synonym": [
+    "pM"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit of molarity which is equal to 10^[-12] M.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.752703,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000061",
+    "http://purl.obolibrary.org/obo/UO_1000062"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010054",
+   "curie": "UO:0010054",
+   "label": [
+    "picoampere"
+   ],
+   "synonym": [
+    "pA"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An electric current unit current which is equal to one trillionth of an ampere or 10^[-12] A.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOB:LTS"
+      }
+     ]
+    }
+   ],
+   "score": 0.750248,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000004",
+    "http://purl.obolibrary.org/obo/UO_1000011"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000040",
+   "curie": "UO:0000040",
+   "label": [
+    "millimole"
+   ],
+   "synonym": [
+    "mmol"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A substance unit equal to a thousandth of a mol or 10^[-3] mol.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.749386,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000006",
+    "http://purl.obolibrary.org/obo/UO_1000013"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010052",
+   "curie": "UO:0010052",
+   "label": [
+    "pounds per square inch"
+   ],
+   "synonym": [
+    "lbf/in^[2]",
+    "psi"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A pressure unit which is equal to 6894.757 pascal.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.747803,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000109"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010070",
+   "curie": "UO:0010070",
+   "label": [
+    "picogram per milliliter"
+   ],
+   "synonym": [
+    "pg/mL"
+   ],
+   "definition": [
+    "A gram per milliliter unit which is equal to one picogram per one milliliter."
+   ],
+   "score": 0.746712,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000052",
+    "http://purl.obolibrary.org/obo/UO_0000182",
+    "http://purl.obolibrary.org/obo/UO_1000173"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000243",
+   "curie": "UO:0000243",
+   "label": [
+    "pixels per millimeter"
+   ],
+   "synonym": [
+    "pixels per millimetre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A spatial resolution unit which is a standard measure of the number of pixels in one millimeter length or width of a digital image divided by the physical length or width of a printed image.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.74597,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000231",
+    "http://purl.obolibrary.org/obo/UO_0000236",
+    "http://purl.obolibrary.org/obo/UO_0000239",
+    "http://purl.obolibrary.org/obo/UO_1000243"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000171",
+   "curie": "UO:1000171",
+   "label": [
+    "parts per trillion based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.745339,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010034",
+   "curie": "UO:0010034",
+   "label": [
+    "pound"
+   ],
+   "synonym": [
+    "lb"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An imperial mass unit which is equivalent to 453.592,37 grams.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.744699,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000002",
+    "http://purl.obolibrary.org/obo/UO_1010034"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000168",
+   "curie": "UO:1000168",
+   "label": [
+    "parts per thousand based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.74463,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000166",
+    "http://purl.obolibrary.org/obo/UO_0000186"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000166",
+   "curie": "UO:0000166",
+   "label": [
+    "parts per notation unit"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A dimensionless concentration notation which describes the amount of one substance in another. It is the ratio of the amount of the substance of interest to the amount of that substance plus the amount of the substance.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.743506,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000186"
+   ]
+  }
+ ]
+}

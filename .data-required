@@ -1,0 +1,6 @@
+data/
+logs/
+.env
+eval/data
+docs/development/logs
+docs/development/paper

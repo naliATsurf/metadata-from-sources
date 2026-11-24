@@ -1,0 +1,15 @@
+{
+ "response": {
+  "docs": [
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01000253",
+    "synonym": [],
+    "description": [
+     "A freshwater river ecosystem which is in its climactic successional state."
+    ],
+    "label": "freshwater river biome",
+    "obo_id": "ENVO:01000253"
+   }
+  ]
+ }
+}

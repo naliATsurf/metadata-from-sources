@@ -1,0 +1,4 @@
+{% autoescape off %}{{ key_value.name }} ({{ key_value.email }}) asked for an account on Metadata from sources, as {{ key_value.username }}.
+
+To approve it, log in to Authentik as an admin, open Directory > Users, select the user and click Activate. Until then the account cannot log in.
+{% endautoescape %}

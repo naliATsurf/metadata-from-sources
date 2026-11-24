@@ -1,0 +1,200 @@
+# The standard written for the sample deposit in data/quickstart/dataset, and the default.
+#
+# Its fields are chosen so that every part of the path has something to do and every
+# outcome is visible in one run: narrative fields answered by the README and the article,
+# structural fields computed by a tool, fields whose opaque columns must be resolved
+# through the codebook, the sites workbook's legend or the README's shorthand, fields
+# answered by the *other* table, a field whose sources disagree about its units, a field
+# whose column holds several values, and a required field the deposit states nowhere.
+#
+# And every kind of field a standard can declare: values read in what a column is, a
+# controlled vocabulary, a field that applies only to some datasets, a property that
+# repeats, and fields looked up after extraction — species and a country linked to their
+# entries in public registries, the ranks and the continent above them filled from those
+# entries, and habitats and units linked to ontology terms.
+#
+# Two documents, so some fields are stated in more than one passage: the README and
+# article.pdf, the accompanying article, both state the title and agree; both state the
+# licence and disagree. The README states the funding across two sentences, the funder
+# in one and the grant in the next.
+name: quickstart
+
+vocabularies:
+  ENVO: {url: https://www.ebi.ac.uk/ols4/ontologies/envo, note: environments and habitats}
+  UO: {url: https://www.ebi.ac.uk/ols4/ontologies/uo, note: units of measurement}
+
+groups:
+  taxonomy:
+    description: The species the dataset records, and the ranks above them
+    registry: [catalogue_of_life, ncbi_taxonomy]
+  geography: Where the samples were taken
+  assay:
+    description: What was measured on the animals, and how
+  acclimation:
+    description: The conditions the animals were acclimated to before the assay
+    applies_when: {acclimated: true}
+  condition:
+    description: >-
+      A condition the animals were kept or tested in: the holding before the assay, or
+      the assay itself, in a phase of the sampling programme
+    repeats: true
+    identified_by: [condition_label, condition_phase]
+    records_from_data: {condition_label: test}
+
+fields:
+  # Narrative — stated in the README; the title and the licence in the article too.
+  title:
+    type: str
+    required: true
+    description: Title of the dataset
+  abstract:
+    type: str
+    description: A prose summary of what the dataset contains and why
+  methods:
+    type: str
+    description: How the data was collected
+  creator:
+    type: str
+    description: The person or organisation responsible for the dataset
+  funding:
+    type: str
+    description: Funding source and grant reference, if any
+  license:
+    type: str
+    description: The licence under which the data may be reused
+
+  # Required, and stated nowhere in the deposit: the gap the record must report rather
+  # than fill.
+  doi:
+    type: str
+    required: true
+    description: The dataset's persistent identifier, as a DOI
+
+  # Structural — computed from the data by a tool.
+  record_count:
+    type: int
+    description: The number of measurement records in the data
+  site_count:
+    type: int
+    description: The number of sampling sites the data covers
+    group: geography
+  variables:
+    type: list[str]
+    description: The names of the measured variables in the data
+  spatial_coverage:
+    type: dict[str, float]
+    description: >-
+      Geographic bounding box with keys min_lat, min_lon, max_lat, max_lon; requires
+      identifying the latitude and longitude columns
+    group: geography
+  temporal_coverage:
+    type: str
+    description: The time period the samples span, from and to date
+
+  # Columns whose names say nothing until they are resolved.
+  taxa_recorded:
+    type: list[str]
+    description: Every taxon the dataset records
+    group: taxonomy
+  habitats_sampled:
+    type: list[str]
+    description: >-
+      Every habitat class the sampling sites fall into; answered by the site table
+      rather than the measurements
+    group: geography
+    link_to: {vocabulary: ENVO}
+  thermal_limit_units:
+    type: str
+    description: >-
+      The units the critical thermal maximum is recorded in, as the documentation
+      states them; the data dictionary's claim disagrees and is contradicted by the
+      values themselves
+    group: assay
+    link_to: {vocabulary: UO}
+  sampling_phase:
+    type: str
+    description: The phase of the sampling programme each sample belongs to
+
+  # Read in what a column is: the data dictionary's row for it, not its values.
+  species:
+    type: list[str]
+    description: The scientific name of every species recorded
+    note: >-
+      The full name, genus and species, such as Gammarus duebeni, not the six-letter
+      code the data uses; the data dictionary gives the name each code stands for.
+    group: taxonomy
+    link_to: true
+  body_mass_units:
+    type: str
+    description: The unit each individual's wet mass is recorded in
+    group: assay
+    link_to: {vocabulary: UO}
+
+  # Looked up after extraction: a part of the entry another field's value is linked to.
+  families:
+    type: list[str]
+    description: The family of every species recorded
+    group: taxonomy
+    fill_from: {field: species, take: family}
+  country:
+    type: str
+    description: The country the sampling sites are in
+    group: geography
+    link_to: geonames
+  continent:
+    type: str
+    description: The continent the sampling sites are on
+    group: geography
+    fill_from: {field: country, take: continent}
+
+  # A controlled vocabulary: the sources state two of these terms and mean the third.
+  traits_measured:
+    type: list[str]
+    description: What the dataset measures on the animals
+    group: assay
+    values:
+      thermal_tolerance: the highest temperature an animal withstands, such as its critical thermal maximum
+      body_mass: the mass of an individual
+      abundance: the number of individuals in a sample
+
+  # Applies only when the animals were acclimated, which the article says they were not.
+  acclimated:
+    type: bool
+    description: Whether the animals were acclimated to set conditions before the assay
+    group: assay
+  acclimation_temperature:
+    type: float
+    description: The temperature the animals were acclimated at
+    group: acclimation
+  acclimation_duration:
+    type: str
+    description: How long the animals were acclimated for
+    group: acclimation
+
+  # A property that repeats: one record per condition, its fields read together. The
+  # data holds the assay in each phase; the documents describe the holding before it.
+  condition_label:
+    type: str
+    description: Whether the condition is the holding before the assay or the assay itself
+    group: condition
+    values:
+      holding: the animals kept before the assay
+      test: the assay itself, the water warmed until the animal lost its righting response
+  condition_phase:
+    type: str
+    description: The phase of the sampling programme the condition is in
+    group: condition
+  condition_duration:
+    type: str
+    description: How long the animals were kept in the condition
+    group: condition
+  ramp_rate:
+    type: float
+    description: The rate the water was warmed at during the condition
+    generated_note: In degrees Celsius per minute, as the README and the article give it.
+    group: condition
+
+  # Nothing answers this, and nothing requires it: an honest silence.
+  embargo_period:
+    type: str
+    description: How long the data was embargoed before release, if at all

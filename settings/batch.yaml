@@ -1,0 +1,9 @@
+# For `metasource batch`: a model at every stage, the external lookup after extraction,
+# its term chooser too, and five model calls at once. The models and endpoints are
+# default.yaml's, which llm_all_stages builds on.
+extends: llm_all_stages
+route:
+  llm_workers: 5
+external_lookup:
+  run: true
+  llm: true

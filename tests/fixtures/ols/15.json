@@ -1,0 +1,121 @@
+{
+ "response": {
+  "docs": [
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000097",
+    "synonym": [
+     "cc",
+     "cm^3",
+     "cubic centimetre"
+    ],
+    "description": [
+     "A volume unit which is equal to one millionth of a cubic meter or 10^[-9] m^[3], or to 1 ml."
+    ],
+    "label": "cubic centimeter",
+    "obo_id": "UO:0000097"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000090",
+    "synonym": [
+     "cm^[3]/mol",
+     "cubic centimetre per mole"
+    ],
+    "description": [
+     "A molar volume unit which is equal to 1 cubic centimeter occupied by one mole of a substance in the form of a solid, liquid, or gas."
+    ],
+    "label": "cubic centimeter per mole",
+    "obo_id": "UO:0000090"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0010046",
+    "synonym": [
+     "us customary cup"
+    ],
+    "description": [
+     "A United States customary units cup is a unit of measurement of volume widely used in cooking recipes and pharmaceutic prescriptions in America. It equals a 236.59 mL volume."
+    ],
+    "label": "united states customary cup",
+    "obo_id": "UO:0010046"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000084",
+    "synonym": [
+     "g/cm^[3]",
+     "gram per cubic centimetre"
+    ],
+    "description": [
+     "A mass unit density which is equal to mass of an object in grams divided by the volume in cubic centimeters."
+    ],
+    "label": "gram per cubic centimeter",
+    "obo_id": "UO:0000084"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0010051",
+    "synonym": [
+     "big calorie",
+     "cal",
+     "calorie",
+     "food calorie",
+     "kcal",
+     "kilocalorie"
+    ],
+    "description": [
+     "A unit of energy widely used in nutrition, equivalent to the amount of heat needed to cause one kilogram of water to rise in temperature by one degree Celsius."
+    ],
+    "label": "large calorie",
+    "obo_id": "UO:0010051"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0010073",
+    "synonym": [],
+    "description": [
+     "A count unit that denotes a count of cells."
+    ],
+    "label": "cell count",
+    "obo_id": "UO:0010073"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000200",
+    "synonym": [],
+    "description": [
+     "A concentration unit which denotes the average cell number in a given volume."
+    ],
+    "label": "cell concentration unit",
+    "obo_id": "UO:0000200"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000201",
+    "synonym": [
+     "cells per millilitre",
+     "cells per ml"
+    ],
+    "description": [
+     "A unit of cell concentration which is equal to one cell in a volume of 1 milliliter."
+    ],
+    "label": "cells per milliliter",
+    "obo_id": "UO:0000201"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000202",
+    "synonym": [],
+    "description": [
+     "A concentration unit which is a standard measure of the amount of the action of a catalyst in a given volume."
+    ],
+    "label": "catalytic (activity) concentration unit",
+    "obo_id": "UO:0000202"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000316",
+    "synonym": [
+     "cells per microlitre",
+     "cells per ul"
+    ],
+    "description": [
+     "A unit of cell concentration which is equal to one cell in a volume of 1 microliter."
+    ],
+    "label": "cells per microliter",
+    "obo_id": "UO:0000316"
+   }
+  ]
+ }
+}

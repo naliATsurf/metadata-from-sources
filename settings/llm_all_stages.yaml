@@ -1,0 +1,9 @@
+# A model at every stage: resolve's prose reader and claim comparer, route's tool matcher,
+# column matcher and passage reader, and extract's arbiter. The models and endpoints are
+# default.yaml's, which this profile builds on like every other.
+resolve:
+  llm: true
+route:
+  llm: true
+extract:
+  llm: true

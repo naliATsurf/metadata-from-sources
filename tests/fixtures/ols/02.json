@@ -1,0 +1,844 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001910",
+   "curie": "ENVO:01001910",
+   "label": [
+    "freshwater river ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "A freshwater stream ecosystem which has its functions and composition determined by a freshwater river."
+   ],
+   "score": 0.93114,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000022",
+    "http://purl.obolibrary.org/obo/ENVO_00000023",
+    "http://purl.obolibrary.org/obo/ENVO_00000029",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000297",
+    "http://purl.obolibrary.org/obo/ENVO_01000618",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/ENVO_03605007",
+    "http://purl.obolibrary.org/obo/ENVO_03605009",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000253",
+   "curie": "ENVO:01000253",
+   "label": [
+    "freshwater river biome"
+   ],
+   "synonym": null,
+   "definition": [
+    "A freshwater river ecosystem which is in its climactic successional state."
+   ],
+   "score": 0.928761,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000022",
+    "http://purl.obolibrary.org/obo/ENVO_00000023",
+    "http://purl.obolibrary.org/obo/ENVO_00000029",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00000873",
+    "http://purl.obolibrary.org/obo/ENVO_00002030",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000297",
+    "http://purl.obolibrary.org/obo/ENVO_01000618",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/ENVO_01001910",
+    "http://purl.obolibrary.org/obo/ENVO_03605007",
+    "http://purl.obolibrary.org/obo/ENVO_03605008",
+    "http://purl.obolibrary.org/obo/ENVO_03605009",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_03605009",
+   "curie": "ENVO:03605009",
+   "label": [
+    "freshwater stream ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "An ecosystem which has its functions and composition determined by a freshwater stream."
+   ],
+   "score": 0.908324,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_03605008",
+   "curie": "ENVO:03605008",
+   "label": [
+    "freshwater stream biome"
+   ],
+   "synonym": null,
+   "definition": [
+    "A freshwater stream ecosystem which is in its climactic successional state."
+   ],
+   "score": 0.906544,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00000873",
+    "http://purl.obolibrary.org/obo/ENVO_00002030",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/ENVO_03605009",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001344",
+   "curie": "ENVO:01001344",
+   "label": [
+    "freshwater seep riverine anchor ice"
+   ],
+   "synonym": [
+    "fresh water seep riverine anchor ice",
+    "fresh water seep riverine bottom-fast ice",
+    "freshwater seep riverine bottom-fast ice"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "Anchor ice which is attached to a riverbed where a river flows into a marine water body and which is formed by the freezing of freshwater seeping out of the riverbed's sediments.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Anchor_ice"
+      }
+     ]
+    }
+   ],
+   "score": 0.904574,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_01000293",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001335",
+    "http://purl.obolibrary.org/obo/ENVO_01001337",
+    "http://purl.obolibrary.org/obo/ENVO_01001686",
+    "http://purl.obolibrary.org/obo/ENVO_01001687",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_03000110",
+    "http://purl.obolibrary.org/obo/ENVO_03000143",
+    "http://purl.obolibrary.org/obo/RO_0002577",
+    "http://purl.obolibrary.org/obo/UBERON_0000061",
+    "http://purl.obolibrary.org/obo/UBERON_0000465",
+    "http://purl.obolibrary.org/obo/UBERON_0001062"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000297",
+   "curie": "ENVO:01000297",
+   "label": [
+    "freshwater river"
+   ],
+   "synonym": null,
+   "definition": [
+    "Preliminary definition.",
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A river where fresh water flows.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "ORCID:0000-0002-4366-3088"
+      }
+     ]
+    }
+   ],
+   "score": 0.892899,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000022",
+    "http://purl.obolibrary.org/obo/ENVO_00000023",
+    "http://purl.obolibrary.org/obo/ENVO_00000029",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000618",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_03605007"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_03605007",
+   "curie": "ENVO:03605007",
+   "label": [
+    "freshwater stream"
+   ],
+   "synonym": null,
+   "definition": [
+    "A stream which is composed primarily of fresh water."
+   ],
+   "score": 0.874384,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000023",
+    "http://purl.obolibrary.org/obo/ENVO_00000029",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000618",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000243",
+   "curie": "ENVO:00000243",
+   "label": [
+    "freshwater wetland ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A wetland which is inundated with water that contains low concentrations of salts.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "MA:ma"
+      }
+     ]
+    }
+   ],
+   "score": 0.874366,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001209",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001907",
+   "curie": "ENVO:01001907",
+   "label": [
+    "freshwater lake ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "A freshwater ecosystem which has its functions and composition determined by a freshwater lake."
+   ],
+   "score": 0.867546,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000020",
+    "http://purl.obolibrary.org/obo/ENVO_00000021",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000617",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000252",
+   "curie": "ENVO:01000252",
+   "label": [
+    "freshwater lake biome"
+   ],
+   "synonym": null,
+   "definition": [
+    "A freshwater lake ecosystem which is in its climactic successional state."
+   ],
+   "score": 0.864559,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000020",
+    "http://purl.obolibrary.org/obo/ENVO_00000021",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00000873",
+    "http://purl.obolibrary.org/obo/ENVO_00002030",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000617",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/ENVO_01001907",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000409",
+   "curie": "ENVO:01000409",
+   "label": [
+    "freshwater littoral zone"
+   ],
+   "synonym": [
+    "fringing wetland"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A freshwater littoral zone is a littoral zone which extends offshore from the shore of a freshwater body of water to the limit of occupancy of rooted plants.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "URL:http://www.epa.gov/",
+        "https://en.wikipedia.org/wiki/Littoral_zone"
+       ]
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "The littoral zone may form a narrow or broad fringing wetland, with extensive areas of aquatic plants sorted by their tolerance to different water depths. Typically, four zones are recognized, from higher to lower on the shore: wooded wetland, wet meadow, marsh and aquatic vegetation.  Keddy, P.A. 2010. Wetland Ecology: Principles and Conservation (2nd edition). Cambridge University Press, Cambridge, UK. Chapter 2.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Littoral_zone"
+      }
+     ]
+    }
+   ],
+   "score": 0.862241,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00002006",
+    "http://purl.obolibrary.org/obo/ENVO_00010483",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000317",
+    "http://purl.obolibrary.org/obo/ENVO_01000407",
+    "http://purl.obolibrary.org/obo/ENVO_01000687",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000815",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01000998",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_02000140",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001914",
+   "curie": "ENVO:01001914",
+   "label": [
+    "large freshwater river headwater ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "A large freshwater river ecosystem which has its functions and composition determined by its headwaters.",
+    "\"Large\" is ambiguous. For details on \"Large river headwaters\" (e.g. the Upper Amazon headwaters) see http://worldwildlife.org/biomes/large-river-headwater-ecosystems."
+   ],
+   "score": 0.861003,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000022",
+    "http://purl.obolibrary.org/obo/ENVO_00000023",
+    "http://purl.obolibrary.org/obo/ENVO_00000029",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_00000153",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000297",
+    "http://purl.obolibrary.org/obo/ENVO_01000618",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/ENVO_01001910",
+    "http://purl.obolibrary.org/obo/ENVO_01001911",
+    "http://purl.obolibrary.org/obo/ENVO_03605007",
+    "http://purl.obolibrary.org/obo/ENVO_03605009",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001337",
+   "curie": "ENVO:01001337",
+   "label": [
+    "riverine anchor ice"
+   ],
+   "synonym": [
+    "riverine bottom-fast ice"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "Anchor ice which is attached to a riverbed.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Anchor_ice"
+      }
+     ]
+    }
+   ],
+   "score": 0.860938,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_01000293",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001335",
+    "http://purl.obolibrary.org/obo/ENVO_01001686",
+    "http://purl.obolibrary.org/obo/ENVO_01001687",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_03000110",
+    "http://purl.obolibrary.org/obo/ENVO_03000143",
+    "http://purl.obolibrary.org/obo/RO_0002577",
+    "http://purl.obolibrary.org/obo/UBERON_0000061",
+    "http://purl.obolibrary.org/obo/UBERON_0000465",
+    "http://purl.obolibrary.org/obo/UBERON_0001062"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000708",
+   "curie": "ENVO:01000708",
+   "label": [
+    "riverine flooding"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "Riverine flooding is a process in which the flow rate of river water exceeds the capacity of its channel, thus flooding neighbouring land. Bends and meanders in a river channel are particularly disposed to such flooding.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Flood#Riverine"
+      }
+     ]
+    }
+   ],
+   "score": 0.855754,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000003",
+    "http://purl.obolibrary.org/obo/BFO_0000015",
+    "http://purl.obolibrary.org/obo/ENVO_01000982",
+    "http://purl.obolibrary.org/obo/ENVO_02500000",
+    "http://purl.obolibrary.org/obo/ENVO_02500002",
+    "http://purl.obolibrary.org/obo/ENVO_02500031",
+    "http://purl.obolibrary.org/obo/ENVO_03000010"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000712",
+   "curie": "ENVO:01000712",
+   "label": [
+    "riverine flood"
+   ],
+   "synonym": null,
+   "definition": [
+    "A riverine flood is a flood which is formed as a result of a river's flow rate exceeding the capacity of its channel."
+   ],
+   "score": 0.855201,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000710",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000598",
+   "curie": "ENVO:01000598",
+   "label": [
+    "freshwater spring"
+   ],
+   "synonym": null,
+   "definition": [
+    "A spring through which fresh water flows."
+   ],
+   "score": 0.85256,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000027",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001884",
+    "http://purl.obolibrary.org/obo/ENVO_01001886"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001789",
+   "curie": "ENVO:01001789",
+   "label": [
+    "freshwater ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "An aquatic ecosystem which has its functions and composition determined by a body of fresh water."
+   ],
+   "score": 0.851316,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000306",
+   "curie": "ENVO:01000306",
+   "label": [
+    "freshwater environment"
+   ],
+   "synonym": [
+    "fresh water environment"
+   ],
+   "definition": [
+    "An aquatic environment which is determined by freshwater."
+   ],
+   "score": 0.849405,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00002006",
+    "http://purl.obolibrary.org/obo/ENVO_00002011",
+    "http://purl.obolibrary.org/obo/ENVO_00010483",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000317",
+    "http://purl.obolibrary.org/obo/ENVO_01000815",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01000998",
+    "http://purl.obolibrary.org/obo/ENVO_02000140",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000873",
+   "curie": "ENVO:00000873",
+   "label": [
+    "freshwater biome"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An freshwater ecosystem which is in its climactic successional state.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "https://orcid.org/0000-0002-4366-3088",
+        "MA:ma"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.847093,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00002030",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001320",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001787",
+    "http://purl.obolibrary.org/obo/ENVO_01001789",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001320",
+   "curie": "ENVO:01001320",
+   "label": [
+    "fresh water body"
+   ],
+   "synonym": [
+    "fresh body of water",
+    "freshwater body"
+   ],
+   "definition": [
+    "A body of water which is primarily composed of freshwater, with low solute content.",
+    "This class has its subclasses primarily populated by inference. The threshold for what constitutes \"fresh\" water is variable and should typically be deferred to an applicatoin layer resource."
+   ],
+   "score": 0.846888,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000063",
+    "http://purl.obolibrary.org/obo/ENVO_01000685",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000819",
+    "http://purl.obolibrary.org/obo/ENVO_01001476",
+    "http://purl.obolibrary.org/obo/ENVO_01001477",
+    "http://purl.obolibrary.org/obo/ENVO_01001479",
+    "http://purl.obolibrary.org/obo/ENVO_01001784"
+   ]
+  }
+ ]
+}

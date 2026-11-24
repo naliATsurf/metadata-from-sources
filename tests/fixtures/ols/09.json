@@ -1,0 +1,18 @@
+{
+ "response": {
+  "docs": [
+   {
+    "iri": "http://purl.obolibrary.org/obo/UO_0000169",
+    "synonym": [
+     "10^[-6]",
+     "ppm"
+    ],
+    "description": [
+     "A dimensionless concentration notation which denotes the amount of a given substance in a total amount of 1,000,000 regardless of the units of measure used as long as they are the same or 1 part in 10^[6]."
+    ],
+    "label": "parts per million",
+    "obo_id": "UO:0000169"
+   }
+  ]
+ }
+}

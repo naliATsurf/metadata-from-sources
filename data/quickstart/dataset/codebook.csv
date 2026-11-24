@@ -1,0 +1,8 @@
+variable,label,units,notes
+obs_id,Observation identifier,,Unique key for each measured individual
+site_id,Sampling site identifier,,Joins measurements to sites
+samp_dt,Date the sample was taken,ISO 8601 date,One visit per site per day
+taxon,Macroinvertebrate taxon code,,"Six-letter code: GAMDUE=Gammarus duebeni, BAETRH=Baetis rhodani, ASELAQ=Asellus aquaticus, SIMOVA=Simulium ornatum"
+n_ind,Number of individuals in the sample,count,Counted before the thermal assay
+wt_mg,Wet mass of the individual,milligram,"Blotted wet mass, measured to 0.01 mg"
+ctmax,Critical thermal maximum,kelvin,Temperature at which the individual lost the righting response

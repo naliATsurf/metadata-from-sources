@@ -1,0 +1,52 @@
+name: CI uv
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: uv sync --locked --no-default-groups --group demo --group dev  # the app pages are tested too
+
+      - name: Run CI checks
+        run: make ci
+
+  secrets:
+    # A separate job, so a leaked credential shows as its own failed check. It scans the
+    # commits a push or pull request adds; scan the whole history locally with
+    # `make secrets`.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read          # check out the code
+      pull-requests: read     # the action lists a pull request's commits to scan them
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # gitleaks needs the commits, not only the last snapshot
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

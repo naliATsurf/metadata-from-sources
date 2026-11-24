@@ -1,0 +1,87 @@
+{
+ "response": {
+  "docs": [
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01000297",
+    "synonym": [],
+    "description": [
+     "Preliminary definition.",
+     "A river where fresh water flows."
+    ],
+    "label": "freshwater river",
+    "obo_id": "ENVO:01000297"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001911",
+    "synonym": [],
+    "description": [
+     "A freshwater river ecosystem which has its functions and composition determined by a large freshwater river.",
+     "The exact delimitations of \"large\" are ambiguous. For details on \"Large rivers\" (e.g. the Mekong river) see http://worldwildlife.org/biomes/large-river-ecosystems."
+    ],
+    "label": "large freshwater river ecosystem",
+    "obo_id": "ENVO:01001911"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001912",
+    "synonym": [],
+    "description": [
+     "A freshwater river ecosystem which has its functions and composition determined by a small freshwater river.",
+     "The exact delimitations of \"small\" are ambiguous. For details on \"Small rivers\" (e.g. the Salween river) see http://worldwildlife.org/biomes/small-river-ecosystems. This class will be replaced with a less ambiguous class."
+    ],
+    "label": "small freshwater river ecosystem",
+    "obo_id": "ENVO:01001912"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01000253",
+    "synonym": [],
+    "description": [
+     "A freshwater river ecosystem which is in its climactic successional state."
+    ],
+    "label": "freshwater river biome",
+    "obo_id": "ENVO:01000253"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001910",
+    "synonym": [],
+    "description": [
+     "A freshwater stream ecosystem which has its functions and composition determined by a freshwater river."
+    ],
+    "label": "freshwater river ecosystem",
+    "obo_id": "ENVO:01001910"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001913",
+    "synonym": [],
+    "description": [
+     "A large freshwater river ecosystem which has its functions and composition determined by its delta.",
+     "\"Large\" is ambiguous. For details on \"Large river deltas\" (e.g. the Niger river delta) see http://worldwildlife.org/biomes/large-river-delta-ecosystems."
+    ],
+    "label": "large freshwater river delta ecosystem",
+    "obo_id": "ENVO:01001913"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001914",
+    "synonym": [],
+    "description": [
+     "A large freshwater river ecosystem which has its functions and composition determined by its headwaters.",
+     "\"Large\" is ambiguous. For details on \"Large river headwaters\" (e.g. the Upper Amazon headwaters) see http://worldwildlife.org/biomes/large-river-headwater-ecosystems."
+    ],
+    "label": "large freshwater river headwater ecosystem",
+    "obo_id": "ENVO:01001914"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001344",
+    "synonym": [
+     "fresh water seep riverine anchor ice",
+     "fresh water seep riverine bottom-fast ice",
+     "freshwater seep riverine bottom-fast ice"
+    ],
+    "description": [
+     "Anchor ice which is attached to a riverbed where a river flows into a marine water body and which is formed by the freezing of freshwater seeping out of the riverbed's sediments."
+    ],
+    "label": "freshwater seep riverine anchor ice",
+    "obo_id": "ENVO:01001344"
+   }
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "header": {
+  "type": "einfo",
+  "version": "0.3"
+ },
+ "einforesult": {
+  "dbinfo": [
+   {
+    "dbname": "taxonomy",
+    "menuname": "Taxonomy",
+    "count": "3158658",
+    "lastupdate": "2026/10/23 03:04"
+   }
+  ]
+ }
+}

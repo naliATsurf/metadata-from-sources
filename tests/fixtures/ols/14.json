@@ -1,0 +1,549 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000230",
+   "curie": "UO:0000230",
+   "label": [
+    "kilovolt-hour"
+   ],
+   "synonym": [
+    "kVh"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A magnetic flux unit which is equal to one thousand volt-hours.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.793988,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000225",
+    "http://purl.obolibrary.org/obo/UO_1000229"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000328",
+   "curie": "UO:0000328",
+   "label": [
+    "kilo base pair"
+   ],
+   "synonym": [
+    "kbp",
+    "kilobasepair"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit equal to one thousand base pairs.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.793844,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000186",
+    "http://purl.obolibrary.org/obo/UO_0000189",
+    "http://purl.obolibrary.org/obo/UO_0000244",
+    "http://purl.obolibrary.org/obo/UO_1000244"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000248",
+   "curie": "UO:0000248",
+   "label": [
+    "kilovolt"
+   ],
+   "synonym": [
+    "kV"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An electric potential difference unit which is equal to one thousand volts or 10^[3] V.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.771399,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000217",
+    "http://purl.obolibrary.org/obo/UO_1000218"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000294",
+   "curie": "UO:0000294",
+   "label": [
+    "kilo"
+   ],
+   "synonym": [
+    "10^[3]",
+    "k"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A prefix in the metric system denoting a factor of one thousand.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UO:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.771229,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000046"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000203",
+   "curie": "UO:0000203",
+   "label": [
+    "katal per cubic meter"
+   ],
+   "synonym": [
+    "kat/m^[3]",
+    "katal per cubic metre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A catalytic (activity) concentration unit which is equal to 1 katal activity of a catalyst in a given volume of one cubic meter.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.767647,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000202",
+    "http://purl.obolibrary.org/obo/UO_1000203"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000222",
+   "curie": "UO:0000222",
+   "label": [
+    "kilodalton"
+   ],
+   "synonym": [
+    "kDa"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A mass unit which is equal to one thousand daltons.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.766562,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000002",
+    "http://purl.obolibrary.org/obo/UO_1000221"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000224",
+   "curie": "UO:0000224",
+   "label": [
+    "kilowatt-hour"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An energy unit which is equal to 1,000 watt-hours.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.766454,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000111",
+    "http://purl.obolibrary.org/obo/UO_1000223"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010051",
+   "curie": "UO:0010051",
+   "label": [
+    "large calorie"
+   ],
+   "synonym": [
+    "big calorie",
+    "cal",
+    "calorie",
+    "food calorie",
+    "kcal",
+    "kilocalorie"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A unit of energy widely used in nutrition, equivalent to the amount of heat needed to cause one kilogram of water to rise in temperature by one degree Celsius.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Wikipedia:Wikipedia"
+      }
+     ]
+    }
+   ],
+   "score": 0.766296,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000111",
+    "http://purl.obolibrary.org/obo/UO_1010051"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000204",
+   "curie": "UO:0000204",
+   "label": [
+    "katal per liter"
+   ],
+   "synonym": [
+    "kat/l",
+    "katal per litre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A catalytic (activity) concentration unit which is equal to 1 katal activity of a catalyst in a given volume of one thousandth of a cubic meter.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.765816,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000202",
+    "http://purl.obolibrary.org/obo/UO_1000204"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000245",
+   "curie": "UO:0000245",
+   "label": [
+    "kibibyte"
+   ],
+   "synonym": [
+    "KiB"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An information unit which is equal to 1024 B.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.758653,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000231",
+    "http://purl.obolibrary.org/obo/UO_1000245"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000091",
+   "curie": "UO:0000091",
+   "label": [
+    "kilogram meter per second"
+   ],
+   "synonym": [
+    "kg.m/s",
+    "kilogram metre per second"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A momentum unit which is equal to the momentum of a one kilogram mass object with a speed of one meter per second.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.757583,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000057"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010008",
+   "curie": "UO:0010008",
+   "label": [
+    "kilometer per hour"
+   ],
+   "synonym": [
+    "kilometre per hour",
+    "km/h"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A speed/velocity unit which is equal to the speed of an object traveling 1 kilometer distance in one hour.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.754582,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000060"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000203",
+   "curie": "UO:1000203",
+   "label": [
+    "katal per cubic meter based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.752543,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000202"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000245",
+   "curie": "UO:1000245",
+   "label": [
+    "kibibyte based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.751742,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000231"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000086",
+   "curie": "UO:0000086",
+   "label": [
+    "kilogram per square meter"
+   ],
+   "synonym": [
+    "kg/m^[2]",
+    "kilogram per square metre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An area density unit which is equal to the mass of an object in kilograms divided by the surface area in meters squared.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.751178,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000054",
+    "http://purl.obolibrary.org/obo/UO_0000182",
+    "http://purl.obolibrary.org/obo/UO_1010049"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0010059",
+   "curie": "UO:0010059",
+   "label": [
+    "kiloelectronvolt per micron"
+   ],
+   "synonym": [
+    "keV/micron"
+   ],
+   "definition": [
+    "A derived unit equal to the energy deposited by ionizing radiation per micron of path length in matter"
+   ],
+   "score": 0.751009,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000111"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000204",
+   "curie": "UO:1000204",
+   "label": [
+    "katal per liter based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.749677,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000051",
+    "http://purl.obolibrary.org/obo/UO_0000202"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000174",
+   "curie": "UO:0000174",
+   "label": [
+    "kilogram per liter"
+   ],
+   "synonym": [
+    "kg/L",
+    "kilogram per litre"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A mass unit density which is equal to mass of an object in kilograms divided by the volume in liters.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "UOC:GVG"
+      }
+     ]
+    }
+   ],
+   "score": 0.749567,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000052",
+    "http://purl.obolibrary.org/obo/UO_0000182",
+    "http://purl.obolibrary.org/obo/UO_1000175"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_1000120",
+   "curie": "UO:1000120",
+   "label": [
+    "katal based unit"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.745681,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000119"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/UO_0000087",
+   "curie": "UO:0000087",
+   "label": [
+    "kilogram per mole"
+   ],
+   "synonym": [
+    "kg/mol"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A molar mass unit which is equal to one kilogram of mass of one mole of chemical element or chemical compound.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "NIST:NIST"
+      }
+     ]
+    }
+   ],
+   "score": 0.744091,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/UO_0000000",
+    "http://purl.obolibrary.org/obo/UO_0000002",
+    "http://purl.obolibrary.org/obo/UO_0000055",
+    "http://purl.obolibrary.org/obo/UO_1000088"
+   ]
+  }
+ ]
+}

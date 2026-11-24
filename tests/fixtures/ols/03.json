@@ -1,0 +1,46 @@
+{
+ "response": {
+  "docs": [
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01000219",
+    "synonym": [
+     "anthrome",
+     "human biome"
+    ],
+    "description": [
+     "Preliminary definition.",
+     "An anthropogenic terrestrial biome is a terrestrial biome which has community structures determined by human activity."
+    ],
+    "label": "anthropogenic terrestrial biome",
+    "obo_id": "ENVO:01000219"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_00000446",
+    "synonym": [],
+    "description": [
+     "A terrestrial ecosystem which is in its climactic successional state."
+    ],
+    "label": "terrestrial biome",
+    "obo_id": "ENVO:00000446"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001200",
+    "synonym": [],
+    "description": [
+     "A terrestrial zone which is bounded by constructed, manufactured, or other anthropogenic material entities."
+    ],
+    "label": "anthropised terrestrial environmental zone",
+    "obo_id": "ENVO:01001200"
+   },
+   {
+    "iri": "http://purl.obolibrary.org/obo/ENVO_01001199",
+    "synonym": [],
+    "description": [
+     "An environmental zone which is bounded by material parts of a land mass or the atmosphere or space adjacent to it."
+    ],
+    "label": "terrestrial environmental zone",
+    "obo_id": "ENVO:01001199"
+   }
+  ]
+ }
+}

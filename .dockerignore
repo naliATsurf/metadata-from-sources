@@ -1,0 +1,34 @@
+# What a build leaves out of the image: everything git does not hold. An image built on
+# your own computer then holds what one built from a fresh clone does: no secrets, no
+# private data, nothing generated (docs/deployment/images.md).
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.cache
+.DS_Store
+logs
+.env
+.env.*
+metasource-*.tar.gz
+backups
+.claude
+CLAUDE.md
+*.egg-info
+eval/data
+docs/_build
+docs/reference/cli.md
+docs/reference/prompts.md
+docs/reference/settings.md
+docs/development/logs
+docs/development/paper
+docs/development/reports
+
+# Of data/, only what git holds: the example dataset and its standard.
+data/*
+!data/quickstart
+!data/standards/quickstart.yaml
+docker_image/

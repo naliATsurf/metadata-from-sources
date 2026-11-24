@@ -1,0 +1,8 @@
+{
+ "config": {
+  "preferredPrefix": "ENVO",
+  "version": "2026-10-23",
+  "versionIri": "http://purl.obolibrary.org/obo/envo/releases/2026-10-23/envo.owl"
+ },
+ "loaded": "2026-10-28T00:08:05.695707624"
+}

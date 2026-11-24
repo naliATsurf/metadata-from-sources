@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "metadata-from-sources"
+abstract: >-
+  Extract metadata from a dataset's own files, its tables and documents, each value
+  with its source. Every field of a metadata standard is routed to the column,
+  data dictionary row or passage that answers it, and the record states what it
+  cannot fill.
+authors:
+  - given-names: Na
+    family-names: Li
+  - given-names: Zehao
+    family-names: Lu
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/naliATsurf/metadata-from-sources"
+keywords:
+  - metadata
+  - metadata extraction
+  - research data management
+  - FAIR data

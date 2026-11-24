@@ -1,0 +1,854 @@
+{
+ "elements": [
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001226",
+   "curie": "ENVO:01001226",
+   "label": [
+    "terrestrial natural environment"
+   ],
+   "synonym": null,
+   "definition": [
+    "A natural environment which is located on a land mass."
+   ],
+   "score": 0.931857,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000324",
+    "http://purl.obolibrary.org/obo/ENVO_01000635",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000800",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000951",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001483",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001782",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001785",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001790",
+   "curie": "ENVO:01001790",
+   "label": [
+    "terrestrial ecosystem"
+   ],
+   "synonym": null,
+   "definition": [
+    "An ecosystem which primarily occurs on land."
+   ],
+   "score": 0.921396,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001483",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001785",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000958",
+   "curie": "ENVO:01000958",
+   "label": [
+    "terrestrial planet"
+   ],
+   "synonym": [
+    "Earth-like planet",
+    "rocky planet",
+    "telluric planet"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A planet that is composed primarily of silicate rocks or metals.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Terrestrial_planet"
+      }
+     ]
+    }
+   ],
+   "score": 0.919476,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000800",
+    "http://purl.obolibrary.org/obo/ENVO_01000804"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000446",
+   "curie": "ENVO:00000446",
+   "label": [
+    "terrestrial biome"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A terrestrial ecosystem which is in its climactic successional state.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Biome#Terrestrial_biomes"
+      }
+     ]
+    }
+   ],
+   "score": 0.918589,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001483",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001785",
+    "http://purl.obolibrary.org/obo/ENVO_01001790",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001453",
+   "curie": "ENVO:01001453",
+   "label": [
+    "terrestrial mountain"
+   ],
+   "synonym": null,
+   "definition": [
+    "A mountain which is located on land and which is bounded by an atmosphere or outer space."
+   ],
+   "score": 0.916624,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000081",
+    "http://purl.obolibrary.org/obo/ENVO_00000176",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000477",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001886"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001199",
+   "curie": "ENVO:01001199",
+   "label": [
+    "terrestrial environmental zone"
+   ],
+   "synonym": null,
+   "definition": [
+    "An environmental zone which is bounded by material parts of a land mass or the atmosphere or space adjacent to it."
+   ],
+   "score": 0.912474,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000024",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000428",
+    "http://purl.obolibrary.org/obo/ENVO_00000446",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000324",
+    "http://purl.obolibrary.org/obo/ENVO_01000408",
+    "http://purl.obolibrary.org/obo/ENVO_01000635",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000800",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01000817",
+    "http://purl.obolibrary.org/obo/ENVO_01000997",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001483",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001782",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001785",
+    "http://purl.obolibrary.org/obo/ENVO_01001790",
+    "http://purl.obolibrary.org/obo/PCO_0000000",
+    "http://purl.obolibrary.org/obo/PCO_0000002",
+    "http://purl.obolibrary.org/obo/PCO_0000029",
+    "http://purl.obolibrary.org/obo/PCO_0000031",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001433",
+   "curie": "ENVO:01001433",
+   "label": [
+    "terrestrial mining"
+   ],
+   "synonym": [
+    "mining"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A land use process during which materials of economic value are extracted from a planet, usually from an orebody, lode, vein, seam, reef or placer deposit.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/11493/144275.pdf",
+        "https://en.wikipedia.org/wiki/Land_use",
+        "https://en.wikipedia.org/wiki/Mining",
+        "https://www.eionet.europa.eu/gemet/en/concept/14837"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.90628,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000003",
+    "http://purl.obolibrary.org/obo/ENVO_01001431",
+    "http://purl.obolibrary.org/obo/ENVO_01001436",
+    "http://purl.obolibrary.org/obo/ENVO_01001437",
+    "http://purl.obolibrary.org/obo/OBI_0000011",
+    "http://www.geneontology.org/formats/oboInOwl#ObsoleteClass"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001570",
+   "curie": "ENVO:01001570",
+   "label": [
+    "terrestrial ecoregion"
+   ],
+   "synonym": null,
+   "definition": [
+    "An ecoregion which is located on a landmass."
+   ],
+   "score": 0.898256,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01000276",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_03620000",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000070",
+   "curie": "ENVO:01000070",
+   "label": [
+    "terrigenous sediment"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "Sediment comprised of weathered continental rocks, wind blown dust, volcanic ash or other terrestrial material.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "ORCID:0000-0002-4366-3088"
+      }
+     ]
+    }
+   ],
+   "score": 0.883023,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00002007",
+    "http://purl.obolibrary.org/obo/ENVO_00010483",
+    "http://purl.obolibrary.org/obo/ENVO_01000060"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001509",
+   "curie": "ENVO:01001509",
+   "label": [
+    "terrestrial ice calf"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An ice calf which rests on land.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://orcid.org/0000-0003-4808-4736"
+      }
+     ]
+    }
+   ],
+   "score": 0.877568,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_01000293",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001506",
+    "http://purl.obolibrary.org/obo/ENVO_01001686",
+    "http://purl.obolibrary.org/obo/ENVO_01001687",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_03000110",
+    "http://purl.obolibrary.org/obo/ENVO_03000143"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001473",
+   "curie": "ENVO:01001473",
+   "label": [
+    "terrestrial observatory system"
+   ],
+   "synonym": null,
+   "definition": null,
+   "score": 0.87708,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01001469",
+    "http://purl.obolibrary.org/obo/ENVO_01001470",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000372",
+   "curie": "ENVO:00000372",
+   "label": [
+    "pyroclastic shield volcano"
+   ],
+   "synonym": [
+    "ignimbrite shield volcano",
+    "terrestrial ignimbrite shield"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A shield volcano that is formed mostly of pyroclastic and highly explosive eruptions rather than relatively fluid basaltic lava issuing from vents or fissures on the surface of the volcano. They typically display low-angle flank slopes and have little or no central collapse, although a shallow sag in the shield is commonly observed. Lava is commonly extruded after the cessation of explosive activity commonly superposes the vent region.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Pyroclastic_shield"
+      }
+     ]
+    }
+   ],
+   "score": 0.852715,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000247",
+    "http://purl.obolibrary.org/obo/ENVO_00000403",
+    "http://purl.obolibrary.org/obo/ENVO_01000667",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001784"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000441",
+   "curie": "ENVO:00000441",
+   "label": [
+    "terracette"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A ridge on a hillside formed when saturated soil particles expand, then contract as they dry, causing them to move slowly downhill.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Terracette"
+      }
+     ]
+    }
+   ],
+   "score": 0.842138,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000176",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000283",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001886"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000349",
+   "curie": "ENVO:00000349",
+   "label": [
+    "terrarium"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A terrarium is a vivarium which simulates a terrestrial environment.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Vivarium"
+      }
+     ]
+    }
+   ],
+   "score": 0.836451,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00003074",
+    "http://purl.obolibrary.org/obo/ENVO_00010622",
+    "http://purl.obolibrary.org/obo/ENVO_01001816"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000508",
+   "curie": "ENVO:00000508",
+   "label": [
+    "terrace"
+   ],
+   "synonym": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "TERRACE",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "USGS:SDTS"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "bench (natural)",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "ADL:FTT"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "bench",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Geonames:feature"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "bench",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Getty:TGN"
+      },
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "USGS:SDTS"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "ledge",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "ADL:FTT"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "rock terrace",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "USGS:SDTS"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "terrace",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Geonames:feature"
+      }
+     ]
+    }
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A step-like feature between higher and lower ground: a relatively flat or gently inclined shelf of earth, backed and fronted by steep slopes or manmade detaining walls.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "USGS:SDTS"
+      }
+     ]
+    }
+   ],
+   "score": 0.835205,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001884",
+    "http://purl.obolibrary.org/obo/ENVO_01001886"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01000961",
+   "curie": "ENVO:01000961",
+   "label": [
+    "tertiary atmosphere"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A planetary atmosphere which has formed as a result of biotic processes modifying a secondary atmosphere.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "http://abyss.uoregon.edu/~js/ast121/lectures/lec14.html",
+        "https://en.wikipedia.org/wiki/Secondary_atmosphere"
+       ]
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "Further processing of a secondary atmosphere, for example by the processes of biological life, can produce a tertiary atmosphere, such as that of Earth.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": [
+        "http://abyss.uoregon.edu/~js/ast121/lectures/lec14.html",
+        "https://en.wikipedia.org/wiki/Secondary_atmosphere"
+       ]
+      }
+     ]
+    }
+   ],
+   "score": 0.823145,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000267",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000810",
+    "http://purl.obolibrary.org/obo/ENVO_01001678"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_03501181",
+   "curie": "ENVO:03501181",
+   "label": [
+    "tertiary referral hospital"
+   ],
+   "synonym": [
+    "tertiary care center",
+    "tertiary center",
+    "tertiary hospital",
+    "tertiary referral center"
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A hospital which is used to provide tertiary care.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "https://en.wikipedia.org/wiki/Tertiary_referral_hospital"
+      }
+     ]
+    }
+   ],
+   "score": 0.813677,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000070",
+    "http://purl.obolibrary.org/obo/ENVO_00000073",
+    "http://purl.obolibrary.org/obo/ENVO_00002173",
+    "http://purl.obolibrary.org/obo/ENVO_01001813"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_00000269",
+   "curie": "ENVO:00000269",
+   "label": [
+    "land-tied island"
+   ],
+   "synonym": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "island",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "ADL:FTT"
+      }
+     ]
+    },
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "land-tied island",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "Geonames:feature"
+      }
+     ]
+    }
+   ],
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "A continental island connected to its adjacent land by a natural feature, such as a causeway.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "MA:ma"
+      }
+     ]
+    }
+   ],
+   "score": 0.785518,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000030",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_00000098",
+    "http://purl.obolibrary.org/obo/ENVO_00000191",
+    "http://purl.obolibrary.org/obo/ENVO_00000221",
+    "http://purl.obolibrary.org/obo/ENVO_00000223",
+    "http://purl.obolibrary.org/obo/ENVO_00000309",
+    "http://purl.obolibrary.org/obo/ENVO_00000482",
+    "http://purl.obolibrary.org/obo/ENVO_00000501",
+    "http://purl.obolibrary.org/obo/ENVO_00002000",
+    "http://purl.obolibrary.org/obo/ENVO_00010504",
+    "http://purl.obolibrary.org/obo/ENVO_01000281",
+    "http://purl.obolibrary.org/obo/ENVO_01000298",
+    "http://purl.obolibrary.org/obo/ENVO_01000324",
+    "http://purl.obolibrary.org/obo/ENVO_01000635",
+    "http://purl.obolibrary.org/obo/ENVO_01000799",
+    "http://purl.obolibrary.org/obo/ENVO_01000800",
+    "http://purl.obolibrary.org/obo/ENVO_01000804",
+    "http://purl.obolibrary.org/obo/ENVO_01000813",
+    "http://purl.obolibrary.org/obo/ENVO_01001275",
+    "http://purl.obolibrary.org/obo/ENVO_01001311",
+    "http://purl.obolibrary.org/obo/ENVO_01001378",
+    "http://purl.obolibrary.org/obo/ENVO_01001483",
+    "http://purl.obolibrary.org/obo/ENVO_01001684",
+    "http://purl.obolibrary.org/obo/ENVO_01001782",
+    "http://purl.obolibrary.org/obo/ENVO_01001784",
+    "http://purl.obolibrary.org/obo/ENVO_01001785",
+    "http://purl.obolibrary.org/obo/ENVO_01001886"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001705",
+   "curie": "ENVO:01001705",
+   "label": [
+    "temperate environment"
+   ],
+   "synonym": null,
+   "definition": [
+    {
+     "type": [
+      "reification"
+     ],
+     "value": "An environment which is subject to temperate environmental conditions.",
+     "axioms": [
+      {
+       "http://www.geneontology.org/formats/oboInOwl#hasDbXref": "http://glossary.ametsoc.org/wiki/Temperate_climate"
+      }
+     ]
+    }
+   ],
+   "score": 0.778562,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  },
+  {
+   "iri": "http://purl.obolibrary.org/obo/ENVO_01001931",
+   "curie": "ENVO:01001931",
+   "label": [
+    "temperate ecosystem"
+   ],
+   "synonym": [
+    "An ecosystem which is subject to temperate environmental conditions."
+   ],
+   "definition": null,
+   "score": 0.776857,
+   "isObsolete": false,
+   "hierarchicalAncestor": [
+    "http://purl.obolibrary.org/obo/BFO_0000001",
+    "http://purl.obolibrary.org/obo/BFO_0000002",
+    "http://purl.obolibrary.org/obo/BFO_0000004",
+    "http://purl.obolibrary.org/obo/BFO_0000040",
+    "http://purl.obolibrary.org/obo/ENVO_01000254",
+    "http://purl.obolibrary.org/obo/ENVO_01001110",
+    "http://purl.obolibrary.org/obo/ENVO_01001705",
+    "http://purl.obolibrary.org/obo/RO_0002577"
+   ]
+  }
+ ]
+}

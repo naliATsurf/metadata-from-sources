@@ -1,0 +1,8 @@
+# More reading and smaller batches: more model calls, fewer answers missed or blurred
+# together. For a final run, or when grading the router with `python -m eval score`.
+# Like every profile, it builds on default.yaml and holds only what it changes.
+thresholds:
+  router_max_fields_per_call: 5        # 40: fields judged together stop being independent
+  router_read_all_max_passages: 30     # 10: past it BM25 picks each field's passages, and
+                                       #     misses one that states a field in other words
+  catalog_prose_read_k: 5              # 3: chunks of a long document read per column

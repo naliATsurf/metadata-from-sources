@@ -1,0 +1,8 @@
+{
+ "config": {
+  "preferredPrefix": "UO",
+  "version": "2026-10-12",
+  "versionIri": "http://purl.obolibrary.org/obo/uo/releases/2026-10-12/uo.owl"
+ },
+ "loaded": "2026-10-28T00:08:49.199369654"
+}

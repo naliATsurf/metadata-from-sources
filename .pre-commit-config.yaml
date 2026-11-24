@@ -1,0 +1,20 @@
+# Checks run on every `git commit`. Set up once per clone:
+#   uv tool install pre-commit
+#   pre-commit install
+#   pre-commit autoupdate      # pins each hook to its latest release
+repos:
+  # Refuse a commit that contains a credential: an API key, a token, a private key.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # The same lint `make ci` runs, so a lint error is caught before the commit, not in CI.
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check
+        language: system
+        types: [python]
+        pass_filenames: false

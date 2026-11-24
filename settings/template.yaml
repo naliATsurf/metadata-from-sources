@@ -1,0 +1,143 @@
+# Every setting a profile can hold, each commented out at its built-in default.
+# Written by `python -m metasource.settings` from the code that declares them; edit
+# the code, not this file.
+#
+# Copy the lines you change into a profile, settings/<name>.yaml, and select it with
+# `--settings <name>` or METASOURCE_SETTINGS=<name>. Every profile builds on
+# settings/default.yaml, the one used when none is chosen. Each key is named after the
+# environment variable it stands for, and that variable, when set, still wins. An
+# endpoint is chosen here by name and defined in .env, as LLM_ENDPOINT_<NAME>_URL and
+# LLM_ENDPOINT_<NAME>_KEY.
+
+llm:
+  # endpoint:                       # LLM_ENDPOINT: a name .env defines
+  # model:                          # LLM_MODEL: the model every role runs
+  #
+  # Each LLM role can run on a model of its own; one left unset runs on the above.
+
+  # Catalog resolution: the roles `resolve --llm` runs
+
+  # Prose reader: what a document says a column means, for columns no codebook explains.
+  # It copies definitions a document states, so a mid-sized model does.
+  # prose_reader:
+  #   endpoint:                     # LLM_ENDPOINT_PROSE_READER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_PROSE_READER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_PROSE_READER
+
+  # Claim comparer: which of a column's differently worded descriptions mean the same
+  # thing. It compares short descriptions, so a small model is usually enough.
+  # claim_comparer:
+  #   endpoint:                     # LLM_ENDPOINT_CLAIM_COMPARER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_CLAIM_COMPARER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_CLAIM_COMPARER
+
+  # Claim arbiter: which of a column's disagreeing descriptions says what it holds, when
+  # its sources are equally backed. It weighs a few claims against their sentences and
+  # the column's values: a mid-sized model does.
+  # claim_arbiter:
+  #   endpoint:                     # LLM_ENDPOINT_CLAIM_ARBITER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_CLAIM_ARBITER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_CLAIM_ARBITER
+
+  # Field routing: the roles `route --llm` runs
+
+  # Tool matcher: which schema fields a tool computes, seeing the tools but no data. Its
+  # answers are cached per standard, so a strong model costs little.
+  # tool_matcher:
+  #   endpoint:                     # LLM_ENDPOINT_TOOL_MATCHER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_TOOL_MATCHER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_TOOL_MATCHER
+
+  # Column matcher: which column answers each field — by its values, or by its
+  # description for a field asking about the column, such as its unit — and which table
+  # or column each chosen tool's argument takes. It weighs every field against the whole
+  # catalog: the call a strong model helps most.
+  # column_matcher:
+  #   endpoint:                     # LLM_ENDPOINT_COLUMN_MATCHER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_COLUMN_MATCHER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_COLUMN_MATCHER
+
+  # Passage reader: whether a passage states a field's value, what the value is, and
+  # which sentences say so. It reads long passages for many fields and must quote them
+  # exactly: a strong model with a long context.
+  # passage_reader:
+  #   endpoint:                     # LLM_ENDPOINT_PASSAGE_READER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_PASSAGE_READER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_PASSAGE_READER
+
+  # Extraction: the role `extract --llm` runs
+
+  # Arbiter: which of a field's disagreeing values answers it, whether they are the same
+  # value written differently, or whether the field holds several. It weighs short
+  # values against their sentences or columns: a mid-sized model does.
+  # arbiter:
+  #   endpoint:                     # LLM_ENDPOINT_ARBITER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_ARBITER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_ARBITER
+
+  # External lookup: the role `external-lookup --llm` runs
+
+  # Term chooser: which of the ontology terms a search found for a value names what it
+  # means, or that none does. It weighs short values against a few terms' labels and
+  # definitions: a mid-sized model does.
+  # term_chooser:
+  #   endpoint:                     # LLM_ENDPOINT_TERM_CHOOSER; unset, llm.endpoint
+  #   model:                        # LLM_MODEL_TERM_CHOOSER; unset, llm.model
+  #   temperature: 0.0              # LLM_TEMPERATURE_TERM_CHOOSER
+
+thresholds:
+  # Catalog resolver
+  # catalog_profile_sample: 1000                # Rows profiled per table
+  # catalog_distinct_values_max: 5              # Distinct values listed
+  # catalog_dictionary_key_precision: 0.5       # Codebook key precision
+  # catalog_dictionary_key_uniqueness: 0.9      # Codebook key uniqueness
+  # catalog_text_codebook_min_entries: 3        # Glossary: fewest entries
+  # catalog_text_definition_max_chars: 160      # Glossary: longest definition (chars)
+  # catalog_read_all_max_passages: 1            # Read every passage up to (passages)
+  # catalog_prose_read_k: 3                     # Chunks retrieved per column
+  # catalog_passage_max_chars: 20000            # Passage size (chars)
+  # catalog_grounding_support: 0.5              # Quote support for high confidence
+  # catalog_arbiter_call_max_chars: 20000       # Claim arbiter call size (chars)
+
+  # Field router
+  # router_passage_max_chars: 20000             # Passage size (chars)
+  # router_read_all_max_passages: 10            # Read every passage up to (passages)
+  # router_match_max_chars: 30000               # Column matcher catalog size (chars)
+  # router_max_fields_per_call: 40              # Fields per judge call
+
+  # Extraction
+  # extract_column_distinct_max: 50             # Distinct column values read
+  # extract_arbiter_variants_max: 5             # Values the arbiter checks for one spelling
+  # extract_arbiter_call_max_chars: 20000       # Arbiter call size (chars)
+
+# Each command's switches and budgets: the defaults of its flags. A flag given on the
+# command line still wins for that run; a switch has a --no- form.
+
+resolve:
+  # llm: false
+  #   --llm, RESOLVE_LLM: run the prose reader, claim comparer and claim arbiter, each
+  #   on its own model: llm.<role>
+
+route:
+  # llm: false
+  #   --llm, ROUTE_LLM: run the tool matcher, column matcher and passage reader, each on
+  #   its own model: llm.<role>
+  # candidates: 5
+  #   --candidates, ROUTE_CANDIDATES: ranked candidates BM25 keeps per field; with
+  #   --llm, only the passages a field is offered in a bundle too large to read whole
+  # llm_workers: 5
+  #   --llm-workers, ROUTE_LLM_WORKERS: LLM calls issued at once
+  # llm_batch: true
+  #   --llm-batch, ROUTE_LLM_BATCH: ask the LLM roles about many fields per call, not
+  #   one
+
+extract:
+  # llm: false
+  #   --llm, EXTRACT_LLM: run the arbiter, on its model: llm.arbiter
+
+external_lookup:
+  # llm: false
+  #   --llm, EXTERNAL_LOOKUP_LLM: run the term chooser, on its model: llm.term_chooser
+  # run: false
+  #   EXTERNAL_LOOKUP_RUN: run external lookup after extraction: ask the public
+  #   registries a standard names about the record, which contacts them

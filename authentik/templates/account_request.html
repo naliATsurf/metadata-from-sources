@@ -1,0 +1,26 @@
+{% extends "email/base.html" %}
+
+{% comment %}
+The email the admins get when someone asks for an account (blueprints/access-control.yaml).
+key_value holds the new account's name, email and username, from its user_write event.
+{% endcomment %}
+
+{% block content %}
+<tr>
+  <td align="center">
+    <h1>An account is waiting for approval</h1>
+  </td>
+</tr>
+<tr>
+  <td align="center" style="max-width: 300px; padding: 20px 0; color: #212124;">
+    {{ key_value.name }} ({{ key_value.email }}) asked for an account on Metadata from
+    sources, as <code>{{ key_value.username }}</code>.
+  </td>
+</tr>
+<tr>
+  <td align="center" style="max-width: 300px; padding: 0 0 20px; color: #212124;">
+    To approve it, log in to Authentik as an admin, open <b>Directory › Users</b>, select
+    the user and click <b>Activate</b>. Until then the account cannot log in.
+  </td>
+</tr>
+{% endblock %}

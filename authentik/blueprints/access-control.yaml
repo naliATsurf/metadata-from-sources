@@ -1,0 +1,439 @@
+# The login in front of the demo, as an Authentik blueprint: who may register, how an
+# admin hears of it, how a password is reset, and what the login protects. Authentik
+# applies it at startup and whenever this file changes (docs/deployment/accounts.md).
+#
+# It creates what it uses rather than looking up Authentik's defaults, so it applies
+# the same whichever blueprint Authentik happens to apply first. What it shares with the
+# defaults (the admins' group, the in-app notifications) is created only if missing.
+version: 1
+metadata:
+  name: metadata-from-sources - access control
+entries:
+  - model: authentik_core.group
+    id: admins
+    state: created
+    identifiers:
+      name: authentik Admins
+  - model: authentik_events.notificationtransport
+    id: local-transport
+    state: created
+    identifiers:
+      name: default-local-transport
+    attrs:
+      mode: local
+
+  # Where a flow that ends outside the app sends people: back to the app, which asks for
+  # the login if need be and returns there. Without it they would land on Authentik's own
+  # page of applications, its library. Bound last in the registration, password reset
+  # and logout flows below. Authentik's login flow returns to wherever the login was
+  # asked for, the admin interface included; only the first admin is sent on from it
+  # (further below).
+  - model: authentik_stages_redirect.redirectstage
+    id: back-to-the-app
+    identifiers:
+      name: metasource-back-to-the-app
+    attrs:
+      mode: static
+      target_static: !Format ["https://%s/", !Env SERVER_NAME]
+
+  # --- Registration --------------------------------------------------------------
+  # Anyone may ask for an account. It is created inactive, so it cannot log in until an
+  # admin activates it (Directory > Users).
+  - model: authentik_flows.flow
+    id: enrollment-flow
+    identifiers:
+      slug: metasource-enrollment
+    attrs:
+      name: Request an account
+      title: Request an account
+      designation: enrollment
+      authentication: require_unauthenticated
+
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-username
+    identifiers:
+      name: metasource-enrollment-username
+    attrs:
+      field_key: username
+      label: Username
+      type: username
+      required: true
+      placeholder: Username
+      placeholder_expression: false
+      order: 0
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-name
+    identifiers:
+      name: metasource-enrollment-name
+    attrs:
+      field_key: name
+      label: Name
+      type: text
+      required: true
+      placeholder: Your full name
+      placeholder_expression: false
+      order: 1
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-email
+    identifiers:
+      name: metasource-enrollment-email
+    attrs:
+      field_key: email
+      label: Email
+      type: email
+      required: true
+      placeholder: Email
+      placeholder_expression: false
+      order: 2
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-password
+    identifiers:
+      name: metasource-enrollment-password
+    attrs:
+      field_key: password
+      label: Password
+      type: password
+      required: true
+      placeholder: Password
+      placeholder_expression: false
+      order: 3
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-password-repeat
+    identifiers:
+      name: metasource-enrollment-password-repeat
+    attrs:
+      field_key: password_repeat
+      label: Password (repeat)
+      type: password
+      required: true
+      placeholder: Password (repeat)
+      placeholder_expression: false
+      order: 4
+  - model: authentik_stages_prompt.promptstage
+    id: enrollment-prompt
+    identifiers:
+      name: metasource-enrollment-prompt
+    attrs:
+      fields:
+        - !KeyOf enrollment-username
+        - !KeyOf enrollment-name
+        - !KeyOf enrollment-email
+        - !KeyOf enrollment-password
+        - !KeyOf enrollment-password-repeat
+
+  - model: authentik_stages_user_write.userwritestage
+    id: enrollment-user-write
+    identifiers:
+      name: metasource-enrollment-user-write
+    attrs:
+      user_creation_mode: always_create
+      create_users_as_inactive: true
+
+  # The page the registration ends on: there is no login yet, so say what happens next.
+  - model: authentik_stages_prompt.prompt
+    id: enrollment-pending
+    identifiers:
+      name: metasource-enrollment-pending
+    attrs:
+      field_key: pending
+      label: What happens next
+      type: static
+      required: false
+      placeholder: >-
+        Thank you. An administrator has been told of your request. You can log in once
+        your account is approved.
+      placeholder_expression: false
+      order: 0
+  - model: authentik_stages_prompt.promptstage
+    id: enrollment-pending-stage
+    identifiers:
+      name: metasource-enrollment-pending
+    attrs:
+      fields:
+        - !KeyOf enrollment-pending
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf enrollment-flow
+      stage: !KeyOf enrollment-prompt
+      order: 10
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf enrollment-flow
+      stage: !KeyOf enrollment-user-write
+      order: 20
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf enrollment-flow
+      stage: !KeyOf enrollment-pending-stage
+      order: 30
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf enrollment-flow
+      stage: !KeyOf back-to-the-app
+      order: 40
+
+  # --- The admins hear of every new account ----------------------------------------
+  # By email and in Authentik's notifications, to the "authentik Admins" group, which
+  # the first admin (akadmin) is in. The email is authentik/templates/account_request.*,
+  # which names the account from its user_write event.
+  - model: authentik_events.notificationtransport
+    id: account-request-email
+    identifiers:
+      name: metasource-account-request-email
+    attrs:
+      mode: email
+      email_template: account_request.html
+      # Authentik appends the event's name and trims a trailing space, hence "event:".
+      email_subject_prefix: "[Metadata from sources] Account to approve, event:"
+
+  # A user is written when an account is created, and also when a password is reset or
+  # a profile changed; only the first carries `created`. A rule's policies are combined
+  # with "any", so the whole test is one policy.
+  - model: authentik_policies_expression.expressionpolicy
+    id: new-account
+    identifiers:
+      name: metasource-new-account
+    attrs:
+      expression: |
+        event = request.context["event"]
+        return event.action == "user_write" and bool(event.context.get("created"))
+  - model: authentik_events.notificationrule
+    id: notify-new-user
+    identifiers:
+      name: metasource-notify-new-user
+    attrs:
+      severity: notice
+      destination_group: !KeyOf admins
+      transports:
+        - !KeyOf account-request-email
+        - !KeyOf local-transport
+  - model: authentik_policies.policybinding
+    identifiers:
+      policy: !KeyOf new-account
+      target: !KeyOf notify-new-user
+      order: 0
+
+  # --- Password reset by email -----------------------------------------------------
+  - model: authentik_flows.flow
+    id: recovery-flow
+    identifiers:
+      slug: metasource-recovery
+    attrs:
+      name: Reset your password
+      title: Reset your password
+      designation: recovery
+      authentication: require_unauthenticated
+
+  - model: authentik_stages_identification.identificationstage
+    id: recovery-identification
+    identifiers:
+      name: metasource-recovery-identification
+    attrs:
+      user_fields:
+        - email
+        - username
+  # Proving the address is the user's is not an admin's approval, so the reset never
+  # activates an account.
+  - model: authentik_stages_email.emailstage
+    id: recovery-email
+    identifiers:
+      name: metasource-recovery-email
+    attrs:
+      use_global_settings: true
+      template: email/password_reset.html
+      subject: Reset your password
+      token_expiry: minutes=30
+      activate_user_on_success: false
+  - model: authentik_stages_prompt.prompt
+    id: recovery-password
+    identifiers:
+      name: metasource-recovery-password
+    attrs:
+      field_key: password
+      label: New password
+      type: password
+      required: true
+      placeholder: New password
+      placeholder_expression: false
+      order: 0
+  - model: authentik_stages_prompt.prompt
+    id: recovery-password-repeat
+    identifiers:
+      name: metasource-recovery-password-repeat
+    attrs:
+      field_key: password_repeat
+      label: New password (repeat)
+      type: password
+      required: true
+      placeholder: New password (repeat)
+      placeholder_expression: false
+      order: 1
+  - model: authentik_stages_prompt.promptstage
+    id: recovery-prompt
+    identifiers:
+      name: metasource-recovery-prompt
+    attrs:
+      fields:
+        - !KeyOf recovery-password
+        - !KeyOf recovery-password-repeat
+  - model: authentik_stages_user_write.userwritestage
+    id: recovery-user-write
+    identifiers:
+      name: metasource-recovery-user-write
+    attrs:
+      user_creation_mode: never_create
+  - model: authentik_stages_user_login.userloginstage
+    id: recovery-login
+    identifiers:
+      name: metasource-recovery-login
+
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-identification
+      order: 10
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-email
+      order: 20
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-prompt
+      order: 30
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-user-write
+      order: 40
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf recovery-login
+      order: 100
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf recovery-flow
+      stage: !KeyOf back-to-the-app
+      order: 110
+
+  # --- The login page links to both ------------------------------------------------
+  # user_fields restates Authentik's default: an update is validated on what it sets.
+  - model: authentik_stages_identification.identificationstage
+    identifiers:
+      name: default-authentication-identification
+    attrs:
+      user_fields:
+        - email
+        - username
+      enrollment_flow: !KeyOf enrollment-flow
+      recovery_flow: !KeyOf recovery-flow
+
+  # --- The first admin lands on the admin interface ---------------------------------
+  # akadmin is there to approve and manage accounts, so its login ends on the admin
+  # interface rather than where it was asked for. Anyone else's login is as before. The
+  # stage is bound to Authentik's own login flow, after its login stage (order 100), so
+  # that flow is applied first. Its policy is asked when the stage is reached, once the
+  # user is known, not when the flow starts.
+  - model: authentik_blueprints.metaapplyblueprint
+    attrs:
+      identifiers:
+        name: Default - Authentication flow
+      required: false
+  - model: authentik_stages_redirect.redirectstage
+    id: to-the-admin-interface
+    identifiers:
+      name: metasource-to-the-admin-interface
+    attrs:
+      mode: static
+      target_static: !Format ["https://%s/auth/if/admin/", !Env SERVER_NAME]
+  - model: authentik_policies_expression.expressionpolicy
+    id: first-admin
+    identifiers:
+      name: metasource-first-admin
+    attrs:
+      expression: |
+        return request.user.username == "akadmin"
+  - model: authentik_flows.flowstagebinding
+    id: first-admin-to-the-admin-interface
+    identifiers:
+      target: !Find [authentik_flows.flow, [slug, default-authentication-flow]]
+      stage: !KeyOf to-the-admin-interface
+    attrs:
+      order: 110
+      evaluate_on_plan: false
+      re_evaluate_policies: true
+  - model: authentik_policies.policybinding
+    identifiers:
+      policy: !KeyOf first-admin
+      target: !KeyOf first-admin-to-the-admin-interface
+      order: 0
+
+  # --- What the login protects -----------------------------------------------------
+  # The whole site: Caddy asks the embedded outpost about every request (Caddyfile).
+  # Every active user may use it, so the application has no policy of its own.
+
+  # Going to the app after logging in asks nothing more.
+  - model: authentik_flows.flow
+    id: authorization-flow
+    identifiers:
+      slug: metasource-authorization
+    attrs:
+      name: Open the app
+      title: Opening Metadata from sources
+      designation: authorization
+      authentication: require_authenticated
+  # Logging out of the app logs out of Authentik too; otherwise the next visit would log
+  # straight back in.
+  - model: authentik_flows.flow
+    id: logout-flow
+    identifiers:
+      slug: metasource-logout
+    attrs:
+      name: Log out
+      title: You have logged out
+      designation: invalidation
+      authentication: none
+  - model: authentik_stages_user_logout.userlogoutstage
+    id: logout-stage
+    identifiers:
+      name: metasource-logout
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf logout-flow
+      stage: !KeyOf logout-stage
+      order: 10
+  - model: authentik_flows.flowstagebinding
+    identifiers:
+      target: !KeyOf logout-flow
+      stage: !KeyOf back-to-the-app
+      order: 20
+
+  - model: authentik_providers_proxy.proxyprovider
+    id: provider
+    identifiers:
+      name: metadata-from-sources
+    attrs:
+      mode: forward_single
+      external_host: !Format ["https://%s", !Env SERVER_NAME]
+      authorization_flow: !KeyOf authorization-flow
+      invalidation_flow: !KeyOf logout-flow
+  - model: authentik_core.application
+    identifiers:
+      slug: metadata-from-sources
+    attrs:
+      name: Metadata from sources
+      provider: !KeyOf provider
+      meta_launch_url: !Format ["https://%s/", !Env SERVER_NAME]
+  - model: authentik_outposts.outpost
+    identifiers:
+      managed: goauthentik.io/outposts/embedded
+    attrs:
+      name: authentik Embedded Outpost
+      type: proxy
+      providers:
+        - !KeyOf provider
+      config:
+        authentik_host: !Format ["https://%s/auth/", !Env SERVER_NAME]
