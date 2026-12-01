@@ -19,7 +19,7 @@ keeps the batch from finishing. Both are checked anew each run, so files added t
 are run.
 
 Beside the deposits' folders, ``summary.csv`` holds a row per deposit, rewritten after
-each one, and ``batch.json`` what the batch ran with: the deposits, the standard, the
+each one, and ``batch.json`` what the batch ran with: the deposits, the schema, the
 settings profile and the run settings in force, the code's commit, and when it started
 and finished. The run settings come from the profile alone, so a batch reruns as it ran.
 """
@@ -60,6 +60,7 @@ from metasource.pipelines.models import (
     build_term_chooser,
 )
 from metasource.pipelines.routing import route
+from metasource.old_saved_files import upgrade_batch
 from metasource.result_files import (
     TIME_FORMAT,
     Artifact,
@@ -123,7 +124,7 @@ class Batch:
 
     folder: Path
     deposits: Path
-    standard: str
+    schema: str
     settings: str
 
     @property
@@ -137,10 +138,10 @@ class Batch:
         return bool(self.described.get("finished"))
 
     @classmethod
-    def start(cls, deposits: Path, out: Path, standard: str, settings: str) -> "Batch":
+    def start(cls, deposits: Path, out: Path, schema: str, settings: str) -> "Batch":
         """A new batch, in a folder of its own under ``out``, named for when it started.
 
-        ``batch.json`` says what it runs with: the deposits, the standard, the settings
+        ``batch.json`` says what it runs with: the deposits, the schema, the settings
         profile and the run settings it gives, the commit the code is at, and when the
         batch started.
         """
@@ -149,14 +150,14 @@ class Batch:
         folder.mkdir(parents=True)
         _write(folder / BATCH_FILE, json.dumps({
             "deposits": str(deposits.resolve()),
-            "standard": standard,
+            "schema": schema,
             "settings": settings,
             "runs": configured_runs(),
             "commits": [_commit()],
             "started": started.isoformat(timespec="seconds"),
             "finished": None,
         }, indent=1))
-        return cls(folder, deposits.resolve(), standard, settings)
+        return cls(folder, deposits.resolve(), schema, settings)
 
     @classmethod
     def latest(cls, deposits: Path, out: Path) -> Optional["Batch"]:
@@ -164,8 +165,9 @@ class Batch:
         folders = sorted(out.glob(f"{deposits.name}_results_*")) if out.is_dir() else []
         for folder in reversed(folders):
             data = _read_json(folder / BATCH_FILE)
+            data = upgrade_batch(data) if data else data
             if data and Path(data["deposits"]) == deposits.resolve():
-                return cls(folder, deposits.resolve(), data["standard"], data["settings"])
+                return cls(folder, deposits.resolve(), data["schema"], data["settings"])
         return None
 
     def resumed(self) -> None:
@@ -299,14 +301,14 @@ def run_deposit(deposit: Path, batch: Batch, tell: Tell) -> DepositRun:
     )
     field_plan = stage(
         "route", "plan", FieldPlan.load,
-        lambda: route(resolved, batch.standard, judges=build_judges(
+        lambda: route(resolved, batch.schema, judges=build_judges(
             enabled=runs["route"]["llm"], batch=runs["route"]["llm_batch"],
             workers=runs["route"]["llm_workers"])),
         plan_artifact, routed,
     )
     extracted = stage(
         "extract", "extracted", MetadataRecord.load,
-        lambda: extract(field_plan, resolved, batch.standard, arbiter=build_arbiter(
+        lambda: extract(field_plan, resolved, batch.schema, arbiter=build_arbiter(
             enabled=runs["extract"]["llm"]).arbiter),
         extracted_artifact, filled,
     )
@@ -314,7 +316,7 @@ def run_deposit(deposit: Path, batch: Batch, tell: Tell) -> DepositRun:
     if runs["external_lookup"]["run"]:
         lookups = stage(
             "external-lookup", "external_lookups", ExternalLookups.load,
-            lambda: look_up(extracted, batch.standard, chooser=build_term_chooser(
+            lambda: look_up(extracted, batch.schema, chooser=build_term_chooser(
                 enabled=runs["external_lookup"]["llm"]).chooser),
             lookups_artifact, looked_up,
         )

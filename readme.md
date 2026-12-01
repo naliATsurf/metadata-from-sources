@@ -3,7 +3,7 @@
 ## Description
 Metadata is essential for making published datasets findable and reusable. However, data producers may be reluctant to provide rich metadata, or may not know at the time of dataset creation which information will later be important for discovery and reuse. 
 
-This repository implements a metadata extraction system that can automatically generate metadata from datasets and their accompanying materials according to a predefined target schema. This approach can reduce the need to enforce metadata standards at the time of dataset creation while extracting additional information from dataset contents to support richer indexing and discovery. 
+This repository implements a metadata extraction system that can automatically generate metadata from datasets and their accompanying materials according to a predefined target schema. This approach can reduce the need to enforce metadata schemas at the time of dataset creation while extracting additional information from dataset contents to support richer indexing and discovery. 
 
 Automated metadata generation, however, introduces several key challenges. First, column resolution is necessary because tabular column names are often ambiguous, abbreviated, or domain-specific, and their interpretation may depend on contextual information distributed across README files, manuscripts, related publications, or external knowledge bases. Column resolution requires discovering the scattered information to enrich column names. Second, source localization is necessary to identify the correct information source, such as columns, textual passages, or external APIs for individual metadata fields, particularly with semantic differences between schema terminology and source content. Third, hallucination control is critical when large language models (LLMs) are used, as unsupported generated information can compromise the accuracy and reliability of the resulting metadata.
 
@@ -11,7 +11,7 @@ Our work explores methods for addressing these challenges and developing schema-
 
 ## How it works
 
-The tool starts from the fields a metadata standard asks for, not from the files. For each
+The tool starts from the fields a metadata schema asks for, not from the files. For each
 field it finds the source that answers it, keeps the evidence, and says so when nothing in
 the dataset does. Each challenge above is one stage:
 
@@ -48,12 +48,12 @@ is read by its content and given a role.
 - **Documents**: READMEs and notes in Markdown or text, and PDFs such as the manuscript,
   read as their text without the reference list and cited with their page.
 
-**A metadata standard**, the schema the record fills, is a YAML file of fields, each with
+**A metadata schema**, what the record fills, is a YAML file of fields, each with
 a type, whether it is required, and a description, which is what the field is matched
 against the dataset on:
 
 ```yaml
-name: my_standard
+name: my_schema
 fields:
   title:
     type: str            # str, int, float, bool, list[str] or dict[str, float]
@@ -65,12 +65,12 @@ fields:
 ```
 
 How each kind of file is read, workbooks included, is in
-[Dataset files](docs/guides/dataset-files.md); writing a standard, in
-[Extending](docs/guides/extending.md).
+[Dataset files](docs/guides/dataset-files.md); writing a schema, in
+[Writing a schema](docs/guides/schema.md).
 
 ## Status
 
-Version 0.1.0, the first public release: a proof of concept. All four stages work on
+Version 0.2.0: a proof of concept. All four stages work on
 the files above. What each release changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Install
@@ -127,7 +127,7 @@ budgets (`route.llm: true`), as the defaults of the command's flags. A variable 
 
 On the sample deposit that ships with the repository, which is also the default bundle: a
 table of measurements, a workbook of the sampling sites, a data dictionary, a README and
-the accompanying article as a PDF. Its standard, `quickstart`, asks for every kind of
+the accompanying article as a PDF. Its schema, `quickstart`, asks for every kind of
 field the tool handles.
 
 Without a model, describe the columns and route the fields:
@@ -138,7 +138,7 @@ metasource route --catalog data/output/catalog.json
 ```
 
 `resolve` prints one row per column: its meaning, where it was found, and a confidence.
-`route` prints one row per field of the standard and ends with the coverage: how many
+`route` prints one row per field of the schema and ends with the coverage: how many
 fields the deposit can answer, and which it cannot. Without a model, routing is lexical,
 and `extract` refuses its plan rather than give every wrong value a citation.
 
@@ -185,9 +185,9 @@ make demo
 A Streamlit app. **Pipeline** is the tool itself — a folder of data in, a metadata
 record out — and **Modules** runs a stage at a time with every setting, for looking at
 why the pipeline answered the way it did. Other pages show a dataset's files as read, a
-standard's fields, a calculation and a saved result. On **Data storage**, researchers
+schema's fields, a calculation and a saved result. On **Data storage**, researchers
 connect the storage their data is in — a Nextcloud folder shared by link, or an S3
-object store — and set where datasets, standards and results are. To run it on a
+object store — and set where datasets, schemas and results are. To run it on a
 server with HTTPS and a login, see [docs/deployment/](docs/deployment/index.md).
 
 ## Documentation
@@ -200,24 +200,13 @@ It holds a quickstart, tutorials, the CLI reference, the prompt of every model c
 the API reference. The deployed demo serves the same documentation at `/docs`, behind its
 login.
 
-## Evaluation
+## Your own data and schemas
 
-`eval/` grades the router against hand-made labels:
-
-```bash
-python -m eval sheet     # write a labeling sheet for a bundle, to fill in by hand
-python -m eval score     # grade the current router against the filled-in sheet
-```
-
-See `eval/readme.md`.
-
-## Your own data and standards
-
-Point `--bundle` at your dataset's folder ([What goes in](#what-goes-in)). Put a standard
-in `data/standards/` and pass it by name (`--standard my_standard`), or pass its path;
-`metasource standard my_standard` shows its fields, and `data/standards/quickstart.yaml`,
+Point `--bundle` at your dataset's folder ([What goes in](#what-goes-in)). Put a schema
+in `data/schemas/` and pass it by name (`--schema my_schema`), or pass its path;
+`metasource schema my_schema` shows its fields, and `data/schemas/quickstart.yaml`,
 written for the sample deposit, is a full example. Git ignores `data/` except for the
-sample deposit and its standard, so a project's own data and standards stay out of the
+sample deposit and its schema, so a project's own data and schemas stay out of the
 repository.
 
 ## Repository layout
@@ -226,11 +215,10 @@ repository.
 |---|---|
 | `metasource/` | the library: contexts, tools, the catalog resolver, the router, the pipelines and the `metasource` command |
 | `demo/` | the Streamlit app |
-| `eval/` | the router evaluation |
 | `settings/` | settings profiles: which model each LLM role runs on, and the thresholds, one YAML file per setup |
-| `examples/` | short scripts using the installed library: Python for a stage and its seams, `cli/` for the commands chained |
+| `examples/` | the code the quickstart and the guides show, runnable: Python, and `cli/` for the commands |
 | `tests/` | unit tests: `make ci` runs them with the linter, as GitHub does |
-| `data/quickstart/` | the sample deposit; its standard is `data/standards/quickstart.yaml` |
+| `data/quickstart/` | the sample deposit; its schema is `data/schemas/quickstart.yaml` |
 | `docs/` | the documentation: getting started, guides, reference, deployment and the change log |
 | `Dockerfile`, `docker-compose.yml`, `Caddyfile`, `authentik/` | the deployed demo: the app, Caddy with HTTPS, and the login ([docs/deployment/](docs/deployment/index.md)) |
 | `deploy.sh`, `backup.sh` | deploying the demo on a server, and backing up what it keeps |
@@ -239,7 +227,7 @@ repository.
 
 This project started as a fork of
 [com3dian/metadata_agent](https://github.com/com3dian/metadata_agent) by Zehao Lu. It keeps
-that project's foundations (data contexts, tools, standards, configuration). The public
+that project's foundations (data contexts, tools, schemas, configuration). The public
 repository starts at version 0.1.0, without the commits before it; `CITATION.cff` names
 who wrote it. The project is developed in a private repository and published here at
 each release, so the change log's links to issues and pull requests lead there.
@@ -248,7 +236,7 @@ The two projects take opposite approaches to the same problem:
 
 | | metadata_agent | metadata-from-sources |
 |---|---|---|
-| Starts from | the data: a planner model writes an extraction plan, and agents carry it out | the standard: every field is routed to the source that answers it |
+| Starts from | the data: a planner model writes an extraction plan, and agents carry it out | the schema: every field is routed to the source that answers it |
 | Model use | agents with tools, planning and debating over several steps | each call is one narrow question whose answer code checks |
 | Without a model | does not run | describes the columns and routes the fields, deterministically; a record needs one |
 | A field nothing answers | is found out after generation, if at all | is flagged before extraction |
@@ -268,5 +256,5 @@ MIT licensed, with copyright held by both authors; see `LICENSE`.
 If you use it, cite it as [`CITATION.cff`](CITATION.cff) says, or with **Cite this
 repository** on its GitHub page:
 
-> Li, N., & Lu, Z. (2026). *metadata-from-sources* (Version 0.1.0) [Computer software].
+> Li, N., & Lu, Z. (2026). *metadata-from-sources* (Version 0.2.0) [Computer software].
 > https://github.com/naliATsurf/metadata-from-sources

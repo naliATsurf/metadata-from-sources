@@ -74,7 +74,7 @@ RUN_SETTINGS: Dict[str, Dict[str, RunSetting]] = {
         "llm": _llm_switch("external-lookup"),
         "run": RunSetting(
             False, "",
-            "run external lookup after extraction: ask the public registries a standard "
+            "run external lookup after extraction: ask the public registries a schema "
             "names about the record, which contacts them",
         ),
     },

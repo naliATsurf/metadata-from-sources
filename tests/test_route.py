@@ -7,7 +7,7 @@ import unittest
 from typing import Optional
 
 import pandas as pd
-from inline_standard import inline_standard
+from inline_schema import inline_schema
 
 from metasource.context import create_context
 from metasource.router import resolve_catalog, route_fields
@@ -20,7 +20,7 @@ def _led_by(routing) -> str:
     return source_type(routing.lead) if routing.lead else "none"
 
 
-Meta = inline_standard(
+Meta = inline_schema(
     "Meta",
     title=(str, "The title of the dataset"),
     record_count=(Optional[int], "The number of records in the data"),
@@ -59,7 +59,7 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(r.match, "high")
         self.assertEqual(r.candidates[0].locator, "get_item_count")
 
-    def test_structural_binding_is_standard_agnostic(self):
+    def test_structural_binding_is_schema_agnostic(self):
         """A differently-worded count field still binds — no keyword table.
 
         The leading source comes from ranking the field's query against the tool's own
@@ -67,7 +67,7 @@ class RouterTest(unittest.TestCase):
         the table") routes structurally all the same.
         """
 
-        Other = inline_standard(
+        Other = inline_schema(
             "Other",
             n_rows=(Optional[int], "The row count of the table"),
         )
@@ -166,7 +166,7 @@ class RouterTest(unittest.TestCase):
         self.assertEqual(again.routings["record_count"].match, "high")
 
 
-SurveyMeta = inline_standard(
+SurveyMeta = inline_schema(
     "SurveyMeta",
     title=(str, "The title of the dataset"),
     abstract=(Optional[str], "An overview of the survey and what it records"),
@@ -294,11 +294,11 @@ class _Asked:
 
 
 class LookupRoutingTest(unittest.TestCase):
-    """A field the standard looks up in a registry is routed like any other: routing
+    """A field the schema looks up in a registry is routed like any other: routing
     plans only the deposit's sources, and the registries are asked after extraction."""
 
     def setUp(self):
-        from metasource.standards import read_standard
+        from metasource.schemas import read_schema
 
         self.dir = tempfile.mkdtemp()
         pd.DataFrame({"species": ["Gammarus duebeni"], "genus": ["Gammarus"]}).to_csv(
@@ -308,7 +308,7 @@ class LookupRoutingTest(unittest.TestCase):
             f.write(LOOKED_UP)
         with open(os.path.join(self.dir, "doc.md"), "w") as f:
             f.write("# Taxa\n\nEvery animal is of the genus Gammarus.\n")
-        self.schema = read_standard(os.path.join(self.dir, "taxa.yaml"))
+        self.schema_read = read_schema(os.path.join(self.dir, "taxa.yaml"))
         self.catalog = resolve_catalog(create_context(os.path.join(self.dir, "obs.csv"), name="obs"))
         self.doc = create_context(os.path.join(self.dir, "doc.md"), name="doc")
 
@@ -316,14 +316,14 @@ class LookupRoutingTest(unittest.TestCase):
         clear_registry()
 
     def test_a_looked_up_field_is_routed_to_the_files_like_any_other(self):
-        routing = route_fields(self.schema, catalog=self.catalog, docs=[self.doc]).routings["genera"]
+        routing = route_fields(self.schema_read, catalog=self.catalog, docs=[self.doc]).routings["genera"]
         self.assertNotIn("registry_lookup", [c.kind for c in routing.candidates])
         self.assertEqual(routing.status, "routed")
         self.assertIn(routing.source_types()[0], ("column", "document"))
 
     def test_the_judges_are_asked_about_a_looked_up_field(self):
         asked = _Asked()
-        route_fields(self.schema, catalog=self.catalog, docs=[self.doc],
+        route_fields(self.schema_read, catalog=self.catalog, docs=[self.doc],
                      matcher=asked, reader=asked)
         self.assertEqual(asked.fields, {"species", "genera"})
 
@@ -337,7 +337,7 @@ class LookupRoutingTest(unittest.TestCase):
                             "score": 0.0, "match": "high"}],
         })
         self.assertEqual((old.status, old.candidates), ("unanswered", []))
-        self.assertIn("route again", old.judge_note)
+        self.assertIn("route again", old.why_unanswered())
 
 
 if __name__ == "__main__":

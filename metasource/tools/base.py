@@ -218,7 +218,7 @@ def context_tool(
         answers_field: True when the tool's result *is* a metadata value (a row
             count, the column list, a date range), not an inspection aid. The field
             router offers these tools to its tool matcher, so a field is bound to a
-            tool by the tool's declared purpose, not a per-standard keyword table.
+            tool by the tool's declared purpose, not a per-schema keyword table.
         column_args: For a field-answering tool, every required argument the runner
             cannot supply, as a :class:`ColumnArg`. The router asks its column
             matcher for each, so the tool can then run without a model choosing its

@@ -17,8 +17,8 @@ from metasource.context.base_context import (
 )
 
 
-# A source is a data dictionary when one of its columns keys the schema's columns:
-# its values are *mostly* schema names (precision) and *unique* (a key has one row
+# A source is a data dictionary when one of its columns keys the table's columns:
+# its values are *mostly* their names (precision) and *unique* (a key has one row
 # per column). Precision, not recall, lets a partial codebook through on the rows
 # it covers rather than discarding it wholesale; uniqueness rejects a row-scale
 # data table whose cells are repeated observations (a constant or high-cardinality

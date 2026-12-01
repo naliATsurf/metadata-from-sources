@@ -17,7 +17,7 @@ pick or the documents.
 
 Because this matcher never sees the bundle, its answer depends only on the schema, the
 tool set and the model. With a ``cache_dir`` it is kept on disk under a hash of those,
-so a standard costs a call on its first bundle and none after. A changed prompt, field,
+so a schema costs a call on its first bundle and none after. A changed prompt, field,
 tool or model is a different key; ``refresh`` asks again and replaces what was saved.
 """
 
@@ -40,7 +40,7 @@ from metasource.router.judge import (
     in_groups,
     pick,
 )
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def tool_card(tool: Any) -> Dict[str, Any]:
@@ -73,13 +73,12 @@ PROMPT = (
     "You decide, for each metadata field, whether its value is computed by one of these "
     "tools from a dataset's tables.\n\n"
     "A tool answers a field only if the tool's result *is* the value the field asks for: "
-    "a count of records for a field asking how many records there are, a date range for "
-    "a field asking over what period data was collected. A tool that merely touches the "
-    "same topic does not.\n\n"
+    "a count of records for a field asking how many records there are. A tool that "
+    "merely touches the same topic does not.\n\n"
     "You do not see the data. Some tools need columns, listed under \"needs columns\"; "
     "do not guess whether a dataset has them — that is checked afterwards. Decide only "
     "whether computing is how the field's value is obtained. A field whose value would "
-    "be written down — a name, a method, a condition, a description — needs no tool.\n\n"
+    "be written down — a name, a method, a description — needs no tool.\n\n"
     "Most fields need no tool. Answering null is the normal, expected outcome.\n\n"
     'Return ONE JSON object mapping each field name to {{"choice": <the ref of the tool '
     'that computes it, or null>, "because": <why>, "confidence": "high"|"medium"|"low"}}. '

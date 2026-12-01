@@ -1,4 +1,4 @@
-# The standard written for the sample deposit in data/quickstart/dataset, and the default.
+# The schema written for the sample deposit in data/quickstart/dataset, and the default.
 #
 # Its fields are chosen so that every part of the path has something to do and every
 # outcome is visible in one run: narrative fields answered by the README and the article,
@@ -7,7 +7,7 @@
 # answered by the *other* table, a field whose sources disagree about its units, a field
 # whose column holds several values, and a required field the deposit states nowhere.
 #
-# And every kind of field a standard can declare: values read in what a column is, a
+# And every kind of field a schema can declare: values read in what a column is, a
 # controlled vocabulary, a field that applies only to some datasets, a property that
 # repeats, and fields looked up after extraction — species and a country linked to their
 # entries in public registries, the ranks and the continent above them filled from those

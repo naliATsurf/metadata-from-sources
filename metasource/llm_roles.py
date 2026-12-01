@@ -140,11 +140,11 @@ ROLES: Tuple[Role, ...] = (
         title="Tool matcher",
         command="route",
         decides="Which schema fields a tool computes, seeing the tools but no data.",
-        wants="Its answers are cached per standard, so a strong model costs little.",
+        wants="Its answers are cached per schema, so a strong model costs little.",
         implemented_by="metasource.router.tool_matcher.LLMToolMatcher",
         calls=(
             "Fields in even groups of at most `router_max_fields_per_call`. Answers are "
-            "cached on disk, so a standard costs calls on its first bundle only."
+            "cached on disk, so a schema costs calls on its first bundle only."
         ),
         checked=(
             "A tool it names that was not shown is discarded; the table and columns the "

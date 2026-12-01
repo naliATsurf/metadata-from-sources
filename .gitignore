@@ -100,6 +100,7 @@ celerybeat.pid
 !.env.template
 
 # What deploying and backing up make (docs/deployment/): images, settings, secrets.
+deployment_materials/
 metasource-*.tar.gz
 backups/
 .venv
@@ -126,14 +127,12 @@ data/batch_results/
 data/uploads/
 data/remote/
 data/nextcloud/
-# A project's own standards stay private; the sample deposit's ships with the repository.
-data/standards/*
-!data/standards/quickstart.yaml
+# A project's own schemas stay private; the sample deposit's ships with the repository.
+data/schemas/*
+!data/schemas/quickstart.yaml
 logs/
 
 eval/data/
-
-docker_image/
 
 # Run artifacts that older instructions saved to the repository root. Everything now
 # writes under data/, so these are here only to keep a stray one out of a commit.

@@ -13,6 +13,7 @@ __pycache__
 logs
 .env
 .env.*
+deployment_materials
 metasource-*.tar.gz
 backups
 .claude
@@ -27,8 +28,7 @@ docs/development/logs
 docs/development/paper
 docs/development/reports
 
-# Of data/, only what git holds: the example dataset and its standard.
+# Of data/, only what git holds: the example dataset and its schema.
 data/*
 !data/quickstart
-!data/standards/quickstart.yaml
-docker_image/
+!data/schemas/quickstart.yaml

@@ -33,9 +33,9 @@ from metasource.cli.options import (
     parse_args,
 )
 from metasource.pipelines.field_driven import FieldDrivenRun
-from metasource.pipelines.routing import DEFAULT_STANDARD, route
+from metasource.pipelines.routing import DEFAULT_SCHEMA, route
 from metasource.router import NONE, ResolvedBundle, select
-from metasource.standards import standard_names
+from metasource.schemas import schema_names
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -48,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
         "Input", "The resolution to route: a catalog and the files it came from."
     )
     target = ap.add_argument_group(
-        "Metadata standard", "The schema whose fields are routed."
+        "Metadata schema", "The schema whose fields are routed."
     )
     routing = ap.add_argument_group(
         "Routing", "Whether a model matches each field to its source, or BM25 ranks them."
@@ -70,10 +70,10 @@ def build_parser() -> argparse.ArgumentParser:
                         help="write the field plan here, for `metasource extract --plan`: "
                              "YAML, or JSON for a .json path. Without it, the plan is "
                              "written to data/sample_output, where extract looks by default")
-    target.add_argument("--standard", default=DEFAULT_STANDARD,
-                        help="metadata standard whose fields are routed: one in "
-                             f"data/standards ({', '.join(standard_names())}) or the "
-                             "path to a .yaml standard file")
+    target.add_argument("--schema", default=DEFAULT_SCHEMA,
+                        help="metadata schema whose fields are routed: one in "
+                             f"data/schemas ({', '.join(schema_names())}) or the "
+                             "path to a .yaml schema file")
     add_run_setting(routing, "route", "candidates",
                     help="how many ranked candidates BM25 keeps per field. Without "
                          "--llm rank 1 is the answer and the rest show "
@@ -123,7 +123,7 @@ def run(
     judges = judges_from_args(args, console)
 
     console.print(f"[bold]bundle:[/] {resolved.root}")
-    console.print(f"standard: {args.standard}")
+    console.print(f"schema: {args.schema}")
     console.print(escape(
         f"catalog:  {len(resolved.catalog.columns)} columns from "
         f"{[p.name for p in resolved.tables]}  (prose reader: {resolved.reader})"
@@ -137,16 +137,16 @@ def run(
     ))
 
     field_plan = route(
-        resolved, args.standard, candidates=args.candidates, judges=judges,
+        resolved, args.schema, candidates=args.candidates, judges=judges,
         documents=searched,
     )
     print_routing(field_plan, console)
     if args.debug:
         print_working(field_plan, console)
-    return FieldDrivenRun(resolved, field_plan, args.standard)
+    return FieldDrivenRun(resolved, field_plan, args.schema)
 
 
 def main(argv: list[str] | None = None) -> None:
     args, console = parse_args(build_parser, argv), Console()
     routed = run(args, console)
-    save_plan(routed.field_plan, routed.standard, console, args.out)
+    save_plan(routed.field_plan, routed.schema, console, args.out)

@@ -2,20 +2,20 @@
 
 One command per stage of a pipeline, because the stages are run and inspected
 separately — resolve a bundle once, then route it as many times as you like — one to
-read the standard the stages fill, and one to run them all on many deposits:
+read the schema the stages fill, and one to run them all on many deposits:
 
 ===================  =========================================================
 ``resolve``          a bundle's columns → a described catalog
 ``route``            a catalog → a field plan
 ``extract``          a field plan → a metadata record
 ``external-lookup``  a metadata record → what public registries say about it
-``standard``         the fields a standard asks for, which ``route`` goes looking for
+``schema``           the fields a schema asks for, which ``route`` goes looking for
 ``batch``            every deposit in a folder → each one's results, and a summary
 ===================  =========================================================
 
 Each command is a module with its own ``build_parser`` and ``run``, so a front end can
 enumerate a command's flags to build a form and call the same code the terminal does
-(``demo/``), and a harness can drive it without argparse at all (``eval/``). The
+(``demo/``). The
 pipelines themselves are in :mod:`metasource.pipelines`; nothing here decides anything, it
 parses, prints and saves.
 
@@ -33,7 +33,7 @@ from metasource.cli import external_lookup as external_lookup_command
 from metasource.cli import extract as extract_command
 from metasource.cli import resolve as resolve_command
 from metasource.cli import route as route_command
-from metasource.cli import standard as standard_command
+from metasource.cli import schema as schema_command
 from metasource.pipelines.models import ModelCallFailed
 
 COMMANDS = {
@@ -41,7 +41,7 @@ COMMANDS = {
     "route": route_command,
     "extract": extract_command,
     "external-lookup": external_lookup_command,
-    "standard": standard_command,
+    "schema": schema_command,
     "batch": batch_command,
 }
 

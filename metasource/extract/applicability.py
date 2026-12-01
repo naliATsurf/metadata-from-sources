@@ -1,9 +1,9 @@
-"""Whether a field applies to the dataset, by the standard's rules, and what a field that
+"""Whether a field applies to the dataset, by the schema's rules, and what a field that
 does not apply comes to.
 
 A field empty because nothing states it, and one empty because it cannot apply, are two
 findings: the first is a gap someone could still fill, the second has nothing to find. A
-standard says when a field applies (``applies_when``): the respirometry chamber's
+schema says when a field applies (``applies_when``): the respirometry chamber's
 fields, when the trait is a metabolic rate. The rule is decided by fields whose values
 are listed, so a value either is one of the rule's or is not.
 
@@ -12,7 +12,7 @@ The rules are read once every field is, on the values the record holds:
 - **A rule that fails** makes an empty field ``not_applicable``, with the rule and the
   value that failed it as its reason.
 - **A value stated anyway is kept.** The rule, or the value deciding it, may be wrong;
-  the evidence is not erased. The field says that the standard did not expect it.
+  the evidence is not erased. The field says that the schema did not expect it.
 - **A rule that cannot be decided** — its deciding field empty, or unsettled — changes
   nothing: whether the field applies is not known, so it is read as any other.
 """
@@ -24,13 +24,13 @@ from typing import Any, Dict, Optional, Sequence, Tuple
 from metasource.extract.arbiter import same_value
 from metasource.extract.record import NOT_APPLICABLE, FieldValue
 from metasource.extract.rules import as_text
-from metasource.standards import FieldSpec
-from metasource.standards import rule_text
+from metasource.schemas import FieldSpec
+from metasource.schemas import rule_text
 
 
 def apply_rules(specs: Sequence[FieldSpec], values: Dict[str, FieldValue]) -> None:
     """Mark each field of ``values`` a rule of its spec says does not apply: an empty one
-    ``not_applicable``, one with a value kept, its reason saying the standard did not
+    ``not_applicable``, one with a value kept, its reason saying the schema did not
     expect it."""
     for spec in specs:
         failed = failing(spec, values)
@@ -42,13 +42,13 @@ def apply_rules(specs: Sequence[FieldSpec], values: Dict[str, FieldValue]) -> No
             continue                # a source said so already, and its quote stays
         expected = rule_text(spec.applies_when)
         if value.answered or value.considered:
-            said = (f"the standard applies it only when {expected}, but {decider} is {held}, "
+            said = (f"the schema applies it only when {expected}, but {decider} is {held}, "
                     "and a source states it")
             value.reason = f"{value.reason}; {said}" if value.reason else said
             continue
         values[spec.path] = FieldValue(
             spec.path, required=value.required, group=value.group, status=NOT_APPLICABLE,
-            reason=f"not applicable: {decider} is {held}; the standard applies it when "
+            reason=f"not applicable: {decider} is {held}; the schema applies it when "
                    f"{expected}",
         )
 

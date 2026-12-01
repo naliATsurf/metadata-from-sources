@@ -46,7 +46,7 @@ def final_record(
                       shared={name: _outcome(value) for name, value in group.shared.items()})
         for path, group in extracted.records.items()
     }
-    return MetadataRecord(extracted.standard, values, records=records, evidence=[],
+    return MetadataRecord(extracted.schema, values, records=records, evidence=[],
                           gaps=gaps_of(values, records))
 
 

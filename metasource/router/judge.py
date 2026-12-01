@@ -220,11 +220,11 @@ def in_groups(items: Sequence[T], size: int) -> List[List[T]]:
     return groups
 
 
-#: What every model role's prompt says, before its fields, of what the standard's authors
+#: What every model role's prompt says, before its fields, of what the schema's authors
 #: add to a field: their note, which reaches the models without a prompt changing, and
 #: the only values the field takes.
 FIELD_GUIDANCE = (
-    "A field may carry a Note from the standard's authors: guidance on what it means, "
+    "A field may carry a Note from the schema's authors: guidance on what it means, "
     "what values to look for and how they are written. Follow it where it applies. A "
     "field with Allowed values takes only those: give the one the source means, written "
     "as listed, or none.\n\n"
@@ -233,7 +233,7 @@ FIELD_GUIDANCE = (
 
 def field_lines(fields: Sequence[Any]) -> str:
     """The FIELDS block the judges' prompts list their fields in: each field, and under
-    it the standard's note on what to look for, when it has one."""
+    it the schema's note on what to look for, when it has one."""
     return "\n".join(field_line(f) for f in fields)
 
 

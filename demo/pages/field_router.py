@@ -24,7 +24,7 @@ from demo.components.viewer_links import render_viewer_links
 from demo.pages import catalog_resolver
 from metasource.cli import route as route_command
 from metasource.cli.options import model_groups
-from metasource.pipelines import DEFAULT_STANDARD
+from metasource.pipelines import DEFAULT_SCHEMA
 from metasource.pipelines.field_driven import FieldDrivenRun
 from metasource.result_files import plan_artifact
 from metasource.router import NONE, FieldPlan, ResolvedBundle
@@ -48,7 +48,7 @@ def last_routing() -> tuple[ResolvedBundle, FieldPlan, str, str] | None:
     result = output.get("result")
     if result is None:
         return None
-    return result.resolved, result.field_plan, result.standard, output["command"]
+    return result.resolved, result.field_plan, result.schema, output["command"]
 
 
 #: Where the page keeps where its catalog comes from.
@@ -77,7 +77,7 @@ def main() -> None:
                    "not on this computer, so its documents cannot be read.")
     from_session = picked.path is None and upstream is not None and resolved is upstream[0]
     render_viewer_links(f"{KEY}.viewers", bundle=resolved.root, saved=picked.path,
-                        standard=starting(f"{KEY}.standard", DEFAULT_STANDARD))
+                        schema=starting(f"{KEY}.schema", DEFAULT_SCHEMA))
     settings = pipeline_settings.current()
     run_example(
         route_command,
@@ -85,14 +85,14 @@ def main() -> None:
         script="metasource route",
         title="",
         intro=(
-            "Fill a metadata standard field by field: route each schema field of the "
+            "Fill a metadata schema field by field: route each schema field of the "
             "resolved catalog to whatever answers it. A field nothing can answer is "
             "flagged here, before extraction."
         ),
         overrides={
             "catalog": _catalog_input(resolved, picked),
             "search_doc": _document_picker(resolved),
-            "standard": _standard_picker,
+            "schema": _schema_picker,
             # Writing a file is a command-line act; the page hands the plan on in memory.
             "out": lambda action, key: None,
         },
@@ -106,7 +106,7 @@ def main() -> None:
                            if from_session else None),
         render=_render,
         dataset=resolved.root,
-        layout=[["Input", "Metadata standard", "Routing", "Model calls"], model_groups("route")],
+        layout=[["Input", "Metadata schema", "Routing", "Model calls"], model_groups("route")],
         enabled_by={group: "llm" for group in ["Model calls", *model_groups("route")]},
     )
 
@@ -128,18 +128,18 @@ def _catalog_input(resolved: ResolvedBundle, picked: Picked):
     return widget
 
 
-def _standard_picker(action, key) -> str:
-    """The ``--standard`` widget: a standard in ``data/standards`` by name, or a
-    standard file in the workspace by its path (:func:`demo.workspace.standard_choices`).
+def _schema_picker(action, key) -> str:
+    """The ``--schema`` widget: a schema in ``data/schemas`` by name, or a
+    schema file in the workspace by its path (:func:`demo.workspace.schema_choices`).
     """
-    options = workspace.standard_choices()
+    options = workspace.schema_choices()
     default = str(action.default)
     chosen = keep(key, st.selectbox(
-        "Metadata standard", options,
+        "Metadata schema", options,
         index=starting_index(key, options, default) or 0,
-        help=action.help, key=key, format_func=workspace.standard_label,
+        help=action.help, key=key, format_func=workspace.schema_label,
     ))
-    workspace.standard_ready(chosen, picked_by=key)
+    workspace.schema_ready(chosen, picked_by=key)
     return chosen
 
 
@@ -171,12 +171,12 @@ def _document_picker(resolved: ResolvedBundle):
     return widget
 
 
-def start_form_on(standard: str) -> None:
-    """Start the form on ``standard`` with every document searched, and the rest on the
+def start_form_on(schema: str) -> None:
+    """Start the form on ``schema`` with every document searched, and the rest on the
     pipeline settings — what a Pipeline run routed — not on what it was left at."""
     forget(f"{KEY}.")
-    # The form's key for ``--standard``: not a setting, so not versioned (arg_form.Defaults).
-    choose(f"{KEY}.standard", standard)
+    # The form's key for ``--schema``: not a setting, so not versioned (arg_form.Defaults).
+    choose(f"{KEY}.schema", schema)
 
 
 def render_last_result(key: str) -> None:

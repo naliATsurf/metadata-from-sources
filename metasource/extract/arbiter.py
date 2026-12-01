@@ -46,7 +46,7 @@ from metasource.extract.rules import as_text
 from metasource.extract.rules import assurance as graded
 from metasource.extract.values import COMPUTED, _hashable
 from metasource.router.judge import FIELD_GUIDANCE, confidence_of, field_line, json_object, rank_of
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 @dataclass(frozen=True)
@@ -283,19 +283,20 @@ PROMPT = (
     '- "choose": one value answers the field, and the others are wrong or answer a '
     "different question. Give its id.\n"
     '- "same": the values name one thing in different words — another spelling, an '
-    "abbreviation, a synonym, a scientific and a common name. Give the id of the one "
-    "written best: the most formal and complete, a scientific name over a common one.\n"
+    "abbreviation, a synonym, a full name and a short one. Give the id of the one "
+    "written best: the most formal and complete, a full name over a short one.\n"
     '- "several": the values are different things, all true at once — the data holds '
-    "more than one, such as two treatment levels — so the field has no single value.\n"
+    "more than one, such as two settings a study compared — so the field has no single "
+    "value.\n"
     '- "undecided": what is shown does not tell which is right.\n\n'
     'Values that refer to one thing are "same", never "several", however differently '
     "they are written.\n\n"
     "When the data and the documentation disagree, one of them may answer a different "
-    "question: a column of something measured where the field asks for a condition set, "
-    "or a sentence about another quantity. Choose the value that answers the field as "
+    "question: a column of an outcome measured where the field asks for the setting it "
+    "was measured in, or a sentence about another quantity. Choose the value that answers the field as "
     "it is described.\n\n"
-    "Values listed together under one source are all held by it — treatment levels, "
-    "the tables of one study — so none of them is a rival to the others: never choose "
+    "Values listed together under one source are all held by it — the settings a "
+    "study compared, the tables of one study — so none of them is a rival to the others: never choose "
     "one of them. If they are the field's values, answer \"several\".\n\n"
     "Judge only from what is shown, not from anything you know about the dataset. A "
     'wrong choice is far worse than "undecided".\n\n'
@@ -475,6 +476,19 @@ def _label(index: int) -> str:
     return f"v{index + 1}"
 
 
+def _id_named(named: Any, shown: Dict[str, Candidate]) -> str:
+    """The id of the value the arbiter named: the id it gave; or, where it wrote the
+    value itself rather than its id, the id of the one value shown written so
+    (:func:`same_value`). Anything else is returned as given, an id of nothing shown."""
+    label = str(named or "").strip()
+    if label in shown:
+        return label
+    written = same_value(label.strip("'\""))
+    alike = [key for key, candidate in shown.items()
+             if same_value(as_text(candidate.value)) == written]
+    return alike[0] if len(alike) == 1 else label
+
+
 def _lines(item: _Asked) -> str:
     """One field as the arbiter sees it: what it asks, and each source with its values."""
     spec = item.spec
@@ -546,7 +560,7 @@ def _ruling(answer: Any, item: _Asked, settled: Settlement) -> Settlement:
                          else "the arbiter could not decide")
     if confidence == "low":
         return unsettled(f"the arbiter leaned to {decision!r} but was not sure: {because}")
-    label = str(answer.get("id") or "").strip()
+    label = _id_named(answer.get("id"), shown)
     chosen = shown.get(label)
     if decision == "choose" and label in _held_with_others(item):
         return unsettled(f"the arbiter chose {as_text(chosen.value)!r}, but it is one of "

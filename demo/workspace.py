@@ -1,4 +1,4 @@
-"""The workspace: the folder a researcher's datasets, standards and results are in.
+"""The workspace: the folder a researcher's datasets, schemas and results are in.
 
 Run on your own computer, as ``make demo`` runs it, the workspace is ``data/``, read in
 place. Deployed with :data:`PER_SESSION` set to ``true``, each researcher has a folder
@@ -217,23 +217,23 @@ def shown(path: Path) -> str:
         return str(path)
 
 
-def standard_choices() -> List[str]:
-    """The standards this session may pick: by name, those in ``data/standards`` — in
+def schema_choices() -> List[str]:
+    """The schemas this session may pick: by name, those in ``data/schemas`` — in
     a session's own workspace only the shipped example's — and by path, every file
-    uploaded, fetched, or in the workspace's Standards folder that reads as a standard,
-    and every YAML file in a Standards folder on a remote storage, fetched once it is
-    picked (:func:`standard_ready`)."""
+    uploaded, fetched, or in the workspace's Schemas folder that reads as a schema,
+    and every YAML file in a Schemas folder on a remote storage, fetched once it is
+    picked (:func:`schema_ready`)."""
     # Imported here: it reads the workspace, through this module.
     from demo import workspace_folders
-    from demo.saved_storage import STANDARDS
-    from metasource.pipelines import DEFAULT_STANDARD
-    from metasource.standards import read_standard, standard_names
+    from demo.saved_storage import SCHEMAS
+    from metasource.pipelines import DEFAULT_SCHEMA
+    from metasource.schemas import read_schema, schema_names
 
-    names = standard_names()
+    names = schema_names()
     if per_session():
-        names = [name for name in names if name == DEFAULT_STANDARD]
+        names = [name for name in names if name == DEFAULT_SCHEMA]
     places = [root() / UPLOADS, root() / REMOTE]
-    chosen = workspace_folders.setup().folders.get(STANDARDS)
+    chosen = workspace_folders.setup().folders.get(SCHEMAS)
     if chosen is not None and not chosen.storage:
         places.append(workspace_folders.local_path(chosen))
     found = []
@@ -246,22 +246,22 @@ def standard_choices() -> List[str]:
                     or any(part.startswith(".") for part in inside)):
                 continue
             try:
-                read_standard(str(path))
-            except Exception:  # noqa: BLE001 — a YAML file that is not a standard
+                read_schema(str(path))
+            except Exception:  # noqa: BLE001 — a YAML file that is not a schema
                 continue
             found.append(_in_repo(path))
-    listed = workspace_folders.in_folder(STANDARDS)
+    listed = workspace_folders.in_folder(SCHEMAS)
     remote = [_in_repo(path) for path in listed.items] if listed else []
     return [*names, *dict.fromkeys([*found, *remote])]
 
 
-def standard_ready(choice: str, *, picked_by: str = "", check: bool = False) -> bool:
-    """Fetch the standard picked, when it is in a Standards folder on a remote storage,
+def schema_ready(choice: str, *, picked_by: str = "", check: bool = False) -> bool:
+    """Fetch the schema picked, when it is in a Schemas folder on a remote storage,
     and check it against the storage as :func:`demo.workspace_folders.ready` does; say
-    what went wrong, and when it is fetched but is not a standard. Whether it is ready
+    what went wrong, and when it is fetched but is not a schema. Whether it is ready
     to read."""
     from demo import workspace_folders
-    from metasource.standards import read_standard
+    from metasource.schemas import read_schema
 
     if Path(choice).suffix.lower() not in (".yaml", ".yml"):
         return True
@@ -271,15 +271,15 @@ def standard_ready(choice: str, *, picked_by: str = "", check: bool = False) -> 
         return False
     if workspace_folders.from_remote(choice):
         try:
-            read_standard(str(REPO / choice))
+            read_schema(str(REPO / choice))
         except Exception as problem:  # noqa: BLE001 — any YAML file is offered
-            st.error(f"`{Path(choice).name}` is not a standard this app reads: {problem}")
+            st.error(f"`{Path(choice).name}` is not a schema this app reads: {problem}")
             return False
     return True
 
 
-def standard_label(option: str) -> str:
-    """A standard as a picker shows it: a shipped one by its name, a file by its name
+def schema_label(option: str) -> str:
+    """A schema as a picker shows it: a shipped one by its name, a file by its name
     and then its folder in the workspace."""
     if Path(option).suffix.lower() not in (".yaml", ".yml"):
         return option

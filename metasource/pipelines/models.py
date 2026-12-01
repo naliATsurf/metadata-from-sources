@@ -50,7 +50,7 @@ from metasource.router.tool_matcher import LLMToolMatcher, ToolMatcher
 
 REPO = Path(__file__).resolve().parents[2]
 
-#: Where the tool matcher keeps its answers. They depend only on the standard, the tool
+#: Where the tool matcher keeps its answers. They depend only on the schema, the tool
 #: set and the model, so they hold across bundles; delete the directory to ask again.
 TOOL_MATCH_CACHE = REPO / ".cache" / "tool_matcher"
 

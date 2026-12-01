@@ -42,13 +42,17 @@ class AnswerRowTest(unittest.TestCase):
             "pH", match="high",
             candidates=[_ref("growth", "pH", "computed_column", "pH: acclimation pH"),
                         _ref("swim", "pH", "computed_column", "pH: acclimation pH")],
-            judge_note="the only pH treatment column",
+            column_note="the only pH treatment column",
             varies=["growth::pH — pH holds 2 different values"],
         ))
         self.assertEqual([r["candidates"] for r in rows], ["growth:pH", "swim:pH"])
         self.assertEqual([r["#"] for r in rows], [1, 2])
-        self.assertEqual(rows[0]["judge_note"], "the only pH treatment column")
+        self.assertEqual(rows[0]["column_note"], "the only pH treatment column")
         self.assertIn("pH holds 2", rows[0]["varies"])
+        # Each row has its reason: the one the column was chosen on, and its own finding.
+        self.assertEqual([r["reason"] for r in rows], [
+            "the only pH treatment column · varies: pH holds 2 different values",
+            "the only pH treatment column"])
         self.assertEqual(rows[0]["value"], "")         # a column's value is read at extraction
 
     def test_each_tool_run_is_a_row_with_its_own_arguments(self):
@@ -56,21 +60,25 @@ class AnswerRowTest(unittest.TestCase):
             "period", match="high",
             candidates=[_ref("growth", "get_temporal_extent", "tool", "date range"),
                         _ref("swim", "get_temporal_extent", "tool", "date range")],
-            tool_choice="tool::get_temporal_extent",
+            tool_choice="tool::get_temporal_extent", tool_note="the sampling period",
             tool_arguments=[{"resource": "growth", "time_column": "date"},
                             {"resource": "swim", "time_column": "day"}],
+            tool_argument_notes={"time_column": "the sampling date"},
         ))
         self.assertEqual([r["tool_arguments"] for r in rows],
                          ["growth (time_column=date)", "swim (time_column=day)"])
         self.assertEqual(rows[0]["tool_choice"], "tool::get_temporal_extent")
+        self.assertEqual({r["reason"] for r in rows},
+                         {"the sampling period · time_column: the sampling date"})
 
     def test_each_quote_is_a_row_with_its_candidate_citation_and_value(self):
         rows = _rows(_routing(
-            "title", match="low", judge_grounded=True,
+            "title", match="low",
             candidates=[_ref("readme", (0, 17), "quoted_span"),
                         _ref("readme", (40, 52), "quoted_span")],
-            judge_values=[StatedValue(
+            passage_values=[StatedValue(
                 "Foo", ("The title is Foo.", "Cite as Foo."), ("readme#0-17", "readme#40-52"),
+                because="the readme states it",
             )],
         ))
         self.assertEqual(
@@ -78,28 +86,28 @@ class AnswerRowTest(unittest.TestCase):
             [("readme:(0, 17)", "The title is Foo.", "✓ readme#0-17", "Foo"),
              ("readme:(40, 52)", "Cite as Foo.", "✓ readme#40-52", "Foo")],
         )
-        self.assertEqual(rows[0]["judge_grounded"], "true")
+        self.assertEqual([r["reason"] for r in rows], ["the readme states it"] * 2)
 
     def test_a_quote_not_located_is_shown_against_its_whole_passage(self):
         """The passage is kept as the candidate: the one place that says where it came from."""
         [row] = _rows(_routing(
-            "title", judge_grounded=False,
+            "title",
             candidates=[_ref("readme", (0, 90), "quoted_span")],
-            judge_values=[StatedValue("Foo", ("The title is Bar.",), (None,))],
+            passage_values=[StatedValue("Foo", ("The title is Bar.",), (None,))],
         ))
-        self.assertEqual((row["candidates"], row["citations"]), ("readme:(0, 90)", "✗ not located"))
-        self.assertEqual(row["judge_grounded"], "false")
+        self.assertEqual((row["candidates"], row["citations"]),
+                         ("readme:(0, 90)", "✗ quote not found"))
 
     def test_each_citation_is_marked_located_or_not(self):
         """One passage, two quotes, one found word for word: each row says which."""
         rows = _rows(_routing(
-            "title", judge_grounded=False,
+            "title",
             candidates=[_ref("readme", (0, 17), "quoted_span")],
-            judge_values=[StatedValue(
+            passage_values=[StatedValue(
                 "Foo", ("The title is Foo.", "It is called Foo."), ("readme#0-17", None),
             )],
         ))
-        self.assertEqual([r["citations"] for r in rows], ["✓ readme#0-17", "✗ not located"])
+        self.assertEqual([r["citations"] for r in rows], ["✓ readme#0-17", "✗ quote not found"])
         # The router narrowed that passage to the sentence it found: no candidate is left
         # for the one it could not.
         self.assertEqual([r["candidates"] for r in rows], ["readme:(0, 17)", ""])
@@ -109,7 +117,7 @@ class AnswerRowTest(unittest.TestCase):
         rows = _rows(_routing(
             "title", candidates=[_ref("readme", (0, 17), "quoted_span"),
                         _ref("article", (0, 120), "quoted_span")],
-            judge_values=[
+            passage_values=[
                 StatedValue("Foo", ("The title is Foo.",), ("readme#0-17",)),
                 StatedValue("Foo", ("It is about Foo.",), (None,)),
             ],
@@ -122,7 +130,7 @@ class AnswerRowTest(unittest.TestCase):
             "oxygen", match="high",
             candidates=[_ref("eq", "p50", "computed_column", "p50: oxygen at half saturation"),
                         _ref("readme", (40, 80), "quoted_span")],
-            judge_values=[StatedValue(100.0, ("Water was air-saturated.",), ("readme#40-80",))],
+            passage_values=[StatedValue(100.0, ("Water was air-saturated.",), ("readme#40-80",))],
         ))
         self.assertEqual(
             [(r["candidates"], r["quotes"], r["value"]) for r in rows],
@@ -132,11 +140,13 @@ class AnswerRowTest(unittest.TestCase):
     def test_an_unanswered_field_is_one_row_with_why(self):
         [row] = _rows(_routing(
             "family_name", status="unanswered",
-            judge_note="no column or passage the judges were shown answers this field",
+            column_note="no column holds a family name",
+            unanswered_note="none of the 2 passages read states it",
         ))
         self.assertEqual((row["candidates"], row["value"], row["quotes"], row["#"]),
                          ("", "", "", None))
-        self.assertIn("no column or passage", row["judge_note"])
+        self.assertEqual(row["reason"], "no column holds a family name; "
+                                        "none of the 2 passages read states it")
 
 
 class RenderTest(unittest.TestCase):
@@ -146,9 +156,9 @@ class RenderTest(unittest.TestCase):
         routings = {
             "pH": _routing("pH", match="high",
                            candidates=[_ref("growth", "pH", "computed_column", "pH: acclimation pH")],
-                           judge_note="the pH treatment column" if judged else None),
+                           column_note="the pH treatment column" if judged else None),
             "family_name": _routing("family_name", status="unanswered",
-                                    judge_note="nothing answers it" if judged else None),
+                                    column_note="nothing answers it" if judged else None),
         }
         return FieldPlan(schema_name="Meta", routings=routings, judged=judged)
 
@@ -165,7 +175,7 @@ class RenderTest(unittest.TestCase):
         at = self._render(judged=True)
         table = at.dataframe[0].value
         self.assertEqual(list(table["field_path"]), ["pH", "family_name"])
-        self.assertIn("judge_note", table)
+        self.assertIn("reason", table)
         self.assertIn("value", table)
         self.assertNotIn("score", table)            # BM25 scored nothing
         self.assertNotIn("tool_note", table)        # shown on request
@@ -186,7 +196,8 @@ class RenderTest(unittest.TestCase):
         table = at.dataframe[0].value
         self.assertEqual(list(table["field_path"]), ["pH", "", "family_name"])
         self.assertEqual(list(table["candidates"]), ["growth:pH", "swim:pH", ""])
-        self.assertEqual(list(table["judge_note"])[:2], ["the pH treatment column", ""])
+        # The reason is each row's own; the matcher's note, the field's.
+        self.assertEqual(list(table["reason"])[:2], ["the pH treatment column"] * 2)
 
     def test_the_working_waits_for_a_selected_field(self):
         at = self._render(judged=True)

@@ -4,7 +4,7 @@ connected, and the workspace's three folders.
 A **remote storage** (:class:`RemoteStorage`) is a place the researcher keeps files, on
 one platform: a folder shared from Nextcloud by link, with its password; a bucket of an
 object store reached over the S3 protocol, with an access key. The **workspace
-folders** (:class:`Place`) are where the workspace's datasets, standards and results
+folders** (:class:`Place`) are where the workspace's datasets, schemas and results
 are: each a folder on one of those storages, or in the workspace itself. Both are kept
 together, as the researcher's :class:`StorageSetup`.
 
@@ -63,8 +63,10 @@ NEXTCLOUD, S3 = "nextcloud", "s3"
 PLATFORMS = {NEXTCLOUD: "Nextcloud", S3: "S3 object store"}
 
 #: The workspace's folders: what goes in, and what comes out.
-DATASETS, STANDARDS, RESULTS = "datasets", "standards", "results"
-ROLES = (DATASETS, STANDARDS, RESULTS)
+DATASETS, SCHEMAS, RESULTS = "datasets", "schemas", "results"
+ROLES = (DATASETS, SCHEMAS, RESULTS)
+#: Each role under the name a setup saved before schemas were called that gives it.
+OLD_ROLES = {"standards": SCHEMAS}
 
 
 @dataclass(frozen=True)
@@ -140,9 +142,10 @@ def setup_of(saved: Any) -> StorageSetup:
         RemoteStorage(**{k: str(v) for k, v in item.items()
                          if k in RemoteStorage.__dataclass_fields__})
         for item in saved.get("storages") or [] if isinstance(item, dict))
-    folders = {role: Place(str(place.get("storage") or ""), str(place.get("path") or ""))
+    folders = {OLD_ROLES.get(role, role): Place(str(place.get("storage") or ""),
+                                                str(place.get("path") or ""))
                for role, place in (saved.get("folders") or {}).items()
-               if role in ROLES and isinstance(place, dict)}
+               if OLD_ROLES.get(role, role) in ROLES and isinstance(place, dict)}
     return StorageSetup(storages, folders)
 
 

@@ -20,7 +20,7 @@ from metasource.router.passage_reader import LLMPassageReader
 from metasource.tools.base import clear_registry
 
 BUNDLE = Path(__file__).resolve().parents[1] / "data/quickstart/dataset"
-STANDARD = "quickstart"
+SCHEMA = "quickstart"
 
 
 class ScopeTest(unittest.TestCase):
@@ -104,7 +104,7 @@ class StopsAPipelineRunTest(unittest.TestCase):
             with cancel.cancel_on(stop.is_set):
                 try:
                     # One call per field, so there are checkpoints to stop at.
-                    route(resolved, STANDARD, judges=Judges(
+                    route(resolved, SCHEMA, judges=Judges(
                         columns=LLMColumnMatcher(slow, batch=False),
                         passages=LLMPassageReader(slow, batch=False),
                         label="slow",

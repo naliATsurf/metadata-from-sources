@@ -1,8 +1,7 @@
 """Flags the commands share, and the pipeline objects they build.
 
-Defined once because they are the same choices in every entry point: the eval harness
-grades what the router command runs, so a flag added here reaches both rather than being
-restated and drifting.
+Defined once because they are the same choices in every command, so a flag added here
+reaches each of them rather than being restated and drifting.
 
 An option group is part of the surface, not decoration: ``--help`` prints the groups, and
 the app builds its form from them.
@@ -177,7 +176,7 @@ def add_run_setting(group, command: str, name: str, *, help: str, **kwargs) -> N
 
 
 def add_call_options(group) -> None:
-    """How the router's LLM roles are called — shared by the route command and the eval."""
+    """How the router's LLM roles are called — shared by the commands that route."""
     add_run_setting(group, "route", "llm_workers", metavar="N",
                     help="issue the LLM roles' calls N at a time. A self-hosted endpoint "
                          "batches concurrent requests internally, so this is usually the "

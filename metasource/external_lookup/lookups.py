@@ -47,7 +47,7 @@ from metasource.registries import (
     registry_title,
     tiers_named,
 )
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 #: The name a lookup is recorded under in the evidence ledger, as a tool's is.
 LOOK_UP = "look_up"
@@ -133,7 +133,7 @@ class _Found:
     named: str                  # the registry and its edition: ``Catalogue of Life COL26.10``
     evidence: str
     parts: List[str]
-    registry: str = ""          # the registry's name in a standard
+    registry: str = ""          # the registry's name in a schema
     edition: Optional[Edition] = None
 
 

@@ -124,7 +124,7 @@ class BucketTest(unittest.TestCase):
                                                          "METASOURCE_NEXTCLOUD_HOSTS": ""}))
         self.fake = FakeBucket({
             "datasets/lake/data.csv": b"a,b\n1,2\n", "datasets/lake/docs/README.md": b"# Fish",
-            "datasets/river/data.csv": b"a\n3\n", "standards/fish.yaml": b"name: fish\n",
+            "datasets/river/data.csv": b"a\n3\n", "schemas/fish.yaml": b"name: fish\n",
             "datasets/.hidden/x.csv": b"x", "results/": b""})
 
     def test_an_endpoint_not_allowed_is_refused_before_any_request(self):
@@ -135,7 +135,7 @@ class BucketTest(unittest.TestCase):
     def test_the_bucket_is_listed_by_folder_and_in_pages(self):
         with _bucket(self.fake) as bucket:
             bucket.check()
-            self.assertEqual(bucket.folders(), ["datasets", "results", "standards"])
+            self.assertEqual(bucket.folders(), ["datasets", "results", "schemas"])
             self.assertEqual(bucket.folders("datasets"), ["lake", "river"])
             files = [f.path for f in bucket.files("datasets")]
             self.assertEqual(files, ["datasets/lake/data.csv", "datasets/lake/docs/README.md",

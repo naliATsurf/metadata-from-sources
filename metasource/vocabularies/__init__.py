@@ -1,6 +1,6 @@
 """Vocabularies: a field's values, linked to the ontology terms they name.
 
-A standard declares the ontologies its values can be linked to (``vocabularies``), and
+A schema declares the ontologies its values can be linked to (``vocabularies``), and
 a field links to one with ``link_to: {vocabulary, under}`` (:class:`VocabularyLink`).
 A value is searched for in OLS (:class:`Ols`): lexical and dense search, within the
 branch the field's values fall under. Which candidate the value means — a label or

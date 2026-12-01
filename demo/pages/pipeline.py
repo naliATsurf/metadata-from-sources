@@ -1,7 +1,7 @@
 """The landing page: point it at a dataset, get a metadata record.
 
 This is the tool as someone who wants metadata uses it. They have a folder — tables,
-a codebook, a README — and a standard to fill; they do not have a view about catalog
+a codebook, a README — and a schema to fill; they do not have a view about catalog
 resolution, source types or quote grounding, and should not need one to get an
 answer. So this page asks three questions, runs the whole path, and shows the results:
 the record — what was filled, where each value came from, and what is missing — its
@@ -43,12 +43,12 @@ from demo.components.result_tabs import TABS, render_result_tabs
 from demo.components.run_metrics import render_run_metrics
 from demo.pages import (
     catalog_resolver,
-    data_explorer,
+    data_viewer,
     external_lookup,
     extraction,
     field_router,
     modules,
-    standard_viewer,
+    schema_viewer,
 )
 from metasource.cli.external_lookup import LookupRun
 from metasource.cli.options import console_log
@@ -58,7 +58,7 @@ from metasource.llm_calls import calls_so_far
 from metasource.llm_roles import ROLES
 from metasource.pipelines import (
     DEFAULT_BUNDLE,
-    DEFAULT_STANDARD,
+    DEFAULT_SCHEMA,
     build_arbiter,
     build_judges,
     build_readers,
@@ -79,7 +79,7 @@ from metasource.result_files import (
     run_artifacts,
     run_metrics,
 )
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 
 KEY = "pipeline"
 
@@ -93,13 +93,13 @@ DEBUG_KEY = f"{KEY}.debug"
 RESULTS_FILE = "results.zip"
 
 
-def open_on(*, bundle: Optional[Path] = None, standard: Optional[str] = None) -> None:
-    """Pick ``bundle`` or ``standard`` for the next run, switching to this page — the
-    Data explorer's and the Standard viewer's way back."""
+def open_on(*, bundle: Optional[Path] = None, schema: Optional[str] = None) -> None:
+    """Pick ``bundle`` or ``schema`` for the next run, switching to this page — the
+    Data viewer's and the Schema viewer's way back."""
     if bundle is not None:
         choose_bundle(KEY, bundle)
-    if standard is not None:
-        choose(f"{KEY}.standard", standard)
+    if schema is not None:
+        choose(f"{KEY}.schema", schema)
     navigation.go_to("pipeline")
 
 
@@ -111,7 +111,7 @@ def last_run() -> Optional[FieldDrivenRun]:
 def main() -> None:
     """Render the page: the three questions, the run, and the record."""
 
-    bundle, standard, debug = _ask()
+    bundle, schema, debug = _ask()
     # Every model and threshold the run uses, collapsed: the three questions above are
     # what the page asks, and this is the same answers in full. It sits on the page
     # that *runs* the pipeline, so nothing a run depends on is set somewhere else.
@@ -126,19 +126,19 @@ def main() -> None:
     finished = runner.watch(KEY, stop=False)
 
     if started:
-        started = _inputs_ready(bundle, standard)
+        started = _inputs_ready(bundle, schema)
     if started:
         # The last run's results go with it: left below a run in flight, they read as
         # this run's.
         st.session_state.pop(OUTPUT_KEY, None)
         console = recording_console() if debug else None
         runner.start(
-            lambda report: _stages(bundle, standard, settings, report, console),
+            lambda report: _stages(bundle, schema, settings, report, console),
             key=KEY, label="Reading your dataset", console=console,
         )
         st.rerun()
     if finished is not None:
-        output = _outcome(finished, standard)
+        output = _outcome(finished, schema)
         if output["result"] is not None:
             with st.spinner("Saving the results…"):
                 output["saved"] = run_results.save(output["result"], _metrics(output),
@@ -154,15 +154,15 @@ def main() -> None:
         _render_output(st.session_state.get(OUTPUT_KEY))
 
 
-def _inputs_ready(bundle: Path, standard: str) -> bool:
-    """Check the dataset and the standard against their remote storage, when they are
+def _inputs_ready(bundle: Path, schema: str) -> bool:
+    """Check the dataset and the schema against their remote storage, when they are
     in one, just before a run reads them: what changed there is fetched, and one no
     longer there stops the run from starting. Whether both are ready."""
     problem = workspace_folders.ready(bundle, check=True)
     if problem:
         st.error(problem)
         return False
-    return workspace.standard_ready(standard, check=True)
+    return workspace.schema_ready(schema, check=True)
 
 
 def _render_actions(job: Optional[runner.Job]) -> bool:
@@ -189,105 +189,111 @@ def _render_actions(job: Optional[runner.Job]) -> bool:
 
 
 def _ask() -> tuple[Path, str, bool]:
-    """Which files, which standard, and whether a model may read the prose — and with
-    one, whether to show the run's terminal as it runs (Debug).
+    """Which files, which schema, and whether a model may read the prose — and with
+    one, whether to show the run's terminal as it runs (Show model calls).
 
     Whether to use a model is not returned: the switch is a view of the panel's
     settings, which the run is given whole."""
     with st.container(border=True):
-        files, target, model = st.columns([1.2, 1.2, 1.4], gap="medium")
+        # The dataset's column is the widest: a folder is named with the path it is
+        # in, which is cut off in a narrow picker.
+        files, target, model = st.columns([2, 1.2, 1.4], gap="medium")
         with files:
             bundle = _bundle_picker()
         with target:
-            standard = _standard_picker()
+            schema = _schema_picker()
         with model:
-            debug = _model_choice(standard)
-    return bundle, standard, debug
+            debug = _model_choice(schema)
+    return bundle, schema, debug
 
 
 def _bundle_picker() -> Path:
     """The folder to read, and the way to see its files as the run will read them. A
     dataset is a folder; nothing here asks about file roles."""
     st.markdown("**Your dataset**")
-    bundle = pick_bundle(
-        f"{KEY}.bundle", "Folder", default=DEFAULT_BUNDLE,
+
+    def explore(bundle: Path) -> None:
+        if st.button("Open in Data viewer", key=f"{KEY}.explore",
+                     help="See each file of this folder as the run will read it."):
+            data_viewer.open_on(bundle)
+
+    return pick_bundle(
+        f"{KEY}.bundle", "Folder", default=DEFAULT_BUNDLE, buttons=explore,
         help="A folder of tables — CSV files, text files of delimited columns, or "
              "workbooks — with the documents that describe them: a codebook, a README. "
              "Which file is which is worked out from its contents.",
     )
-    if st.button("Open in Data explorer", key=f"{KEY}.explore",
-                 help="See each file of this folder as the run will read it."):
-        data_explorer.open_on(bundle)
-    return bundle
 
 
-def _standard_picker() -> str:
-    """The metadata standard to fill, and the way to read its fields — they are what
+def _schema_picker() -> str:
+    """The metadata schema to fill, and the way to read its fields — they are what
     the run goes looking for."""
-    st.markdown("**Metadata standard**")
-    options, key = workspace.standard_choices(), f"{KEY}.standard"
-    standard = keep(key, st.selectbox(
-        "Standard", options, index=starting_index(key, options, DEFAULT_STANDARD) or 0,
-        key=key, format_func=workspace.standard_label,
+    st.markdown("**Your metadata schema**")
+    options, key = workspace.schema_choices(), f"{KEY}.schema"
+    schema = keep(key, st.selectbox(
+        "Schema", options, index=starting_index(key, options, DEFAULT_SCHEMA) or 0,
+        key=key, format_func=workspace.schema_label,
         help="The schema to fill. Its fields are the queries: the run looks for what "
-             "answers each one. Your own standard is a YAML file, uploaded or fetched "
+             "answers each one. Your own schema is a YAML file, uploaded or fetched "
              "through Data storage, top right.",
     ))
-    workspace.standard_ready(standard, picked_by=key)
-    if st.button("Open in Standard viewer", key=f"{KEY}.view_standard",
-                 help="See the fields this standard asks for."):
-        standard_viewer.open_on(standard)
-    return standard
+    workspace.schema_ready(schema, picked_by=key)
+    if st.button("Open in Schema viewer", key=f"{KEY}.view_schema",
+                 help="See the fields this schema asks for."):
+        schema_viewer.open_on(schema)
+    return schema
 
 
-def _looked_up(standard: str) -> list[str]:
-    """The fields ``standard`` looks up — in a public registry, or in a vocabulary; none
+def _looked_up(schema: str) -> list[str]:
+    """The fields ``schema`` looks up — in a public registry, or in a vocabulary; none
     for one that cannot be read, which the run itself then says."""
     try:
-        fields = read_standard(standard).fields
+        fields = read_schema(schema).fields
     except ValueError:
         return []
     return [spec.path for spec in fields if spec.lookup is not None or spec.vocabulary]
 
 
-def _model_choice(standard: str) -> bool:
+def _model_choice(schema: str) -> bool:
     """Whether to use a language model — the one technical choice left on this page —
-    and, under it, whether to look ``standard``'s fields up in public registries and
-    ontologies (:func:`demo.settings.render_lookup_switch`), greyed out for a standard
+    and, under it, whether to look ``schema``'s fields up in public registries and
+    ontologies (:func:`demo.settings.render_lookup_switch`), greyed out for a schema
     that looks nothing up.
 
     It is one question standing for the panel's three stage switches, and a view of them
     rather than a rival to them (:func:`demo.settings.render_model_switch`), so turning
     it off here turns all three off there. The caption says what each answer gets you.
-    With a model on, it also asks how many calls the field router issues at once — a view
-    of the panel's setting too (:func:`demo.settings.render_concurrent_calls`) — beside
-    the switch, level with the other two questions' pickers. **Debug**, between them,
-    asks for the run's terminal; it is what this returns, and is off without a model.
+    It also asks how many calls the field router issues at once — a view of the panel's
+    setting too (:func:`demo.settings.render_concurrent_calls`) — greyed out without a
+    model, on the model's row. Then, a row each and close together, **Show model
+    calls**, which asks for the run's terminal — under the model, since it shows the
+    model's calls; it is what this returns, and is off without a model — and the
+    lookups. Every row is always there, so turning the model on moves nothing.
     """
-    st.markdown("**Language model and lookups**")
+    st.markdown("**LLM and external lookups**")
     configured = _model_configured()
-    switch, calls = st.columns(2, vertical_alignment="bottom")
-    with switch:
-        use_model = pipeline_settings.render_model_switch(
-            key=f"{KEY}.model", configured=configured
-        )
-    if use_model:
-        with calls:
-            # Only the field router issues calls concurrently; with its model off this
-            # changes nothing, and says so by being greyed out.
-            pipeline_settings.render_concurrent_calls(
-                disabled="field router" not in pipeline_settings.llm_stages_on()
+    # A row each, close together, so the column is as tall as the other two.
+    with st.container(gap="xsmall"):
+        # The model and its calls on one row. The calls are always there, so ticking Use
+        # LLM moves nothing. Only the field router issues calls concurrently; without
+        # its model they change nothing, and say so by being greyed out, as Show model
+        # calls does.
+        with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
+            use_model = pipeline_settings.render_model_switch(
+                key=f"{KEY}.model", configured=configured
             )
-    lookup, debug_switch = st.columns(2, vertical_alignment="bottom")
-    with lookup:
-        pipeline_settings.render_lookup_switch(disabled=not _looked_up(standard))
-    with debug_switch:
+            pipeline_settings.render_concurrent_calls(
+                disabled=not use_model
+                or "field router" not in pipeline_settings.llm_stages_on()
+            )
         debug = keep(DEBUG_KEY, st.checkbox(
-            "Debug", value=starting(DEBUG_KEY, False), key=DEBUG_KEY, disabled=not use_model,
-            help="Show the run's terminal while it runs: each stage as it starts, and "
-                 "every model call as it is made — the prompt, the answer, or the error. "
-                 "Without a model there are no calls to show.",
+            "Show model calls", value=starting(DEBUG_KEY, False), key=DEBUG_KEY,
+            disabled=not use_model,
+            help="Show every model call as the run makes it — the prompt, the answer, or "
+                 "the error — and each stage as it starts, in the run's terminal. Without "
+                 "a model there are no calls to show.",
         ))
+        pipeline_settings.render_lookup_switch(disabled=not _looked_up(schema))
     if use_model and not configured:
         st.caption(":orange[No model configured:] name `llm.endpoint` and `llm.model` in "
                    "`settings/default.yaml`.")
@@ -329,13 +335,13 @@ def _model_configured() -> bool:
 # ---------------------------------------------------------------------------
 
 
-def _outcome(job: runner.Job, standard: str) -> dict[str, Any]:
+def _outcome(job: runner.Job, schema: str) -> dict[str, Any]:
     """What the finished run came to, in the shape the page below reads.
 
     Three endings, and they are not the same thing: it finished, somebody stopped it,
     or it refused to read values from a routing no judge decided.
     """
-    kept = {"llm_calls": job.llm_calls, "standard": standard,
+    kept = {"llm_calls": job.llm_calls, "schema": schema,
             "terminal": console_html(job.console) if job.console is not None else None,
             "finished": datetime.now()}
     if job.stopped:
@@ -347,7 +353,7 @@ def _outcome(job: runner.Job, standard: str) -> dict[str, Any]:
 
 
 def _stages(
-    bundle: Path, standard: str, settings: PipelineSettings, report: runner.Report,
+    bundle: Path, schema: str, settings: PipelineSettings, report: runner.Report,
     console: Optional[Console] = None,
 ) -> FieldDrivenRun:
     """The stages, each reporting the progress it is making: the external lookup only
@@ -363,7 +369,7 @@ def _stages(
     switch above it is a view of: each stage runs its LLM roles when its own switch is
     on, each role on the model the panel gives it.
 
-    With ``console`` (Debug), each step is printed there too, and every model call the
+    With ``console`` (Show model calls), each step is printed there too, and every model call the
     roles make — the prompt, then the answer or the error — as it is made.
     """
     log = console_log(console) if console is not None else None
@@ -389,7 +395,7 @@ def _stages(
         enabled=settings.run("route", "llm"), batch=settings.run("route", "llm_batch"),
         workers=settings.run("route", "llm_workers"), models=models, log=log,
     )
-    field_plan = route(resolved, standard, judges=judges)
+    field_plan = route(resolved, schema, judges=judges)
     seconds["route"], started = time.monotonic() - started, time.monotonic()
     counted = _count_since(calls, "route", counted)
     tell(f"… {routed(field_plan)}.")
@@ -397,7 +403,7 @@ def _stages(
     tell("**Reading the values** — from those sources, and no others.")
     try:
         record = extract(
-            field_plan, resolved, standard,
+            field_plan, resolved, schema,
             arbiter=build_arbiter(
                 enabled=settings.run("extract", "llm"), models=models, log=log
             ).arbiter,
@@ -417,10 +423,10 @@ def _stages(
         chooser = build_term_chooser(
             enabled=settings.run("external_lookup", "llm"), models=models, log=log
         ).chooser
-        lookups = look_up(record, standard, chooser=chooser)
+        lookups = look_up(record, schema, chooser=chooser)
         seconds["external-lookup"] = time.monotonic() - started
         tell(f"… {looked_up(lookups)}.")
-    return FieldDrivenRun(resolved, field_plan, standard, record, seconds, calls,
+    return FieldDrivenRun(resolved, field_plan, schema, record, seconds, calls,
                           lookups=lookups)
 
 
@@ -458,7 +464,7 @@ def _render_output(output: Optional[dict[str, Any]]) -> None:
 
 
 def _render_terminal(html: Optional[str], *, failed: bool) -> None:
-    """What the run printed with Debug on, as it was shown while it ran — open under a
+    """What the run printed with Show model calls on, as it was shown while it ran — open under a
     run that failed, where it says what led up to the failure."""
     if html:
         with st.expander("Terminal", expanded=failed, icon=":material/terminal:"):
@@ -510,7 +516,7 @@ def _metrics(output: dict[str, Any]) -> dict[str, Any]:
     run = output["result"]
     return {**run_metrics(run, output.get("llm_calls") or 0),
             run_results.INPUTS: run_results.inputs_of(run.resolved.root,
-                                                      output.get("standard") or "")}
+                                                      output.get("schema") or "")}
 
 
 def _render_run_metrics(output: dict[str, Any]) -> None:
@@ -610,9 +616,9 @@ def _hand_over() -> None:
     if run is None:
         return
     # Each module's form says what its result was run with, so it opens on this run's
-    # folder, sources, standard and settings rather than on what it was last left at.
+    # folder, sources, schema and settings rather than on what it was last left at.
     catalog_resolver.start_form_on(run.resolved.root)
-    field_router.start_form_on(run.standard)
+    field_router.start_form_on(run.schema)
     extraction.start_form_on_settings()
     # A run that stopped before reading the values still resolved and routed, and those
     # are exactly what someone clicking through to the modules wants to look at.

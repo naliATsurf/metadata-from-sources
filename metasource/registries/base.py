@@ -1,6 +1,6 @@
 """What a registry lookup is: the declaration, the client, and what comes back.
 
-A standard declares a looked-up field with a :class:`Lookup`: the registries, in the
+A schema declares a looked-up field with a :class:`Lookup`: the registries, in the
 order they are preferred, the field whose value is the query, and the part of a record
 the field takes. A :class:`RegistryClient` asks its registry that query — a fixed
 request, no model — and answers from one :class:`Edition` of the registry, which it
@@ -34,11 +34,11 @@ RANKS = ("kingdom", "phylum", "class", "order", "family", "genus")
 
 @dataclass(frozen=True)
 class Lookup:
-    """A field looked up in registries, as a standard declares it. Either the field's own
+    """A field looked up in registries, as a schema declares it. Either the field's own
     value is looked up — linked to the entry it names::
 
         species:
-          lookup: true                     # in the registries its group or the standard names
+          lookup: true                     # in the registries its group or the schema names
         species:
           lookup:
             registry: [[catalogue_of_life, ncbi_taxonomy], another]
@@ -230,7 +230,7 @@ class RegistryClient(ABC):
     replies instead of the network.
     """
 
-    #: The name a standard's ``lookup`` names the registry by.
+    #: The name a schema's ``lookup`` names the registry by.
     name: ClassVar[str]
     #: The registry's name as people write it.
     title: ClassVar[str]

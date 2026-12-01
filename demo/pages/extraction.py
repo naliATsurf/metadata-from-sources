@@ -6,8 +6,8 @@ memory, not routed again — or a plan and a catalog saved earlier
 (:mod:`demo.components.stage_input`), so extraction can be tried on its own.
 
 Two things are statements rather than choices, because the routing already settled
-them: *which* routing is extracted, and which standard it was routed for. Extracting a
-plan against a different standard would fill fields nobody routed, so the command
+them: *which* routing is extracted, and which schema it was routed for. Extracting a
+plan against a different schema would fill fields nobody routed, so the command
 refuses it and the page does not offer it. What is left to choose is how values that
 disagree are settled: in code alone, or with the arbiter for what code could not.
 """
@@ -35,7 +35,7 @@ from metasource.llm_roles import named
 from metasource.result_files import extracted_artifact
 from metasource.pipelines.field_driven import FieldDrivenRun
 from metasource.router import FieldPlan, ResolvedBundle
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 
 KEY = "extraction"
 TITLE = "Extraction"
@@ -75,7 +75,7 @@ def main() -> None:
     field_plan = plan.value
     if upstream is not None and plan.path is None and field_plan is upstream[1]:
         # This session's routing comes with the resolution it was routed over.
-        resolved, standard, preceding = upstream[0], upstream[2], upstream[3]
+        resolved, schema, preceding = upstream[0], upstream[2], upstream[3]
         catalog = None
     else:
         catalog = pick_input(
@@ -92,12 +92,12 @@ def main() -> None:
             st.error("This catalog names files outside the workspace, so it is not read "
                      "here. Upload its dataset and resolve it again.")
             return
-        standard = standard_routed_for(field_plan)
-        if standard is None:
-            st.error(f"No standard in the workspace is the one this plan was routed "
+        schema = schema_routed_for(field_plan)
+        if schema is None:
+            st.error(f"No schema in the workspace is the one this plan was routed "
                      f"for ({field_plan.schema_name}).")
             return
-    render_viewer_links(f"{KEY}.viewers", bundle=resolved.root, standard=standard,
+    render_viewer_links(f"{KEY}.viewers", bundle=resolved.root, schema=schema,
                         saved=plan.path or (catalog.path if catalog is not None else None))
     settings = pipeline_settings.current()
     run_example(
@@ -116,7 +116,7 @@ def main() -> None:
             # The plan is handed on in memory; on the command line it is the file it
             # was read from, or the one `metasource route` saved, this flag's default.
             "plan": lambda action, key: plan.path,
-            "standard": _standard_statement(standard),
+            "schema": _schema_statement(schema),
             # Writing a file is a command-line act; the page offers a download instead.
             "out": lambda action, key: None,
         },
@@ -129,20 +129,20 @@ def main() -> None:
         preceding_command=preceding,
         render=_render,
         dataset=resolved.root,
-        layout=[["Input", "Metadata standard", "Settling"],
+        layout=[["Input", "Metadata schema", "Settling"],
                 model_groups("extract")],
         enabled_by={group: "llm" for group in model_groups("extract")},
     )
 
 
-def standard_routed_for(field_plan: FieldPlan) -> str | None:
-    """The standard in the workspace a plan was routed for, by the name the plan
+def schema_routed_for(field_plan: FieldPlan) -> str | None:
+    """The schema in the workspace a plan was routed for, by the name the plan
     records it as."""
-    for name in workspace.standard_choices():
+    for name in workspace.schema_choices():
         try:
-            if read_standard(name).schema_name == field_plan.schema_name:
+            if read_schema(name).schema_name == field_plan.schema_name:
                 return name
-        except (ValueError, OSError):    # not a standard, or not fetched from Nextcloud
+        except (ValueError, OSError):    # not a schema, or not fetched from Nextcloud
             continue
     return None
 
@@ -182,16 +182,16 @@ def _count(number: int, noun: str) -> str:
     return f"{number} {noun}" + ("" if number == 1 else "s")
 
 
-def _standard_statement(standard: str):
-    """The ``--standard`` widget: fixed by the routing, so it is shown, not offered.
+def _schema_statement(schema: str):
+    """The ``--schema`` widget: fixed by the routing, so it is shown, not offered.
 
-    A plan routed for one standard and extracted against another would fill fields
+    A plan routed for one schema and extracted against another would fill fields
     that were never routed and drop the ones that were, so the command refuses the
     mismatch rather than half-filling a record. There is nothing here to choose.
     """
     def widget(action, key) -> str:
-        st.markdown(f"**Standard** — `{standard}`")
-        return standard
+        st.markdown(f"**Schema** — `{schema}`")
+        return schema
     return widget
 
 

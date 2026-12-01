@@ -363,14 +363,14 @@ class DetailTest(ShowInSourceTestBase):
         routing = FieldRouting(
             field_path="temperature", query="the temperature", candidates=[ref("growth", "temp", "computed_column"),
                         ref("readme", (0, 31), "quoted_span")],
-            judge_values=[StatedValue("20", ("reared at 20 degrees", "reworded"),
+            passage_values=[StatedValue("20", ("reared at 20 degrees", "reworded"),
                                       ("readme#10-30", None))],
         )
         at = _page(_routing_field, routing, self.files)
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertEqual([b.label for b in at.button],
                          ["growth\\#temp", "readme · line 1", "readme · line 1"])
-        self.assertTrue(any("Not located" in c.value for c in at.caption))
+        self.assertTrue(any("Quote not found" in c.value for c in at.caption))
 
     def test_the_module_page_s_working_shows_each_candidate_and_quote(self):
         from metasource.context.base_context import EvidenceRef
@@ -380,7 +380,7 @@ class DetailTest(ShowInSourceTestBase):
             field_path="period", query="the period", candidates=[EvidenceRef("growth", "get_temporal_extent", "tool", "", 0.0),
                         EvidenceRef("readme", (0, 31), "quoted_span", "", 0.0)],
             tool_arguments=[{"resource": "growth", "time_column": "date"}],
-            judge_values=[StatedValue("June", ("in June",), ("readme#3-10",))],
+            passage_values=[StatedValue("June", ("in June",), ("readme#3-10",))],
         )
         at = _page(_working, routing, self.files)
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
@@ -441,7 +441,7 @@ class CellClickTest(ShowInSourceTestBase):
             candidates=[EvidenceRef("growth", "mass", "computed_column", "", 0.0, "high"),
                         EvidenceRef("readme", (start, start + 16), "quoted_span", "", 0.0,
                                     "medium")],
-            judge_values=[StatedValue("weighed", ("Mass was weighed",),
+            passage_values=[StatedValue("weighed", ("Mass was weighed",),
                                       (f"readme#{start}-{start + 16}",), "medium")],
         )
         return FieldPlan("S", {"mass": routing}, judged=True)
@@ -482,8 +482,8 @@ class CellClickTest(ShowInSourceTestBase):
 
         plan = self._plan()
         routing = plan.routings["mass"]
-        [stated] = routing.judge_values
-        routing.judge_values = [StatedValue(
+        [stated] = routing.passage_values
+        routing.passage_values = [StatedValue(
             stated.value, ("Mass  was Weighed",), stated.citations, stated.confidence,
             exact=(False,))]
         at = self._clicked((1, "Mapped source"), result=FieldPlan("S", {"mass": routing},
@@ -532,20 +532,20 @@ class OpenTest(ShowInSourceTestBase):
     def _kept(self, at: AppTest) -> dict:
         return at.session_state["kept_values"]
 
-    def test_a_file_opens_in_the_data_explorer_on_its_page(self):
+    def test_a_file_opens_in_the_data_viewer_on_its_page(self):
         from demo.components.sources import find
 
         start = find(quote_at("paper", 0, 1), self.files).text.index("Mass")
         at = self._shown(quote_at("paper", start, start + 4))
-        next(b for b in at.button if b.label == "Open in Data explorer").click().run()
+        next(b for b in at.button if b.label == "Open in Data viewer").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
-        self.assertEqual(self._kept(at)[f"data_explorer.file@{self.dir}"], "paper.pdf")
-        self.assertEqual(at.session_state[f"data_explorer.page@{self.dir / 'paper.pdf'}"], 2)
+        self.assertEqual(self._kept(at)[f"data_viewer.file@{self.dir}"], "paper.pdf")
+        self.assertEqual(at.session_state[f"data_viewer.page@{self.dir / 'paper.pdf'}"], 2)
 
-    def test_a_calculation_opens_in_the_tool_explorer(self):
+    def test_a_calculation_opens_in_the_tool_viewer(self):
         at = self._shown(calculation("growth", "get_temporal_extent", {"time_column": "date"}))
-        next(b for b in at.button if b.label == "Open in Tool explorer").click().run()
-        self.assertEqual(self._kept(at)["tool_explorer.tool"], "get_temporal_extent")
+        next(b for b in at.button if b.label == "Open in Tool viewer").click().run()
+        self.assertEqual(self._kept(at)["tool_viewer.tool"], "get_temporal_extent")
 
 
 if __name__ == "__main__":

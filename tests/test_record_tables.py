@@ -38,11 +38,11 @@ class RowsTest(unittest.TestCase):
         }
         rows = rows_of("temperature", upgrade_field_value(entry), LEDGER)
         self.assertEqual([(r["Chosen"], r["Value"], r["Source"]) for r in rows], [
-            ("★ chosen", "20", "growth#temp"), ("★ chosen", "20", "swim#temp"),
-            ("☆ not taken", "25", "readme#10-40"),
+            ("★ chosen", "20", "▦ column · growth#temp"),
+            ("★ chosen", "20", "▦ column · swim#temp"),
+            ("☆ not taken", "25", "¶ document · readme#10-40"),
         ])
-        self.assertEqual([r["Source type"] for r in rows],
-                         ["▦ column", "▦ column", "¶ document"])
+        self.assertNotIn("Source type", rows[0])
         self.assertEqual([r["Confidence"] for r in rows], ["🟢 high", "🟢 high", "🟡 medium"])
         # The field's own cells on its first row only: one field, one block.
         self.assertEqual([(r["Field"], r["Status"], r["Reason"]) for r in rows], [
@@ -56,7 +56,7 @@ class RowsTest(unittest.TestCase):
         self.assertEqual(row["Quote"], "reared at 25 degrees")
         entry["considered"][0]["inexact_quotes"] = {"ev_3": "reared at 25 °C"}
         [row] = rows_of("temperature", entry, LEDGER)
-        self.assertEqual((row["Source"], row["Quote"]), ("readme#10-40", "reared at 25 °C"))
+        self.assertEqual((row["Source"], row["Quote"]), ("¶ document · readme#10-40", "reared at 25 °C"))
         [option] = offered_values(entry, LEDGER)
         self.assertFalse(option.source.exact)
         # A column's values quote nothing.
@@ -64,11 +64,11 @@ class RowsTest(unittest.TestCase):
         self.assertEqual(rows_of("temperature", entry, LEDGER)[0]["Quote"], "")
 
     def test_a_field_a_source_says_does_not_apply_shows_that_source(self):
-        entry = {"status": "not_applicable", "evidence": ["ev_3"], "citation": "readme#10-40",
+        entry = {"status": "not_applicable", "evidence": ["ev_3"], "citation": "¶ document · readme#10-40",
                  "reason": "not applicable, as a source says"}
         [row] = rows_of("acclimation_temperature", entry, LEDGER)
         self.assertEqual((row["Status"], row["Value"], row["Source"], row["Quote"]),
-                         ("⊘ not applicable", "", "readme#10-40", "reared at 25 degrees"))
+                         ("⊘ not applicable", "", "¶ document · readme#10-40", "reared at 25 degrees"))
         self.assertEqual(rows_of("t", {"status": "not_applicable"}, LEDGER)[0]["Source"], "")
 
     def test_each_source_is_its_place_as_the_ledger_read_it(self):
@@ -84,8 +84,8 @@ class RowsTest(unittest.TestCase):
         option = {**_option("Gammarus", "ev_4"), "support": "looked_up"}
         [row] = rows_of("genus", {"value": "Gammarus", "status": "filled",
                                   "considered": [option]}, LEDGER)
-        self.assertEqual((row["Source"], row["Source type"]),
-                         ("Catalogue of Life COL26.10: Gammarus duebeni", "◎ registry"))
+        self.assertEqual(row["Source"],
+                         "◎ registry · Catalogue of Life COL26.10: Gammarus duebeni")
 
     def test_a_value_not_taken_is_greyed(self):
         entry = {"value": 20, "status": "filled",
@@ -112,7 +112,7 @@ class RowsTest(unittest.TestCase):
         entry = {"value": 4, "status": "filled",
                  "considered": [_option(4, "ev_9", citation="get_item_count(obs)")]}
         [row] = rows_of("n", entry, LEDGER)
-        self.assertEqual((row["Source"], row["Source type"]), ("get_item_count(obs)", ""))
+        self.assertEqual(row["Source"], "get_item_count(obs)")
 
     def test_a_field_no_source_gave_a_value_for_is_one_row(self):
         entry = {"value": None, "status": "not_stated", "required": False,
@@ -137,8 +137,8 @@ class RoleTest(unittest.TestCase):
     def test_the_cited_source_is_chosen_those_agreeing_the_same(self):
         rows = rows_of("temperature", self.entry("same", "not_taken", "chosen"), LEDGER)
         self.assertEqual([(r["Chosen"], r["Source"]) for r in rows], [
-            ("★ chosen", "growth#temp"), ("= same", "swim#temp"),
-            ("☆ not taken", "readme#10-40"),
+            ("★ chosen", "▦ column · growth#temp"), ("= same", "▦ column · swim#temp"),
+            ("☆ not taken", "¶ document · readme#10-40"),
         ])
 
     def test_a_record_saved_before_roles_chooses_only_the_source_it_cites(self):
@@ -146,7 +146,7 @@ class RoleTest(unittest.TestCase):
                  "considered": [_option(20, "ev_1", citation="growth::temp"),
                                 _option(20, "ev_2", citation="swim::temp")]}
         self.assertEqual([(r["Chosen"], r["Source"]) for r in rows_of("t", upgrade_field_value(entry), LEDGER)],
-                         [("★ chosen", "swim#temp"), ("= same", "growth#temp")])
+                         [("★ chosen", "▦ column · swim#temp"), ("= same", "▦ column · growth#temp")])
 
     def test_a_field_in_conflict_marks_none(self):
         rows = rows_of("t", self.entry("not_taken", "not_taken", status="conflict"), LEDGER)
@@ -159,7 +159,7 @@ class RoleTest(unittest.TestCase):
             from demo.components.record_tables import render_record_tables
             render_record_tables(record, key="r")
 
-        record = {"standard": "s", "evidence": list(LEDGER.values()), "values": {
+        record = {"schema": "s", "evidence": list(LEDGER.values()), "values": {
             "temperature": self.entry("chosen", "same", "not_taken", verdict="choose"),
             "depth": {"value": 3, "status": "filled", "considered": [
                 {**_option(3, "ev_1"), "role": "chosen"}]},
@@ -188,14 +188,14 @@ class CoverageTest(unittest.TestCase):
                      "considered": [{**_option("a", "ev_3"), "role": "chosen"}]},
             "doi": {"value": None, "status": "not_stated", "required": True,
                     "reason": "nothing states it"},
-        }, "gaps": [{"field": "doi", "why": "required by the standard, and nothing states it"}]}
+        }, "gaps": [{"field": "doi", "why": "required by the schema, and nothing states it"}]}
         self.assertEqual(coverage_lines(record, LEDGER), [
             "**Fields answered** · 2 of 3",
             "**Fields by status** · ✓ filled 1 · ≈ varies 1 · ∅ not stated 1",
             "**Fields answered by confidence** · 🟢 high 1 · 🟡 medium 1",
             "**Fields answered from each type of source** · ▦ column 1 · ¶ document 1",
             "**Gaps** · 1",
-            "`doi` · required by the standard, and nothing states it",
+            "`doi` · required by the schema, and nothing states it",
         ])
 
     def test_fields_answered_are_counted_by_property_its_own_properties_within_it(self):
@@ -232,7 +232,7 @@ class CoverageTest(unittest.TestCase):
         record = {"values": {"doi": {"value": None, "status": "not_stated", "required": True,
                                      "reason": "nothing states it"}}}
         self.assertEqual(coverage_lines(record, LEDGER)[-2:], [
-            "**Gaps** · 1", "`doi` · required by the standard, and nothing states it"])
+            "**Gaps** · 1", "`doi` · required by the schema, and nothing states it"])
 
 
 if __name__ == "__main__":

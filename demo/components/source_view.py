@@ -17,8 +17,8 @@ opens it (:func:`clicked_cell`). What the dialog shows:
 
 A source that cannot be shown says why (:func:`~demo.components.sources.find`), and
 shows what the result itself saved of it: a quote's words, a codebook row restated. The
-whole file is a button away, in the Data explorer, and a calculation's code in the Tool
-explorer.
+whole file is a button away, in the Data viewer, and a calculation's code in the Tool
+viewer.
 """
 
 from __future__ import annotations
@@ -338,7 +338,7 @@ def _render_calculation(found: Found, *, key: str) -> None:
     """What the calculation computes, what it was run on and given, and its columns
     marked in the table."""
     tool = found.tool
-    # Its first paragraph, as the Tool explorer writes it: its ``code`` in backticks.
+    # Its first paragraph, as the Tool viewer writes it: its ``code`` in backticks.
     computes = inspect.cleandoc(tool.description or tool.name).split("\n\n")[0]
     computes = " ".join(computes.split()).replace("``", "`")
     st.markdown(f"**{escape_markdown(tool.name)}** · {computes}")
@@ -393,23 +393,23 @@ def _render_lookup(found: Found, *, key: str) -> None:
 
 
 def _render_open(found: Found, files: SourceFiles, *, key: str) -> None:
-    """A button to the whole file in the Data explorer, or the calculation's code in the
-    Tool explorer."""
+    """A button to the whole file in the Data viewer, or the calculation's code in the
+    Tool viewer."""
     # Imported here: the pages import the views that show sources.
     if found.source.kind == CALCULATION and found.tool is not None:
-        if st.button("Open in Tool explorer", key=f"{key}.tools", icon=":material/calculate:",
+        if st.button("Open in Tool viewer", key=f"{key}.tools", icon=":material/calculate:",
                      help="What the calculation is given, how it combines tables, and "
                           "its code."):
-            from demo.pages import tool_explorer
+            from demo.pages import tool_viewer
 
-            tool_explorer.open_on(found.source.tool)
+            tool_viewer.open_on(found.source.tool)
     elif found.path is not None and files.root is not None:
-        if st.button("Open in Data explorer", key=f"{key}.explorer",
+        if st.button("Open in Data viewer", key=f"{key}.explorer",
                      icon=":material/folder_open:",
                      help="The whole file as the pipeline reads it, among the folder's."):
-            from demo.pages import data_explorer
+            from demo.pages import data_viewer
 
             page = None
             if found.pdf is not None and found.source.span:
                 page = found.pdf.pages_of(*found.source.span)[0]
-            data_explorer.open_at(files.root, found.path, page=page)
+            data_viewer.open_at(files.root, found.path, page=page)

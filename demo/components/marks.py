@@ -8,13 +8,13 @@ Kept in one place so a catalog, a routing and a record mark the same word the sa
 #: A grade — a column's link confidence, a routing's match, a value's assurance.
 GRADE_MARK = {"high": "🟢 high", "medium": "🟡 medium", "low": "🟠 low"}
 
-#: Whether a standard's field is required, marked and coloured as `metasource standard`
+#: Whether a schema's field is required, marked and coloured as `metasource schema`
 #: prints it: a green dot, or a grey ring. Each colour reads on a light and a dark theme.
 REQUIREMENT_MARK = {True: "● required", False: "○ optional"}
 REQUIREMENT_COLOUR = {True: "#37b24d", False: "#868e96"}
 
 #: What a record's field came to. ∅ nothing states it, ≈ one source gave several
-#: values, ≠ sources disagree, ⊘ the standard's rule says it does not apply. In the
+#: values, ≠ sources disagree, ⊘ the schema's rule says it does not apply. In the
 #: order the run summary's bar lists them: the answered first, then the rest.
 STATUS_MARK = {
     "filled": "✓ filled", "varies": "≈ varies", "conflict": "≠ conflict",

@@ -1,5 +1,5 @@
 """Data storage: where a researcher connects their remote storage, and sets the
-workspace's three folders — Datasets, Standards, Results.
+workspace's three folders — Datasets, Schemas, Results.
 
 A page of its own, apart from the app's: while it is open (:func:`is_open`), the app
 hides its bar and shows this page in place of the one the address names. It opens by
@@ -13,7 +13,7 @@ remote storage is set only once a file can be written there and deleted again.
 
 **Remote storage** lists the researcher's storages, with **+ Add storage** and a search
 above them. **Use** points the workspace's three folders at a storage: its folders
-named ``datasets``, ``standards`` and ``results``, else its top folder, and a
+named ``datasets``, ``schemas`` and ``results``, else its top folder, and a
 ``results`` folder made there once it can be written to. The first storage added is
 used at once. **Uploads** are this session's.
 
@@ -35,11 +35,12 @@ from demo.components.marks import escape_markdown
 from demo.saved_storage import (
     DATASETS,
     NEXTCLOUD,
+    OLD_ROLES,
     PLATFORMS,
     RESULTS,
     ROLES,
     S3,
-    STANDARDS,
+    SCHEMAS,
     Place,
     RemoteStorage,
     SetupUnreadable,
@@ -57,8 +58,8 @@ _OPEN = f"{KEY}.open"
 #: Whether the dialog to add a storage is open.
 _ADDING = f"{KEY}.adding"
 
-_LABELS = {DATASETS: "Datasets", STANDARDS: "Standards", RESULTS: "Results"}
-_KINDS = {DATASETS: "dataset", STANDARDS: "standard", RESULTS: "result"}
+_LABELS = {DATASETS: "Datasets", SCHEMAS: "Schemas", RESULTS: "Results"}
+_KINDS = {DATASETS: "dataset", SCHEMAS: "schema", RESULTS: "result"}
 _TOLD = ("With Use LLM on, the files a run reads are sent to the model provider this "
          "server uses.")
 
@@ -224,7 +225,7 @@ def _remote(storage: RemoteStorage, current: StorageSetup, store) -> None:
         if st.button("Use", key=f"{KEY}.use_storage.{storage.name}",
                      icon=":material/check_circle:", width="content",
                      disabled=len(used) == len(ROLES),
-                     help="Point the workspace's Datasets, Standards and Results folders "
+                     help="Point the workspace's Datasets, Schemas and Results folders "
                           "at this storage: its folders of those names, or its top folder, "
                           "and a results folder there."):
             problem = _use(storage, current, store)
@@ -261,13 +262,16 @@ def _use(storage: RemoteStorage, current: StorageSetup, store) -> Optional[str]:
 
 def _its_folders(current: StorageSetup, storage: RemoteStorage, client) -> tuple:
     """``current`` with every workspace folder on ``storage``: its folder of that name;
-    else, for datasets and standards, its top folder, and for results a ``results``
+    else, for datasets and schemas, its top folder, and for results a ``results``
     folder, made by the check that it can be written to. With it, why Results could
     not be set there, or ``None``."""
     named = {folder.lower(): folder for folder in client.folders("")}
+    # A storage set up before schemas were called that keeps them in its standards folder.
+    old_names = {new: old for old, new in OLD_ROLES.items()}
     problem = None
     for role in ROLES:
-        path = named.get(role, RESULTS if role == RESULTS else "")
+        path = named.get(role, named.get(old_names.get(role, ""),
+                                         RESULTS if role == RESULTS else ""))
         if role == RESULTS:
             try:
                 can_write(client, path)
@@ -357,7 +361,7 @@ def _uploads() -> None:
             help="The folder the files go in. Left empty, a zip's name.")
         sent = st.file_uploader(
             "Files or a zip", accept_multiple_files=True, key=f"{KEY}.files",
-            help="A dataset's tables and documents, a standard as a YAML file, or a zip "
+            help="A dataset's tables and documents, a schema as a YAML file, or a zip "
                  f"of them. At most {limit_bytes() / 1e6:,.0f} MB once unpacked. Kept for "
                  "this session.")
         if not st.form_submit_button("Upload", type="primary", help=_TOLD):

@@ -9,7 +9,7 @@ from typing import List
 
 from metasource.router.judge import Verdict
 from metasource.router.passage_reader import LLMPassageReader, PassageReader
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 PASSAGE = {"ref": "doc::readme",
            "text": "Fish were held at 21.5 °C under a 12:12-h light–dark cycle."}
@@ -88,10 +88,14 @@ class RefereeTest(unittest.TestCase):
         self.assertEqual(v.quotes, ("held at 21.5 °C",))
         self.assertTrue(v.grounded)
 
-    def test_no_quote_is_not_a_citation(self):
-        v = self._verdict(stated=True, quotes=[], confidence="high")
+    def test_an_answer_with_no_quote_is_kept_ungrounded(self):
+        """A value with no sentence to show it in is often one a model names from what
+        it knows — a species' family. It is kept, to study, graded low."""
+        v = self._verdict(stated=True, value="Percidae", quotes=[], confidence="high",
+                          because="silver perch belong to the family Percidae")
+        self.assertFalse(v.abstained)
         self.assertFalse(v.grounded)
-        self.assertEqual(v.confidence, "low")
+        self.assertEqual((v.value, v.confidence), ("Percidae", "low"))
 
     def test_the_value_is_read_with_its_quotes(self):
         v = self._verdict(stated=True, value=21.5, quotes=["held at 21.5 °C"],

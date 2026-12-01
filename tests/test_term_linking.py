@@ -29,7 +29,7 @@ from metasource.external_lookup.terms import (
 from metasource.extract import CLASSIFIED, LOOKED_UP, FieldValue, MetadataRecord
 from metasource.llm_roles import role
 from metasource.registries import RegistryUnavailable
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 from metasource.vocabularies import Ols
 
 
@@ -39,7 +39,7 @@ def _uris(entries):
 
 BIOME = "ENVO:00000428"
 
-STANDARD = """
+SCHEMA = """
 name: terms_test
 vocabularies:
   UO: https://www.ebi.ac.uk/ols4/ontologies/uo
@@ -172,8 +172,8 @@ class LinkingTest(unittest.TestCase):
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        (self.dir / "standard.yaml").write_text(STANDARD)
-        self.standard = str(self.dir / "standard.yaml")
+        (self.dir / "schema.yaml").write_text(SCHEMA)
+        self.schema = str(self.dir / "schema.yaml")
         self.asked = []
 
     def _record(self, **values) -> MetadataRecord:
@@ -188,7 +188,7 @@ class LinkingTest(unittest.TestCase):
 
     def _link(self, chooser=None, fetch=None, **values):
         record = self._record(**values)
-        lookups = look_up_record(record, {}, self.standard,
+        lookups = look_up_record(record, {}, self.schema,
                                  ols=Ols(fetch or saved_ols(self.asked)), chooser=chooser)
         return lookups, final_record(record, lookups)
 
@@ -295,15 +295,15 @@ class TermChooserTest(unittest.TestCase):
     """The model's choice, refereed."""
 
     def setUp(self):
-        spec = {s.path: s for s in read_standard(self._standard()).fields}
+        spec = {s.path: s for s in read_schema(self._schema()).fields}
         ols = Ols(saved_ols())
         self.ask = TermAsk(spec["realm_specific"], "freshwater river", "ENVO",
                            ols.search("envo", "freshwater river"))
 
-    def _standard(self):
+    def _schema(self):
         folder = Path(tempfile.mkdtemp())
-        (folder / "standard.yaml").write_text(STANDARD)
-        return str(folder / "standard.yaml")
+        (folder / "schema.yaml").write_text(SCHEMA)
+        return str(folder / "schema.yaml")
 
     def _chosen(self, reply):
         return LLMTermChooser(lambda prompt: reply).choose_all([self.ask])[0]

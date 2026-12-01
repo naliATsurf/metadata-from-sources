@@ -1,10 +1,10 @@
 """
-Metadata standards: the schemas whose fields the pipeline fills.
+Metadata schemas: the fields the pipeline fills.
 
-A standard is a YAML file of fields, each with a type, whether it is required, and a
+A schema is a YAML file of fields, each with a type, whether it is required, and a
 description — what the router matches against the data, and what a model is shown::
 
-    name: my_standard            # optional; defaults to the file name
+    name: my_schema            # optional; defaults to the file name
     groups:                      # optional: the properties fields are grouped into
       description: What the dataset is about, its title and summary
       condition:                 # a property with properties of its own
@@ -38,11 +38,11 @@ description — what the router matches against the data, and what a model is sh
         description: The habitat sampled
         link_to: {vocabulary: ENVO, under: ENVO:00000428}   # a term of a declared vocabulary
 
-A field's ``note`` is the standard's authors' guidance to the models that read the data
+A field's ``note`` is the schema's authors' guidance to the models that read the data
 and the documents: what the field means, what values to look for, how they are written,
 what to leave out. Every model role is shown it and told to follow it, so knowledge a
-prompt lacks reaches the models without the prompt changing; the Standard viewer and
-``metasource standard`` show it beside the description. The description stays what a
+prompt lacks reaches the models without the prompt changing; the Schema viewer and
+``metasource schema`` show it beside the description. The description stays what a
 field is matched on without a model, so it can stay short.
 
 A field's ``applies_when`` says when it applies — each field that decides it, and the
@@ -81,8 +81,8 @@ record takes until a source says otherwise. A field of a record is not looked up
 decides no rule; a repeating group holds no other.
 
 A field's ``generated_note`` is text a tool or an assistant wrote about the field — a
-suggestion, kept apart from what the standard's authors wrote. It is shown beside the
-note in the Standard viewer and ``metasource standard``, and never to the models: moved
+suggestion, kept apart from what the schema's authors wrote. It is shown beside the
+note in the Schema viewer and ``metasource schema``, and never to the models: moved
 into ``note``, it is guidance the authors stand behind. A property can carry one too.
 
 A field's ``values`` are a controlled vocabulary: the only values it takes, each term
@@ -93,8 +93,8 @@ the list is invalid. Only a text field, or a list of text, takes values.
 
 A group organises fields, and changes nothing about how they are answered: a property
 such as taxonomy spans several fields, a property can hold properties of its own, and
-one with no field yet is still declared, so the views show what the standard has no
-field for (:attr:`Standard.groups`). A standard needs no groups at all.
+one with no field yet is still declared, so the views show what the schema has no
+field for (:attr:`Schema.groups`). A schema needs no groups at all.
 
 Two things can be looked up for a field, after extraction
 (:mod:`metasource.external_lookup`), and either way it is read from the files like any
@@ -102,26 +102,26 @@ other field first:
 
 - ``link_to`` — **entity linking**: the field's own value, as the files state it, is
   linked to the entry it names, and keeps its value. ``link_to: true`` uses the
-  registries named on its nearest group, else on the standard; a registry or a list of
+  registries named on its nearest group, else on the schema; a registry or a list of
   tiers names them (:mod:`metasource.registries`); ``{vocabulary, under}`` names a
-  vocabulary the standard declares, and the term its values fall under.
+  vocabulary the schema declares, and the term its values fall under.
 - ``fill_from`` — **missing information**: a part of the entry another field's value was
   linked to — a genus from a species' — fills this field where the files are silent, and
   checks it where they are not. A field another fills from is linked itself, where its
-  group or the standard says, without a ``link_to`` of its own.
+  group or the schema says, without a ``link_to`` of its own.
 
-A group's or the standard's ``registry`` and ``vocabularies`` say what is *available*; a
-field uses one only through its own ``link_to``. A standard written with the earlier
+A group's or the schema's ``registry`` and ``vocabularies`` say what is *available*; a
+field uses one only through its own ``link_to``. A schema written with the earlier
 ``lookup`` reads as the key it stands for
-(:func:`~metasource.old_saved_files.upgrade_standard_field`).
+(:func:`~metasource.old_saved_files.upgrade_schema_field`).
 
-The library holds no standard of its own, so it is tied to no domain. Standards live in
-:data:`STANDARDS_DIR` (``data/standards/``), where one is passed by its file name —
-``--standard quickstart`` reads ``data/standards/quickstart.yaml`` — and a file
+The library holds no schema of its own, so it is tied to no domain. Schemas live in
+:data:`SCHEMAS_DIR` (``data/schemas/``), where one is passed by its file name —
+``--schema quickstart`` reads ``data/schemas/quickstart.yaml`` — and a file
 anywhere else is passed by its path. ``quickstart``, written for the sample deposit, is
 the one the repository ships, and the default.
 
-:func:`read_standard` reads one, checked, as a :class:`Standard`: its fields, each a
+:func:`read_schema` reads one, checked, as a :class:`Schema`: its fields, each a
 :class:`FieldSpec`, and what it declares beside them. A file is read again only once it
 has changed.
 """
@@ -132,16 +132,16 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, get_origin
 
 import yaml
 
-from metasource.old_saved_files import upgrade_standard_field
+from metasource.old_saved_files import upgrade_schema_field
 from metasource.registries import REGISTRIES, Lookup, tiers_of
 from metasource.vocabularies.base import VocabularyLink
 
-#: Where standards live; a standard here is passed by its file name alone.
-STANDARDS_DIR = Path(__file__).resolve().parents[1] / "data" / "standards"
+#: Where schemas live; a schema here is passed by its file name alone.
+SCHEMAS_DIR = Path(__file__).resolve().parents[1] / "data" / "schemas"
 
 _SUFFIXES = (".yaml", ".yml")
 
-#: The type names a standard file may use, and the Python types they stand for.
+#: The type names a schema file may use, and the Python types they stand for.
 FILE_TYPES: Dict[str, Any] = {
     "str": str,
     "int": int,
@@ -160,39 +160,39 @@ Rule = Tuple[Tuple[str, Tuple[Any, ...]], ...]
 
 @dataclass(frozen=True)
 class FieldSpec:
-    """One field of a standard: what the router routes, extraction fills and the views
+    """One field of a schema: what the router routes, extraction fills and the views
     show.
 
-    ``description`` doubles as the retrieval query, so a standard with thin
+    ``description`` doubles as the retrieval query, so a schema with thin
     descriptions is a routing risk (an empty string here means the field carries no
     query signal of its own).
     """
 
-    path: str            # the field's name in the standard, e.g. "spatial_coverage"
+    path: str            # the field's name in the schema, e.g. "spatial_coverage"
     description: str      # the field's description — the router's query
     type: str             # its type's name, as the models are shown it: "str", "Optional[list]"
-    required: bool        # False for a field the standard does not require
+    required: bool        # False for a field the schema does not require
     #: The type itself, which ``type`` only names: ``Optional[int]``. Extraction converts
     #: a raw value with it, so a value that cannot be the field's type is caught rather
     #: than written into the record. ``None`` on a spec built by hand rather than read
-    #: from a standard — a tool's argument line, which no value is converted for.
+    #: from a schema — a tool's argument line, which no value is converted for.
     annotation: Any = None
-    #: The registry lookup the standard declares on this field, if any: asked after
+    #: The registry lookup the schema declares on this field, if any: asked after
     #: extraction (:mod:`metasource.external_lookup`), and nothing to routing.
     lookup: Optional[Lookup] = None
-    #: The property the standard groups the field under, if any — taxonomy, say. It
+    #: The property the schema groups the field under, if any — taxonomy, say. It
     #: organises the field, and changes nothing about how it is answered.
     group: Optional[str] = None
-    #: What the standard adds to the description for the models: what values to look
+    #: What the schema adds to the description for the models: what values to look
     #: for, how they are written. Shown to every model role, never ranked on.
     note: Optional[str] = None
     #: The field's controlled vocabulary, when it has one: each term the field takes,
-    #: with its definition or ``None``, in the standard's order.
+    #: with its definition or ``None``, in the schema's order.
     values: Optional[Tuple[Tuple[str, Optional[str]], ...]] = None
-    #: The ontology the standard links the field's values to, if any: searched after
+    #: The ontology the schema links the field's values to, if any: searched after
     #: extraction (:mod:`metasource.external_lookup`), and nothing to routing.
     vocabulary: Optional[VocabularyLink] = None
-    #: When the field applies, as the standard says (``applies_when``, its groups' and its
+    #: When the field applies, as the schema says (``applies_when``, its groups' and its
     #: own): each field that decides it, and the values that field must hold, one of
     #: them — every condition holding. Empty for a field that always applies.
     applies_when: Rule = ()
@@ -203,7 +203,7 @@ class FieldSpec:
     #: never shown to the models.
     generated_note: Optional[str] = None
     #: Where the registries it is looked up in are declared: "field", "group <path>" or
-    #: "standard"; ``None`` for a field not looked up.
+    #: "schema"; ``None`` for a field not looked up.
     lookup_scope: Optional[str] = None
     #: Where the vocabulary it links to is declared, as ``lookup_scope`` says it; ``None``
     #: for a field linked to none.
@@ -216,20 +216,20 @@ class FieldSpec:
 
 
 @dataclass(frozen=True)
-class Standard:
-    """A standard as read, checked: its fields, in the file's order, and what it declares
+class Schema:
+    """A schema as read, checked: its fields, in the file's order, and what it declares
     beside them. Shared by every caller reading the same file, so not to be changed."""
 
     name: str                       # the ``name`` in its file, or the file's name
     fields: Tuple[FieldSpec, ...]
     #: The properties it groups its fields into, each by its path — ``condition``,
     #: ``condition/test`` — with its definition, a property before its own, in the
-    #: file's order; empty for a standard that declares none.
+    #: file's order; empty for a schema that declares none.
     groups: Dict[str, str] = field(default_factory=dict)
     #: The registries it declares beyond its fields' lookups, as tiers: for itself,
     #: under ``""``, and for each property that names some, by its path. A field looked
     #: up names its own, or takes its property's — the nearest first — else the
-    #: standard's.
+    #: schema's.
     registries: Dict[str, Tiers] = field(default_factory=dict)
     #: The vocabularies it declares — ontologies its values could be linked to — for
     #: itself (under ``""``) and each property (by its path), each by name with its
@@ -242,52 +242,52 @@ class Standard:
     @property
     def schema_name(self) -> str:
         """What a routing plan records it as, so a plan is extracted against the
-        standard it was routed for: ``QuickstartMetadata`` for ``quickstart``."""
+        schema it was routed for: ``QuickstartMetadata`` for ``quickstart``."""
         return "".join(part.capitalize() for part in self.name.split("_")) + "Metadata"
 
 
-#: Each standard read, by its file: the file's state when read, and what it read as.
-_cache: Dict[Path, Tuple[Tuple[int, int], Standard]] = {}
+#: Each schema read, by its file: the file's state when read, and what it read as.
+_cache: Dict[Path, Tuple[Tuple[int, int], Schema]] = {}
 
 
-def read_standard(standard: str | Path) -> Standard:
-    """A standard, by name or path, read and checked; read again only once its file has
+def read_schema(schema: str | Path) -> Schema:
+    """A schema, by name or path, read and checked; read again only once its file has
     changed. A mistake in the file is a ``ValueError`` naming the file and the field it
     is in."""
-    path = standard_path(standard)
+    path = schema_path(schema)
     if not path.is_file():
-        raise ValueError(f"No standard file at {path}.")
+        raise ValueError(f"No schema file at {path}.")
     stat = path.stat()
     state = (stat.st_mtime_ns, stat.st_size)
     key = path.resolve()
     if key in _cache and _cache[key][0] == state:
         return _cache[key][1]
-    read = _read_standard(path)
+    read = _read_schema(path)
     _cache[key] = (state, read)
     return read
 
 
-def standard_names() -> List[str]:
-    """The standards in :data:`STANDARDS_DIR`, by the names they are passed as."""
-    return sorted(path.stem for path in STANDARDS_DIR.glob("*") if path.suffix in _SUFFIXES)
+def schema_names() -> List[str]:
+    """The schemas in :data:`SCHEMAS_DIR`, by the names they are passed as."""
+    return sorted(path.stem for path in SCHEMAS_DIR.glob("*") if path.suffix in _SUFFIXES)
 
 
-def is_standard_file(standard: str) -> bool:
-    """Whether ``standard`` is a path to a file rather than a name in :data:`STANDARDS_DIR`."""
-    return Path(standard).suffix.lower() in _SUFFIXES
+def is_schema_file(schema: str) -> bool:
+    """Whether ``schema`` is a path to a file rather than a name in :data:`SCHEMAS_DIR`."""
+    return Path(schema).suffix.lower() in _SUFFIXES
 
 
-def standard_path(standard: str | Path) -> Path:
-    """The file a standard is read from: the path given, or the named one in the folder."""
-    if is_standard_file(str(standard)):
-        return Path(standard)
+def schema_path(schema: str | Path) -> Path:
+    """The file a schema is read from: the path given, or the named one in the folder."""
+    if is_schema_file(str(schema)):
+        return Path(schema)
     for suffix in _SUFFIXES:
-        path = STANDARDS_DIR / f"{standard}{suffix}"
+        path = SCHEMAS_DIR / f"{schema}{suffix}"
         if path.is_file():
             return path
     raise ValueError(
-        f"Unknown standard {standard!r}: pass the path to a .yaml standard file, or one of "
-        f"{', '.join(standard_names()) or 'none'} in {STANDARDS_DIR}."
+        f"Unknown schema {schema!r}: pass the path to a .yaml schema file, or one of "
+        f"{', '.join(schema_names()) or 'none'} in {SCHEMAS_DIR}."
     )
 
 
@@ -405,21 +405,21 @@ def _type_name(annotation: Any) -> str:
     return getattr(origin or annotation, "__name__", str(annotation))
 
 
-def _read_standard(path: Path) -> Standard:
-    """The standard in the file at ``path``, checked."""
+def _read_schema(path: Path) -> Schema:
+    """The schema in the file at ``path``, checked."""
     try:
         data = yaml.safe_load(path.read_text()) or {}
     except yaml.YAMLError as error:
         raise ValueError(f"{path}: not valid YAML: {' '.join(str(error).split())}") from error
     written_fields = data.get("fields") if isinstance(data, dict) else None
     if not isinstance(written_fields, dict) or not written_fields:
-        raise ValueError(f"{path}: a standard file needs a non-empty `fields` mapping.")
+        raise ValueError(f"{path}: a schema file needs a non-empty `fields` mapping.")
     declared: Dict[str, Tiers] = {}
     vocabularies: Dict[str, Dict[str, Dict[str, str]]] = {}
     if data.get("registry") is not None:
-        declared[""] = _tiers(path, "the standard", data["registry"])
+        declared[""] = _tiers(path, "the schema", data["registry"])
     if data.get("vocabularies") is not None:
-        vocabularies[""] = _vocabularies(path, "the standard", data["vocabularies"])
+        vocabularies[""] = _vocabularies(path, "the schema", data["vocabularies"])
     group_rules: Dict[str, Any] = {}
     repeat_declared: Dict[str, Dict[str, Any]] = {}
     groups = _groups(path, data.get("groups") or {}, registries=declared,
@@ -428,7 +428,7 @@ def _read_standard(path: Path) -> Standard:
     fields: Dict[str, FieldSpec] = {}
     for name, written in written_fields.items():
         name = str(name)
-        written = upgrade_standard_field(path, name, written or {})
+        written = upgrade_schema_field(path, name, written or {})
         type_name = str(written.get("type", "str")).replace(" ", "").lower()
         if type_name not in known:
             raise ValueError(
@@ -483,7 +483,7 @@ def _read_standard(path: Path) -> Standard:
         if source is None or (source.lookup is not None and not source.lookup.links):
             raise ValueError(
                 f"{path}: field {name!r} takes the {lookup.take} of {lookup.source!r}, "
-                "which is not another field of this standard whose own value is linked."
+                "which is not another field of this schema whose own value is linked."
             )
         if source.lookup is None:
             # A field another takes from is linked itself, where its group says.
@@ -491,7 +491,7 @@ def _read_standard(path: Path) -> Standard:
             if inherited is None:
                 raise ValueError(
                     f"{path}: field {name!r} takes the {lookup.take} of {lookup.source!r}, "
-                    f"which names no registry, nor do its group or the standard: give "
+                    f"which names no registry, nor do its group or the schema: give "
                     f"{lookup.source!r} `link_to: {{registry: …}}`."
                 )
             source = fields[lookup.source] = replace(
@@ -503,7 +503,7 @@ def _read_standard(path: Path) -> Standard:
     _apply_rules(path, fields, group_rules, {str(name): (written or {}).get("applies_when")
                                              for name, written in written_fields.items()})
     repeating = _repeating(path, fields, repeat_declared, groups)
-    return Standard(str(data.get("name") or path.stem), tuple(fields.values()), groups,
+    return Schema(str(data.get("name") or path.stem), tuple(fields.values()), groups,
                     declared, vocabularies, repeating)
 
 
@@ -518,7 +518,7 @@ class RepeatingGroup:
     #: The value each of these fields takes in a record found in the data, until a
     #: source states another: the conditions measurements were taken under are tests.
     records_from_data: Dict[str, Any] = field(default_factory=dict)
-    #: The property's definition, as the standard gives it: what a model reading for its
+    #: The property's definition, as the schema gives it: what a model reading for its
     #: records is told a record is.
     description: str = ""
 
@@ -602,7 +602,7 @@ def _repeating(path: Path, fields: Dict[str, FieldSpec],
 def _apply_rules(path: Path, fields: Dict[str, FieldSpec], group_rules: Dict[str, Any],
                  field_rules: Dict[str, Any]) -> None:
     """Each field's ``applies_when``: its groups' rules, outermost first, then its own,
-    every condition checked — a field of this standard that decides it, by one of that
+    every condition checked — a field of this schema that decides it, by one of that
     field's listed values, or true or false for a yes-or-no field — and no field
     deciding, through others, whether it applies itself."""
     groups = {where: _rule(path, f"group {where!r}", rule, fields)
@@ -629,7 +629,7 @@ def _rule(path: Path, where: str, declared: Any, fields: Dict[str, FieldSpec]) -
         decider = str(decider)
         if decider not in fields:
             raise ValueError(f"{path}: {where} applies when {decider!r} holds a value, but "
-                             f"the standard has no field {decider!r}.")
+                             f"the schema has no field {decider!r}.")
         values = tuple(wanted) if isinstance(wanted, list) else (wanted,)
         terms = fields[decider].terms
         yes_or_no = fields[decider].annotation in (bool, Optional[bool])
@@ -684,11 +684,11 @@ def _vocabulary_named(
     declared: Dict[str, Dict[str, Dict[str, str]]],
 ) -> Optional[Dict[str, str]]:
     """The vocabulary ``named``, as declared nearest a field: its own, its group's and those
-    of the groups it is in, the standard's, else any property's; with its ``scope``."""
+    of the groups it is in, the schema's, else any property's; with its ``scope``."""
     scopes = [(own, "field")]
     scopes += [(declared.get(parent, {}), f"group {group_label(parent)}")
                for parent in reversed(group_parents(group) if group else [])]
-    scopes.append((declared.get("", {}), "standard"))
+    scopes.append((declared.get("", {}), "schema"))
     scopes += [(entries, f"group {group_label(where)}")
                for where, entries in declared.items() if where]
     for vocabularies, scope in scopes:
@@ -727,13 +727,13 @@ def _vocabulary(
 
 def _inherited(group: Optional[str], declared: Dict[str, Tiers]) -> Optional[Tuple[Tiers, str]]:
     """The registries a field in ``group`` is looked up in when its lookup names none:
-    its property's — the nearest first — else the standard's; with where they are
+    its property's — the nearest first — else the schema's; with where they are
     declared."""
     for parent in reversed(group_parents(group) if group else []):
         if parent in declared:
             return declared[parent], f"group {group_label(parent)}"
     if "" in declared:
-        return declared[""], "standard"
+        return declared[""], "schema"
     return None
 
 
@@ -763,14 +763,14 @@ def _link(
     """A field's ``link_to``, checked: the registries its own value is linked in, and
     where they are declared — or the vocabulary it is linked to, and the branch.
 
-    ``true`` takes the registries of its nearest group, else the standard's; a registry or
-    a list of tiers names them; ``{vocabulary, under}`` names a vocabulary the standard
+    ``true`` takes the registries of its nearest group, else the schema's; a registry or
+    a list of tiers names them; ``{vocabulary, under}`` names a vocabulary the schema
     declares, and the term whose branch a value must be in.
     """
     if declared is True:
         if inherited is None:
             raise ValueError(f"{path}: field {name!r} links to no registry: name one on "
-                             "`link_to`, on its group or on the standard.")
+                             "`link_to`, on its group or on the schema.")
         return Lookup(inherited[0]), inherited[1], None
     if isinstance(declared, dict) and declared.get("vocabulary") is not None:
         if set(declared) - {"vocabulary", "under"}:
@@ -793,13 +793,13 @@ def _link(
 
 def _linked_vocabulary(path: Path, name: str, declared: Dict[str, Any],
                        find_vocabulary) -> Dict[str, str]:
-    """The vocabulary a field links to, as the standard declares it, with ``under``."""
+    """The vocabulary a field links to, as the schema declares it, with ``under``."""
     named = str(declared["vocabulary"])
     entry = find_vocabulary(named)
     if entry is None:
         raise ValueError(
-            f"{path}: field {name!r} links to {named!r}, which the standard declares under no "
-            "`vocabularies`: declare it on the field, a property or the standard."
+            f"{path}: field {name!r} links to {named!r}, which the schema declares under no "
+            "`vocabularies`: declare it on the field, a property or the schema."
         )
     under = declared.get("under")
     if under is not None and (not isinstance(under, str) or not under.strip()):

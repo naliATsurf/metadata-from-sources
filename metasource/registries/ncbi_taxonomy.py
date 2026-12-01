@@ -8,7 +8,7 @@ database was last updated when it was asked.
 A name that is the scientific name of one taxon is that taxon; one that is the
 scientific name of several — a plant genus and a bird genus — is every one of them. A
 synonym or a common name is not searched for: Catalogue of Life, asked first where a
-standard prefers it, matches synonyms.
+schema prefers it, matches synonyms.
 
 Without an API key NCBI takes at most three requests a second, so the client spaces its
 requests.

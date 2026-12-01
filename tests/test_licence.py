@@ -3,7 +3,7 @@
 import unittest
 
 from metasource.router.licence import asks_for_licence, is_licence_file
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def _field(path, description=""):

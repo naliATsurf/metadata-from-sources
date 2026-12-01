@@ -31,7 +31,7 @@ side, or the sentences a document states the field in beside the data's answer, 
 are read and the disagreement is settled where disagreements belong
 (:mod:`metasource.extract.arbiter`) rather than quietly by whichever was read first.
 
-**Nothing outside the deposit is asked.** A field the standard looks up in a public
+**Nothing outside the deposit is asked.** A field the schema looks up in a public
 registry is read from the files like any other; the registries are asked after
 extraction, about the record (:mod:`metasource.external_lookup`).
 """
@@ -39,7 +39,7 @@ extraction, about the record (:mod:`metasource.external_lookup`).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from metasource.extract.applicability import apply_rules
 from metasource.extract.repeating import group_records
@@ -66,6 +66,7 @@ from metasource.extract.rules import (
 )
 from metasource.extract.values import (
     COMPUTED,
+    INTERPRETED,
     QuotedValue,
     SourceValue,
     read_columns,
@@ -77,7 +78,7 @@ from metasource import cancel
 from metasource.provenance import Caller, attributed_to
 from metasource.router import FieldPlan, FieldRouting, ResolvedBundle
 from metasource.router.bundle import changed_files
-from metasource.standards import FieldSpec, Standard, read_standard
+from metasource.schemas import FieldSpec, Schema, read_schema
 
 
 class UnjudgedRouting(ValueError):
@@ -109,11 +110,11 @@ class _Gathered:
 def extract_fields(
     field_plan: FieldPlan,
     resolved: ResolvedBundle,
-    standard: str,
+    schema: str,
     *,
     arbiter: Optional[Arbiter] = None,
 ) -> MetadataRecord:
-    """Read every routed field of ``standard`` out of ``resolved``, into a record.
+    """Read every routed field of ``schema`` out of ``resolved``, into a record.
 
     ``arbiter`` settles sources that disagree; the default takes the best-backed value
     and declines a tie.
@@ -122,7 +123,7 @@ def extract_fields(
     :raises UnjudgedRouting: if ``field_plan`` was routed without judges.
     :raises PlanWithoutValues: if ``field_plan`` was routed before the passage reader
         read values.
-    :raises ValueError: if ``standard`` is not the standard the plan was routed for.
+    :raises ValueError: if ``schema`` is not the schema the plan was routed for.
     """
     _check_files(resolved)
     if not field_plan.judged:
@@ -133,7 +134,7 @@ def extract_fields(
             "(`metasource route --llm`), then extract."
         )
     _check_values(field_plan)
-    read = _standard_for(standard, field_plan)
+    read = _schema_for(schema, field_plan)
     specs = list(read.fields)
     arbiter = arbiter or ByAssurance()
 
@@ -156,7 +157,7 @@ def extract_fields(
                           opened)
 
     return MetadataRecord(
-        standard=standard,
+        schema=schema,
         values=values,
         records=records,
         evidence=evidence,
@@ -185,9 +186,9 @@ def _check_values(field_plan: FieldPlan) -> None:
     """
     stale = [
         path for path, routing in field_plan.routings.items()
-        if routing.status == "routed" and routing.lead is not None
-        and routing.lead.kind == "quoted_span"
-        and routing.judge_choice and not routing.judge_values
+        if field_plan.passages_read and routing.status == "routed"
+        and routing.lead is not None and routing.lead.kind == "quoted_span"
+        and not routing.passage_values
     ]
     if stale:
         named = ", ".join(stale[:3]) + (f" and {len(stale) - 3} more" if len(stale) > 3 else "")
@@ -198,18 +199,18 @@ def _check_values(field_plan: FieldPlan) -> None:
         )
 
 
-def _standard_for(standard: str, field_plan: FieldPlan) -> Standard:
-    """The standard, checked to be the one the plan was routed for.
+def _schema_for(schema: str, field_plan: FieldPlan) -> Schema:
+    """The schema, checked to be the one the plan was routed for.
 
-    A plan routed for one standard and extracted against another would fill fields
+    A plan routed for one schema and extracted against another would fill fields
     that were never routed and silently drop the ones that were, so the mismatch is
     an error rather than an empty record.
     """
-    read = read_standard(standard)
+    read = read_schema(schema)
     if read.schema_name != field_plan.schema_name:
         raise ValueError(
             f"This field plan was routed for {field_plan.schema_name}, not for "
-            f"{standard!r} ({read.schema_name}). Extract it against the standard it "
+            f"{schema!r} ({read.schema_name}). Extract it against the schema it "
             "was routed for, or route it again."
         )
     return read
@@ -352,7 +353,7 @@ def _weigh(spec: FieldSpec, routing: Optional[FieldRouting], gathered: _Gathered
     if routing.status != "routed":
         return _Weighed(FieldValue(
             spec.path, status=NOT_STATED,
-            reason=routing.judge_note or "nothing in the bundle answers this field",
+            reason=routing.why_unanswered() or "nothing in the bundle answers this field",
         ))
     # Each source has its own match: the routing's grade of its candidates for the
     # data's, how sure the passage reader was for a value read in a passage. The field's
@@ -384,10 +385,19 @@ def _weigh(spec: FieldSpec, routing: Optional[FieldRouting], gathered: _Gathered
                 context=source.context, inexact_quotes=source.inexact_quotes,
             ))
 
+    candidates, guesses = _set_aside_guesses(spec, candidates)
     if not candidates and not rejected and denials:
         # A source says the field does not apply, and none states a value: the field is
         # not applicable, cited to the sentences that say so.
         return _Weighed(_not_applicable(spec, denials))
+    if not candidates and guesses:
+        # What the files give is a guess, and a registry fills the field: it is left
+        # for the registry, the guesses kept, not taken.
+        return _Weighed(FieldValue(
+            spec.path, status=NOT_STATED, match=match,
+            considered=not_taken(guesses + rejected), reason=_guessed(spec, guesses),
+        ))
+    rejected = rejected + guesses
     if not candidates and rejected:
         return _Weighed(FieldValue(
             spec.path, status=INVALID, match=match, considered=not_taken(rejected),
@@ -416,6 +426,29 @@ def _weigh(spec: FieldSpec, routing: Optional[FieldRouting], gathered: _Gathered
         candidates=candidates, rejected=rejected, match=match,
         notes=[note for note in gathered.notes if note],
     )
+
+
+def _set_aside_guesses(
+    spec: FieldSpec, candidates: List[Candidate],
+) -> Tuple[List[Candidate], List[Dict[str, Any]]]:
+    """For a field a registry fills (``fill_from``), the values the files write, and
+    each the files do not, set aside: a value read from a sentence that does not write
+    it is what a model names from what it knows — a species' family from its name — and
+    is no reason to keep the files' value over the registry's. The guesses are kept,
+    each with why it was not taken, so they can be read back. Any other field keeps
+    every value: its rewording of a quote is often fair, and graded ``low``."""
+    if spec.lookup is None or not spec.lookup.take:
+        return candidates, []
+    why = f"not written in the files; {spec.lookup.source}'s registry entry fills this field"
+    return ([c for c in candidates if c.support != INTERPRETED],
+            [{**c.to_dict(), "why": why} for c in candidates if c.support == INTERPRETED])
+
+
+def _guessed(spec: FieldSpec, guesses: List[Dict[str, Any]]) -> str:
+    """Why a field whose only values are guesses is not stated."""
+    said = ", ".join(dict.fromkeys(repr(as_text(guess["value"])) for guess in guesses))
+    return (f"the files do not write it: {said} is read from a sentence that does not "
+            f"write it, so the field is left for {spec.lookup.source}'s registry entry")
 
 
 def _not_applicable(spec: FieldSpec, denials: List[QuotedValue]) -> FieldValue:

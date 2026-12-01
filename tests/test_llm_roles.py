@@ -8,8 +8,10 @@ import importlib
 import inspect
 import os
 import pkgutil
+import re
 import sys
 import unittest
+from pathlib import Path
 from string import Formatter
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "docs", "_ext")))
@@ -18,6 +20,7 @@ import metasource.external_lookup
 import metasource.extract
 import metasource.router
 from metasource.llm_roles import ROLES, STAGES, named, role, roles
+from metasource.schemas import SCHEMAS_DIR, read_schema
 
 #: Every package a single-call role can live in. A role added to one of these and not
 #: registered fails the test below, which is the point of listing them rather than
@@ -111,6 +114,66 @@ class PromptDocsTest(unittest.TestCase):
                 self.assertIn(f"### `{r.key}`", page)
                 self.assertIn(r.implemented_by, page)
                 self.assertIn(r.prompt.splitlines()[0].replace("{{", "{"), page)
+
+
+def _prompts() -> dict:
+    """Every prompt a model is sent, by where it is: each role's, and every other
+    ``*PROMPT`` beside it, such as the passage reader's prompt for a property's records."""
+    found = {r.prompt_at: r.prompt for r in ROLES}
+    for module in {importlib.import_module(r.prompt_at.rpartition(".")[0]) for r in ROLES}:
+        for name, value in vars(module).items():
+            if name.endswith("PROMPT") and isinstance(value, str):
+                found.setdefault(f"{module.__name__}.{name}", value)
+    return found
+
+
+#: Words a field's name may share with a prompt: what the fields of any schema are made
+#: of — what a value is, where it is from, how it is written — not what one schema is
+#: about.
+_ANY_SCHEMA = {
+    "count", "data", "dataset", "date", "definition", "describe", "description", "final",
+    "general", "initial", "label", "level", "measure", "measured", "method", "methods", "name",
+    "names", "rate", "record", "recorded", "records", "source", "specific", "type", "unit",
+    "units", "value", "values",
+}
+
+
+def _alike(word: str, other: str) -> bool:
+    """One word, written as it is or inflected: the same, or sharing their first seven
+    letters (``acclimation``, ``acclimated``; not ``authority``, ``authors``)."""
+    return word == other or (len(word) >= 7 and len(other) >= 7 and word[:7] == other[:7])
+
+
+class SchemaAgnosticTest(unittest.TestCase):
+    """Every prompt is the same for any schema. None names a field of a schema in
+    data/schemas, nor uses a word of a field's name that is about that schema's subject:
+    an example a prompt needs comes from a subject no schema here has. Writing one from
+    the schema the tool is measured on would tell the model what to do for that schema
+    alone, and the measure would say nothing of any other."""
+
+    def test_no_prompt_uses_a_schema_s_field_names(self):
+        prompts = {key: set(re.findall(r"[a-z]+", text.lower()))
+                   for key, text in _prompts().items()}
+        texts = {key: text.lower() for key, text in _prompts().items()}
+
+        def names_field(path: str, text: str) -> bool:
+            """Whether ``text`` names the field at ``path``, as a word of its own."""
+            return path not in _ANY_SCHEMA and bool(
+                re.search(rf"(?<![a-z_]){re.escape(path)}(?![a-z_])", text))
+
+        schemas = sorted(Path(SCHEMAS_DIR).glob("*.yaml"))
+        self.assertTrue(schemas)
+        for path in schemas:
+            for spec in read_schema(path).fields:
+                named = {word for word in re.findall(r"[a-z]+", spec.path.lower())
+                         if len(word) >= 4} - _ANY_SCHEMA
+                for key, words in prompts.items():
+                    with self.subTest(schema=path.stem, field=spec.path, prompt=key):
+                        self.assertFalse(names_field(spec.path.lower(), texts[key]))
+                        used = sorted(word for word in words
+                                      if any(_alike(word, name) for name in named))
+                        self.assertFalse(used, f"{key} uses {used}, from the field "
+                                               f"{spec.path} of {path.name}")
 
 
 if __name__ == "__main__":

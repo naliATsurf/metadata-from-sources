@@ -731,7 +731,7 @@ class TextCodebookTest(unittest.TestCase):
 
     ``la = latitude`` and ``AAS = MO2max − MO2standard`` share the ``=``; what tells a
     README's codebook from a manuscript's equation is a run of adjacent, well-formed
-    entries keyed on the schema's names.
+    entries keyed on the table's column names.
     """
 
     def setUp(self):
@@ -753,11 +753,11 @@ class TextCodebookTest(unittest.TestCase):
     def test_an_equation_in_a_manuscript_is_not_a_definition(self):
         """The regression: PDF-extracted Methods prose defining aerobic scope by formula.
         The old glossary regex resolved `aas` as 'Inline graphicO2MAX Inline
-        graphicO2STANDARD) and factorial a'."""
+        graphicO2SCHEMA) and factorial a'."""
         text = (
             "Metabolic rates were used to calculate absolute aerobic scope (AAS; "
-            "AAS=Inline graphicO2MAX Inline graphicO2STANDARD) and factorial aerobic scope "
-            "(FAS; FAS=Inline graphicO2MAX / Inline graphicO2STANDARD). Mass: recorded daily.\n"
+            "AAS=Inline graphicO2MAX Inline graphicO2SCHEMA) and factorial aerobic scope "
+            "(FAS; FAS=Inline graphicO2MAX / Inline graphicO2SCHEMA). Mass: recorded daily.\n"
         )
         self.assertIsNone(self._codebook(text, ["aas", "fas", "mass"]))
 
@@ -896,11 +896,11 @@ class MultiTableBundleTest(unittest.TestCase):
     def test_routes_fields_to_columns_across_tables(self):
         from typing import Optional
 
-        from inline_standard import inline_standard
+        from inline_schema import inline_schema
 
         from metasource.router import route_fields
 
-        Meta = inline_standard(
+        Meta = inline_schema(
             "Meta",
             doi=(Optional[str], "the dataset DOI"),
             water_temperature=(Optional[float], "the water temperature"),

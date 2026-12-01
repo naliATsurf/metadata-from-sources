@@ -4,7 +4,7 @@ type: software
 title: "metadata-from-sources"
 abstract: >-
   Extract metadata from a dataset's own files, its tables and documents, each value
-  with its source. Every field of a metadata standard is routed to the column,
+  with its source. Every field of a metadata schema is routed to the column,
   data dictionary row or passage that answers it, and the record states what it
   cannot fill.
 authors:
@@ -12,7 +12,7 @@ authors:
     family-names: Li
   - given-names: Zehao
     family-names: Lu
-version: 0.1.0
+version: 0.2.0
 license: MIT
 repository-code: "https://github.com/naliATsurf/metadata-from-sources"
 keywords:

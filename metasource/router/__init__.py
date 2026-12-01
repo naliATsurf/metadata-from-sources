@@ -1,7 +1,7 @@
 """Field-driven routing (see docs/development/notes/routing-sources.md).
 
-Fills a metadata standard field by field: take the standard's fields
-(:func:`~metasource.standards.read_standard`), route each to the source that can answer
+Fills a metadata schema field by field: take the schema's fields
+(:func:`~metasource.schemas.read_schema`), route each to the source that can answer
 it, then extract from those candidates only. This package holds the modality-agnostic
 router machinery; the sources it routes over are :class:`~metasource.context.Searchable`
 contexts.

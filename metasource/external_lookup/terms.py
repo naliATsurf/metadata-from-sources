@@ -35,7 +35,7 @@ from metasource.provenance import (
     Caller, attributed_to, get_evidence, record_evidence, record_reuse,
 )
 from metasource.registries import Edition, LinkedEntry, RegistryUnavailable
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 from metasource.router.judge import (
     FIELD_GUIDANCE, confidence_of, field_line, json_object, weaker,
 )
@@ -48,10 +48,10 @@ SEARCH_TERMS = "search_terms"
 PROMPT = (
     "You link values of metadata fields to the ontology terms they name. For each value "
     "you are shown the field it fills — what the field asks for, and any note from the "
-    "standard's authors — the ontology, and the candidate terms a search of it found, "
+    "schema's authors — the ontology, and the candidate terms a search of it found, "
     "each with its id, label, synonyms and definition.\n\n"
     "Choose the candidate that names what the value means, as the field uses it: a "
-    "symbol or an abbreviation names the term it stands for, \"°C\" degree Celsius. If no "
+    "symbol or an abbreviation names the term it stands for, \"kWh\" kilowatt hour. If no "
     "candidate does — each is broader or narrower than the value, another kind of thing, "
     "or nothing close — answer \"none\". The search ranks candidates by likeness, not by "
     "meaning: a candidate is not right for being first. A wrong term is far worse than "
@@ -70,7 +70,7 @@ class TermAsk:
 
     spec: FieldSpec
     value: str
-    vocabulary: str          # as the standard names it: ENVO
+    vocabulary: str          # as the schema names it: ENVO
     search: TermSearch
 
 

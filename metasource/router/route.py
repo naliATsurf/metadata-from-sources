@@ -1,8 +1,8 @@
 """The router: from schema fields to a FieldPlan.
 
 The field-driven inversion. Instead of surveying every source and hoping values
-fall out, the router starts from *what it must fill* — the standard's fields
-(:attr:`~metasource.standards.Standard.fields`) — and routes each to the source that
+fall out, the router starts from *what it must fill* — the schema's fields
+(:attr:`~metasource.schemas.Schema.fields`) — and routes each to the source that
 can answer it. A field's sources are of four types (:data:`SOURCE_TYPES`):
 
 - **tool** — computed from the data by a deterministic tool (a record count, a date
@@ -17,7 +17,7 @@ can answer it. A field's sources are of four types (:data:`SOURCE_TYPES`):
 - **document** — a meaning stated in prose (abstract, licence), routed over the
   document sources.
 
-A field the standard looks up in a public registry is routed like any other: routing
+A field the schema looks up in a public registry is routed like any other: routing
 plans only where the deposit's files answer a field, and the registries are asked after
 extraction (:mod:`metasource.external_lookup`).
 
@@ -121,14 +121,20 @@ from metasource.router.passage_reader import PassageReader, RecordRequest, passa
 from metasource.router.quotes import locate_quote
 from metasource.router.tool_matcher import ToolMatcher, tool_card
 from metasource.router.type_fit import argument_mismatch, mismatch, mismatches, variations
-from metasource.old_saved_files import upgrade_routing
-from metasource.standards import FieldSpec, RepeatingGroup, Standard
+from metasource.old_saved_files import upgrade_plan, upgrade_routing
+from metasource.schemas import FieldSpec, RepeatingGroup, Schema
 
 
 #: The type of source each kind of candidate is: a tool run on the data, a column's
 #: values, what the catalog says a column is, or a sentence in a document.
 SOURCE_TYPES = {"tool": "tool", "computed_column": "column",
                 "column_description": "description", "quoted_span": "document"}
+
+
+#: What a display says where a judge gave no reason: a model's answer that left its
+#: ``because`` out, or a source chosen by nothing that says why.
+NO_REASON = "no reason given"
+
 
 def source_type(candidate: EvidenceRef) -> str:
     """The type of source ``candidate`` is (:data:`SOURCE_TYPES`)."""
@@ -221,15 +227,16 @@ class FieldRouting:
     #: its support.
     match: str = "none"
     status: str = "routed"                  # routed | unanswered
-    # Populated when a judge decided the field:
-    judge_choice: Optional[str] = None     # the ref it picked, None when it abstained
-    judge_note: Optional[str] = None       # why it picked that one, or why none
-    judge_grounded: Optional[bool] = None  # was every quote found in the material?
+    #: The column matcher's verdict on the field itself, whatever answers it in the end:
+    #: the column group it picked (``None`` when it picked none), and its reason — for
+    #: its pick, or for picking none. Both ``None`` when the matcher did not run.
+    column_choice: Optional[str] = None
+    column_note: Optional[str] = None
     #: Each passage the passage reader found stating the field, whether or not the data
-    #: answers it too: the value it gives, the sentences quoted and where they are —
-    #: strongest passage first. The one place a routing keeps its quotes; :meth:`quotes`
-    #: lists them all.
-    judge_values: List[StatedValue] = field(default_factory=list)
+    #: answers it too: the value it gives, the sentences quoted and where they are, and
+    #: its own reason — located passages first, then the strongest. The one place a
+    #: routing keeps its quotes; :meth:`quotes` lists them all.
+    passage_values: List[StatedValue] = field(default_factory=list)
     #: The value the column matcher read in a column's description, for a field asking
     #: about the column rather than for its values: once per source the catalog took
     #: the description from — a data dictionary's row, a document's sentence — with that
@@ -243,11 +250,67 @@ class FieldRouting:
     #: One argument set per run of the tool — ``resource`` plus any column arguments —
     #: aligned with the routing's tool candidates. Empty when no tool runs.
     tool_arguments: List[Dict[str, str]] = field(default_factory=list)
+    #: The column matcher's reason for what it chose for each of the tool's arguments,
+    #: by argument: why the tool runs on that table, or is given that column.
+    tool_argument_notes: Dict[str, str] = field(default_factory=dict)
+    #: For a field nothing answers, what the router found besides the matchers' reasons:
+    #: how many passages were read without one stating it, or that no column or passage
+    #: shares a word with the field's description. :meth:`why_unanswered` joins them.
+    unanswered_note: Optional[str] = None
 
     @property
     def lead(self) -> Optional[EvidenceRef]:
         """The leading source; ``None`` for a field nothing answers."""
         return self.candidates[0] if self.candidates else None
+
+    def reason_for(
+        self, candidate: EvidenceRef, arguments: Optional[Mapping[str, str]] = None
+    ) -> str:
+        """Why ``candidate`` is a source for the field, as what chose it said: the tool
+        matcher's reason for a tool run, with the column matcher's for each argument the
+        run is given (``arguments``); the column matcher's for a column, which it chose
+        once for every table the column is in; the words shared with the field's
+        description for one a word search ranked. A passage's is on its value, in
+        :attr:`passage_values`. Empty when nothing gave one."""
+        if candidate.kind == "tool" and self.tool_note:
+            given = self.tool_argument_notes.items()
+            return " · ".join([self.tool_note] + [
+                f"{name}: {note}" for name, note in given
+                if arguments is None or name in arguments])
+        if candidate.kind in ("computed_column", "column_description") and self.column_note:
+            return self.column_note
+        if candidate.matched_terms:
+            return (f"shares {', '.join(candidate.matched_terms)} with the field's "
+                    "description")
+        return ""
+
+    def checks_on(
+        self, candidate: EvidenceRef, arguments: Optional[Mapping[str, str]] = None
+    ) -> List[str]:
+        """The type-fit findings about ``candidate`` alone: a column's mismatch with the
+        field or the variation of its values; for a tool run, a column it is given that
+        does not fit its argument. Each as its reason, prefixed ``mismatch`` or
+        ``varies``."""
+        if candidate.kind == "tool":
+            table = (arguments or {}).get("resource", "")
+            refs = {f"{table}::{column}" for name, column in (arguments or {}).items()
+                    if name != "resource"}
+        else:
+            refs = {f"{candidate.resource}::{candidate.locator}"}
+        found = []
+        for label, lines in (("mismatch", self.mismatches), ("varies", self.varies)):
+            for line in lines:
+                ref, _, reason = line.partition(" — ")
+                if ref in refs:
+                    found.append(f"{label}: {reason}")
+        return found
+
+    def why_unanswered(self) -> str:
+        """Why nothing answers the field: the column matcher's reason, the tool
+        matcher's if its tool could not run, and what the router found
+        (:attr:`unanswered_note`). Empty when none of them said."""
+        return "; ".join(note for note in (self.column_note, self.tool_note,
+                                           self.unanswered_note) if note)
 
     def source_types(self) -> List[str]:
         """The types of the field's sources (:data:`SOURCE_TYPES`), the leading one's
@@ -258,7 +321,8 @@ class FieldRouting:
         """Every sentence quoted as stating the field, with its ``resource#start-end``
         (``None`` where it could not be located), passage by passage."""
         return [
-            pair for stated in self.judge_values for pair in zip(stated.quotes, stated.citations)
+            pair for stated in self.passage_values
+            for pair in zip(stated.quotes, stated.citations)
         ]
 
     def to_dict(self) -> Dict[str, Any]:
@@ -267,10 +331,9 @@ class FieldRouting:
             "query": self.query,
             "status": self.status,
             "match": self.match,
-            "judge_choice": self.judge_choice,
-            "judge_note": self.judge_note,
-            "judge_grounded": self.judge_grounded,
-            "judge_values": [v.to_dict() for v in self.judge_values],
+            "column_choice": self.column_choice,
+            "column_note": self.column_note,
+            "passage_values": [v.to_dict() for v in self.passage_values],
             **({"description_values": [v.to_dict() for v in self.description_values]}
                if self.description_values else {}),
             "mismatches": self.mismatches,
@@ -278,6 +341,9 @@ class FieldRouting:
             "tool_choice": self.tool_choice,
             "tool_note": self.tool_note,
             "tool_arguments": self.tool_arguments,
+            **({"tool_argument_notes": self.tool_argument_notes}
+               if self.tool_argument_notes else {}),
+            **({"unanswered_note": self.unanswered_note} if self.unanswered_note else {}),
             "candidates": [c.to_dict() for c in self.candidates],
         }
 
@@ -292,10 +358,10 @@ class FieldRouting:
             candidates=[EvidenceRef.from_dict(c) for c in data.get("candidates") or []],
             match=data.get("match", "none"),
             status=data.get("status", "routed"),
-            judge_choice=data.get("judge_choice"),
-            judge_note=data.get("judge_note"),
-            judge_grounded=data.get("judge_grounded"),
-            judge_values=[StatedValue.from_dict(v) for v in data.get("judge_values") or []],
+            column_choice=data.get("column_choice"),
+            column_note=data.get("column_note"),
+            passage_values=[StatedValue.from_dict(v)
+                            for v in data.get("passage_values") or []],
             description_values=[StatedValue.from_dict(v)
                                 for v in data.get("description_values") or []],
             mismatches=list(data.get("mismatches") or []),
@@ -303,6 +369,8 @@ class FieldRouting:
             tool_choice=data.get("tool_choice"),
             tool_note=data.get("tool_note"),
             tool_arguments=list(data.get("tool_arguments") or []),
+            tool_argument_notes=dict(data.get("tool_argument_notes") or {}),
+            unanswered_note=data.get("unanswered_note"),
         )
 
 
@@ -321,6 +389,9 @@ class FieldPlan:
     #: Did a judge decide the routings? A consumer measuring *retrieval* needs to know:
     #: with judges on, nothing was filtered out for retrieval to have missed.
     judged: bool = False
+    #: Did the passage reader read the documents? Then every field a passage states
+    #: carries the value it states, in :attr:`FieldRouting.passage_values`.
+    passages_read: bool = False
     #: The records the documents describe of each property that repeats, by its path,
     #: passage by passage: matched with the data's in extraction. Empty with no passage
     #: reader, or no such property.
@@ -358,6 +429,7 @@ class FieldPlan:
             "schema_name": self.schema_name,
             "routings": {p: r.to_dict() for p, r in self.routings.items()},
             "judged": self.judged,
+            "passages_read": self.passages_read,
             "tools_shown": self.tools_shown,
             "catalog_shown": self.catalog_shown,
             **({"described_records": {path: [record.to_dict() for record in records]
@@ -371,8 +443,11 @@ class FieldPlan:
         """Rebuild a plan from :meth:`to_dict`'s output — what extraction reads.
 
         ``coverage`` is not read back: it is derived from the routings, so a saved
-        plan whose coverage disagreed with them would be believed over them.
+        plan whose coverage disagreed with them would be believed over them. One an
+        older version saved is read in the current shape
+        (:func:`~metasource.old_saved_files.upgrade_plan`).
         """
+        data = upgrade_plan(data)
         return cls(
             schema_name=data["schema_name"],
             routings={
@@ -382,6 +457,7 @@ class FieldPlan:
             tools_shown=list(data.get("tools_shown") or []),
             catalog_shown=list(data.get("catalog_shown") or []),
             judged=bool(data.get("judged", False)),
+            passages_read=bool(data.get("passages_read", False)),
             described={path: [DescribedRecord.from_dict(record) for record in records]
                        for path, records in (data.get("described_records") or {}).items()},
         )
@@ -488,13 +564,14 @@ def _search_docs(
     refs, tokens = corpus
     if not refs:
         return []
-    scores = bm25_scores(content_terms(query), tokens)
+    terms = content_terms(query)
+    scores = bm25_scores(terms, tokens)
     ranked = [
         EvidenceRef(
             resource=r.resource, locator=r.locator, kind=r.kind,
-            snippet=r.snippet, score=s,
+            snippet=r.snippet, score=s, matched_terms=_shared(terms, words),
         )
-        for r, s in zip(refs, scores)
+        for r, words, s in zip(refs, tokens, scores)
         if s > 0
     ]
     if not ranked and offer_unscored:
@@ -545,8 +622,8 @@ def _cite(
     are an artifact of the chunker.
 
     A paraphrase that cannot be located returns the candidate unchanged, with no
-    citation. The routing still carries ``judge_grounded=False``, so an unlocatable
-    quote is already graded; this only declines to invent a span for it. The last of
+    citation. Its passage's reader graded it ``low`` already, so an unlocatable quote
+    is graded; this only declines to invent a span for it. The last of
     the three is whether the sentence located is the quote's own characters.
     """
     text = passage(candidate) if passage else None
@@ -588,7 +665,7 @@ def _cite_all(
 def _structured_candidates(
     query: str, catalog: Optional[Catalog], k: int
 ) -> List[EvidenceRef]:
-    """Rank the query against the *structured* corpus, standard-agnostically.
+    """Rank the query against the *structured* corpus, schema-agnostically.
 
     The corpus is the field-answering tools (by their own descriptions) plus the
     enriched columns, pooled into one BM25 ranking — both are short, comparable
@@ -625,17 +702,24 @@ def _structured_candidates(
             )
             docs.append(tokenize(col.document()))
 
-    scores = bm25_scores(content_terms(query), docs)
+    terms = content_terms(query)
+    scores = bm25_scores(terms, docs)
     ranked = [
         EvidenceRef(
             resource=e.resource, locator=e.locator, kind=e.kind,
-            snippet=e.snippet, score=s,
+            snippet=e.snippet, score=s, matched_terms=_shared(terms, words),
         )
-        for e, s in zip(entries, scores)
+        for e, words, s in zip(entries, docs, scores)
         if s > 0
     ]
     ranked.sort(key=lambda r: r.score, reverse=True)
     return ranked[:k]
+
+
+def _shared(terms: Sequence[str], words: Sequence[str]) -> Tuple[str, ...]:
+    """The query ``terms`` a document's ``words`` hold, each once, in the query's order."""
+    held = set(words)
+    return tuple(term for term in dict.fromkeys(terms) if term in held)
 
 
 def _routing(
@@ -650,11 +734,14 @@ def _routing(
     argument_mismatches: Optional[List[str]] = None,
     ceiling: str = "high",
 ) -> FieldRouting:
-    """A routed field, led by ``candidates[0]``; ``decision`` when a judge made it.
+    """A routed field, led by ``candidates[0]``; ``decision`` when a judge chose it.
 
     Each candidate is graded (:func:`_grade`): one the caller graded already keeps its
     grade — a passage by its reader's confidence, a tool by its matcher's — and the rest
-    are graded by ``decision``, the judge's choice of the leading source. ``ceiling``
+    are graded by ``decision``, the judge's choice of the leading source. The judges'
+    reasons are kept where each was given, not here: the column matcher's
+    (:func:`_note_column`), the tool matcher's (:func:`_note_tool`), each passage's on
+    its value, ``values``. ``ceiling``
     caps every one when the caller knows of a disagreement between them: two routes to
     one value, neither trusted past it — and the value read in a column's description,
     ``described``, with them.
@@ -678,12 +765,9 @@ def _routing(
     return FieldRouting(
         field_path=spec.path, query=spec.description or spec.path,
         candidates=candidates, match=match,
-        judge_choice=decision.choice if decision else None,
-        judge_note=(decision.because or None) if decision else None,
-        judge_grounded=decision.grounded if decision else None,
         # For a document field, the value each stating passage gives and the sentences
         # it was read from, checked against the passage: what extraction reads.
-        judge_values=list(values or []),
+        passage_values=list(values or []),
         description_values=[replace(stated, confidence=weaker(stated.confidence, ceiling))
                             for stated in described or []],
         mismatches=mismatches(spec, candidates, catalog) + list(argument_mismatches or []),
@@ -700,19 +784,29 @@ def _misfits(spec: FieldSpec, candidate: EvidenceRef, catalog: Optional[Catalog]
     return column is not None and mismatch(spec, column) is not None
 
 
-def _unanswered(spec: FieldSpec, judged: bool) -> FieldRouting:
+def _unanswered(spec: FieldSpec, *, matched: bool, read: Optional[int]) -> FieldRouting:
     """A field no tier could answer — coverage, computed before extraction runs.
 
     It carries no candidates: a passage or column that does not answer the field is not
     a place to look for its value. What the judges were shown is recorded once on the
-    plan (``catalog_shown``, ``tools_shown``); the note says that judges, rather than
-    an empty search, left the field unanswered.
+    plan (``catalog_shown``, ``tools_shown``), and the column matcher's reason is its
+    own note (:func:`_note_column`). The router's note says the rest: that no column
+    shares a word with the field's description, when no matcher was there to say
+    (``matched``), and how many passages the reader read for it (``read``), or, with
+    no reader, that no passage shares a word with it.
     """
+    words = "a word with the field's description"
+    if read is None and not matched:
+        note = f"no column, tool or passage shares {words}"
+    else:
+        documents = (f"no passage shares {words}" if read is None
+                     else "there are no documents to read" if read == 0
+                     else "the one passage read does not state it" if read == 1
+                     else f"none of the {read} passages read states it")
+        note = documents if matched else f"no column or tool shares {words}; {documents}"
     return FieldRouting(
         field_path=spec.path, query=spec.description or spec.path,
-        match="none", status="unanswered",
-        judge_note="no column or passage the judges were shown answers this field"
-        if judged else None,
+        match="none", status="unanswered", unanswered_note=note,
     )
 
 
@@ -849,6 +943,8 @@ class _Binding:
     #: The tables whose runs are given a column that does not fit its argument.
     misfits: Set[str] = field(default_factory=set)
     unbound: Optional[str] = None                              # why the tool cannot run
+    #: The column matcher's reason for what it chose for each argument, by argument.
+    notes: Dict[str, str] = field(default_factory=dict)
 
     @property
     def columns(self) -> Set[Tuple[str, str]]:
@@ -908,6 +1004,8 @@ def _bind(
     columns: Dict[str, List[ResolvedColumn]] = {}
     for slot in slots:
         verdict = matching.verdicts.get(slot.line.path) or Verdict(choice=None)
+        if verdict.because:
+            binding.notes[slot.name] = verdict.because
         if slot.values == "table":
             tables = _tables_of(verdict.choice, matching)
             if not tables:
@@ -1065,12 +1163,25 @@ def _settle_structured(
 
 
 def _note_tool(routing: FieldRouting, binding: Optional[_Binding]) -> None:
-    """Record the tool matcher's choice on a routing, whether or not the tool runs."""
+    """Record the tool matcher's choice on a routing, whether or not the tool runs, and
+    the column matcher's reason for each argument it chose."""
     if binding is None:
         return
     routing.tool_choice = binding.decision.choice
     reasons = [binding.decision.because, f"not run: {binding.unbound}" if binding.unbound else ""]
     routing.tool_note = " — ".join(r for r in reasons if r) or None
+    routing.tool_argument_notes = dict(binding.notes)
+
+
+def _note_column(routing: FieldRouting, spec: FieldSpec, matching: Optional[_Matching]) -> None:
+    """Record the column matcher's verdict on the field itself, whatever answers it: the
+    column group it picked, and its reason — for that pick, or for none. A table it
+    named is no pick: a table answers a tool's argument, not a field."""
+    if matching is None:
+        return
+    decision = _column_pick(spec, matching).decision
+    routing.column_choice = decision.choice if decision.choice in matching.groups else None
+    routing.column_note = decision.because or None
 
 
 # ---------------------------------------------------------------------------
@@ -1142,15 +1253,17 @@ def _stated(
     the title — and one passage can state it twice. Each located quote becomes a
     candidate of its own. A passage the reader read and found nothing in is dropped.
 
-    Grounded answers are kept over ungrounded ones: when any passage's quotes were all
-    found, a passage with a quote that was not is left out, since a located sentence
-    beats a paraphrase. Then higher confidence leads, then the passage's position in
-    ``ranked`` — document order when every passage was read, retrieval rank when BM25
-    chose them. The leading passage's verdict grades a routing the documents lead.
+    A passage with a quote that could not be found in it is kept, with its value and
+    its reason, after every passage whose quotes were all found: a located sentence
+    beats a paraphrase, and a value the documents state is not dropped unseen. Its
+    reader graded it ``low``, and extraction reads only the quotes that were found.
+    Within each, higher confidence leads, then the passage's position in ``ranked`` —
+    document order when every passage was read, retrieval rank when BM25 chose them.
+    The leading passage's verdict grades a routing the documents lead.
 
-    Each stating passage's value travels with its own quotes (:class:`StatedValue`), in
-    the same order: two passages that give two values are two sources, and extraction
-    settles them.
+    Each stating passage's value travels with its own quotes and reason
+    (:class:`StatedValue`), in the same order: two passages that give two values are two
+    sources, and extraction settles them.
     """
     stated = [
         (rank, candidate, verdict)
@@ -1159,9 +1272,8 @@ def _stated(
     ]
     if not stated:
         return None
-    if any(verdict.grounded for _, _, verdict in stated):
-        stated = [item for item in stated if item[2].grounded]
-    stated.sort(key=lambda item: (-rank_of(item[2].confidence), item[0]))
+    stated.sort(key=lambda item: (not item[2].grounded, -rank_of(item[2].confidence),
+                                  item[0]))
 
     candidates: List[EvidenceRef] = []
     values: List[StatedValue] = []
@@ -1226,13 +1338,13 @@ def _read_records(
 def _add_document_statements(routing: FieldRouting, stated: _Stated) -> None:
     """Put what the documents state beside the data's answer to the same field.
 
-    The data's tool or column still leads — the field's grade and the judge's note
-    stay its own — and the located sentences follow it as candidates, each graded by
-    its passage's reader, each passage's value on ``judge_values``. Extraction reads
-    both and settles them.
+    The data's tool or column still leads — the field's grade stays its own — and the
+    located sentences follow it as candidates, each graded by its passage's reader,
+    each passage's value and reason on ``passage_values``. Extraction reads both and
+    settles them.
     """
     routing.candidates += stated.candidates
-    routing.judge_values = list(stated.values)
+    routing.passage_values = list(stated.values)
 
 
 def _grade(
@@ -1336,7 +1448,7 @@ def _passages_for(
 
 
 def route_fields(
-    standard: Standard,
+    schema: Schema,
     catalog: Optional[Catalog] = None,
     docs: Optional[List[Searchable]] = None,
     k: int = 3,
@@ -1345,7 +1457,7 @@ def route_fields(
     tool_matcher: Optional[ToolMatcher] = None,
     repeating: Optional[Mapping[str, RepeatingGroup]] = None,
 ) -> FieldPlan:
-    """Route every field of ``standard`` to a source, producing a FieldPlan.
+    """Route every field of ``schema`` to a source, producing a FieldPlan.
 
     ``catalog`` is the enriched column catalog for structural fields;
     ``docs`` are the document sources for narrative fields. A field that neither
@@ -1359,7 +1471,7 @@ def route_fields(
     :mod:`metasource.router.type_fit`, :mod:`metasource.router.tool_matcher`,
     :mod:`metasource.router.column_matcher` and :mod:`metasource.router.passage_reader`.
 
-    ``repeating`` — the standard's properties that repeat, by path — has the reader
+    ``repeating`` — the schema's properties that repeat, by path — has the reader
     read the passages stating their fields for the records they describe as well.
     """
     if tool_matcher is not None and matcher is None:
@@ -1368,7 +1480,7 @@ def route_fields(
             "each tool runs on"
         )
     docs = docs or []
-    specs = list(standard.fields)
+    specs = list(schema.fields)
     passage = _passage_reader(docs)
     corpus = _document_corpus(docs, packed=reader is not None)
     judged = any(judge is not None for judge in (tool_matcher, matcher, reader))
@@ -1419,19 +1531,23 @@ def route_fields(
             )
         else:
             settled = _routing(spec, ranked, catalog) if ranked else None
-        routings[spec.path] = settled or _unanswered(spec, judged)
+        routings[spec.path] = settled or _unanswered(
+            spec, matched=matching is not None,
+            read=len(ranked) if readings is not None else None)
 
     for spec in specs:
+        _note_column(routings[spec.path], spec, matching)
         _note_tool(routings[spec.path], bindings.get(spec.path))
     described = (_read_records(reader, read_for, repeating, spans, readings, passage)
                  if reader is not None and readings is not None and repeating else {})
 
     # Emit in schema order, which the two-tier pass does not preserve on its own.
     return FieldPlan(
-        schema_name=standard.schema_name,
+        schema_name=schema.schema_name,
         routings={spec.path: routings[spec.path] for spec in specs},
         tools_shown=tooling.shown,
         catalog_shown=matching.shown if matching is not None else [],
         judged=judged,
+        passages_read=readings is not None,
         described=described,
     )

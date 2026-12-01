@@ -1,12 +1,12 @@
-"""The workspace's three folders — Datasets, Standards, Results — as every page reads
+"""The workspace's three folders — Datasets, Schemas, Results — as every page reads
 them, and the remote storage they are on; and the workspace's folders as **Browse…**
 walks them, each remote storage's among them.
 
-A researcher sets, on Data storage, where the workspace's datasets, standards and
+A researcher sets, on Data storage, where the workspace's datasets, schemas and
 results are (:mod:`demo.saved_storage`): each a folder on one of their remote storages,
 or in the workspace itself. What a remote one holds is listed by name only
 (:func:`in_folder`), and offered where it is picked, beside what is already in the
-workspace: a dataset in the dataset pickers, a standard in the standard pickers, a
+workspace: a dataset in the dataset pickers, a schema in the schema pickers, a
 result in the Result viewer. Nothing is copied until one is picked: then that one, and
 only it, is fetched (:func:`ready`) into the workspace, under ``remote/<storage>/`` at
 the same path, again only what changed since it was last fetched.
@@ -20,14 +20,14 @@ fetched before is used, and the page says it could not be checked.
 The folders follow one layout, so a result always finds what it was made from::
 
     Datasets/   [<group>/]<dataset>/                        one folder per dataset
-    Standards/  <standard>.yaml
+    Schemas/  <schema>.yaml
     Results/    <dataset>/<dataset>_<YYYY-MM-DD_HHMM>/      one folder per run
 
 Every folder in Datasets is a dataset, but a group: a folder with no table directly in
 it and folders in it, each a dataset (``Datasets/<group>/<dataset>/``). The Datasets
 folder itself is a dataset when a table is directly in it. A dataset's own files are
-read, not those in folders in it. A YAML file in Standards, or in a folder in it, is a
-standard; a folder in Results holding a ``<dataset>_record.json`` is a run's results.
+read, not those in folders in it. A YAML file in Schemas, or in a folder in it, is a
+schema; a folder in Results holding a ``<dataset>_record.json`` is a run's results.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ from demo.saved_storage import (
     DATASETS,
     RESULTS,
     S3,
-    STANDARDS,
+    SCHEMAS,
     Place,
     RemoteStorage,
     SetupUnreadable,
@@ -83,7 +83,7 @@ _LISTED = "workspace_folders.listed"
 _FRESH_FOR = 60.0
 
 #: Where a session keeps what each workspace folder holds, and for how many seconds:
-#: every page that offers a dataset, a standard or a result asks.
+#: every page that offers a dataset, a schema or a result asks.
 _CONTENTS = "workspace_folders.contents"
 _CONTENTS_FRESH_FOR = 300.0
 
@@ -100,10 +100,10 @@ class Gone(Unreachable):
     """A folder or file no longer in its storage: moved, renamed or deleted. Its copy
     is deleted with it, so it is not read as though it were still there."""
 
-#: A table, a standard and a run's record, told apart by a file's name: a listing does
+#: A table, a schema and a run's record, told apart by a file's name: a listing does
 #: not read them. A ``.txt`` file can be a table too, but only reading it tells.
 TABLE_SUFFIXES = (".csv", ".tsv", *WORKBOOK_SUFFIXES)
-STANDARD_SUFFIXES = (".yaml", ".yml")
+SCHEMA_SUFFIXES = (".yaml", ".yml")
 RECORD_SUFFIX, EXTRACTED_SUFFIX = "record.json", "extracted.json"
 
 
@@ -189,8 +189,8 @@ def said(place: Optional[Place]) -> str:
 @dataclass(frozen=True)
 class InFolder:
     """What a workspace folder on a remote storage holds, as the storage lists it, each
-    where it would be fetched to in the workspace: datasets, standards or results by
-    the folder's role. ``files`` are the standards' files, to fetch one alone.
+    where it would be fetched to in the workspace: datasets, schemas or results by
+    the folder's role. ``files`` are the schemas' files, to fetch one alone.
     ``complete`` is false when the folder went deeper, or held more, than was looked
     in; ``problem`` says why it could not be listed."""
 
@@ -202,12 +202,12 @@ class InFolder:
     problem: str = ""
 
 
-#: How deep the Standards and Results folders are listed: as far as the layout goes, and
-#: no further — a standard in Standards or a folder in it; a run's results in
+#: How deep the Schemas and Results folders are listed: as far as the layout goes, and
+#: no further — a schema in Schemas or a folder in it; a run's results in
 #: ``<dataset>/<run>/``. A storage is asked once per folder, so every level skipped is
 #: many requests fewer. The Datasets folder is listed, and each folder in it, to tell a
 #: dataset from a group (:func:`dataset_folders`), no deeper.
-DEPTHS = {STANDARDS: 1, RESULTS: 2}
+DEPTHS = {SCHEMAS: 1, RESULTS: 2}
 
 #: How many folders of the Datasets folder are asked about at once.
 _AT_ONCE = 8
@@ -232,7 +232,7 @@ def local_datasets() -> Optional[Tuple[Path, List[Path]]]:
     :func:`dataset_folders` tells them: every folder in it, or in a group in it; and the
     folder itself when a table is directly in it. Not the
     workspace's own folders, when the Datasets folder is the workspace itself: what is
-    fetched from a storage, the uploads, the Standards and Results folders. ``None``
+    fetched from a storage, the uploads, the Schemas and Results folders. ``None``
     when it is not set, or is on a remote storage."""
     current = setup()
     place = current.folders.get(DATASETS)
@@ -386,9 +386,9 @@ def holds(role: str, place: Place, files: List[RemoteFile], *,
         if any(len(parts(f)) == 1 and named(f, TABLE_SUFFIXES) for f in files):
             items.add(top)
         return InFolder(role, place, tuple(sorted(items)), complete=complete)
-    if role == STANDARDS:
+    if role == SCHEMAS:
         found = {top.joinpath(*parts(f)): f for f in files
-                 if named(f, STANDARD_SUFFIXES) and len(parts(f)) <= 2}
+                 if named(f, SCHEMA_SUFFIXES) and len(parts(f)) <= 2}
         return InFolder(role, place, tuple(sorted(found)), found, complete=complete)
     items = {top.joinpath(*parts(f)[:-1]) for f in files
              if f.path.endswith(RECORD_SUFFIX) and not f.path.endswith(EXTRACTED_SUFFIX)}
@@ -396,7 +396,7 @@ def holds(role: str, place: Place, files: List[RemoteFile], *,
 
 
 def ready(path: Path, *, picked_by: str = "", check: bool = False) -> Optional[str]:
-    """Fetch ``path``, when it is a dataset, a standard or a result on a remote storage:
+    """Fetch ``path``, when it is a dataset, a schema or a result on a remote storage:
     the first time this session, then, only what changed, each time ``picked_by``, a
     picker's key, picks it anew, and whenever ``check``. What went wrong, or ``None``.
 
@@ -419,12 +419,12 @@ def ready(path: Path, *, picked_by: str = "", check: bool = False) -> Optional[s
     if found is None:
         return None
     storage = found[0]
-    standard = _listed_standard(path)
-    if standard is None and path.suffix.lower() in STANDARD_SUFFIXES:
-        return None                 # a file, and not one the Standards folder lists
+    schema = _listed_schema(path)
+    if schema is None and path.suffix.lower() in SCHEMA_SUFFIXES:
+        return None                 # a file, and not one the Schemas folder lists
     try:
-        if standard is not None:
-            _fetch_standard(storage, standard, path)
+        if schema is not None:
+            _fetch_schema(storage, schema, path)
         else:
             walked.bring(path)
     except (Gone, NotThere) as problem:
@@ -443,26 +443,26 @@ def ready(path: Path, *, picked_by: str = "", check: bool = False) -> Optional[s
     return None
 
 
-def _listed_standard(path: Path) -> Optional[RemoteFile]:
-    """``path``'s file in the Standards folder, when it is a standard listed there."""
-    if path.suffix.lower() not in STANDARD_SUFFIXES:
+def _listed_schema(path: Path) -> Optional[RemoteFile]:
+    """``path``'s file in the Schemas folder, when it is a schema listed there."""
+    if path.suffix.lower() not in SCHEMA_SUFFIXES:
         return None
-    listed = in_folder(STANDARDS)
+    listed = in_folder(SCHEMAS)
     return listed.files.get(path) if listed is not None else None
 
 
-def _fetch_standard(storage: RemoteStorage, standard: RemoteFile, path: Path) -> None:
-    """Fetch a standard, unless the copy is what its storage holds now: asked of the
+def _fetch_schema(storage: RemoteStorage, schema: RemoteFile, path: Path) -> None:
+    """Fetch a schema, unless the copy is what its storage holds now: asked of the
     folder it is in, not of a listing kept for minutes.
 
     :raises NotThere: when it is no longer there.
     """
-    parent = str(PurePosixPath(standard.path).parent)
+    parent = str(PurePosixPath(schema.path).parent)
     with st.spinner(f"Fetching {path.name}…"), client_for(storage) as client:
         _, files = client.contents("" if parent == "." else parent)
-        now = next((f for f in files if f.path == standard.path), None)
+        now = next((f for f in files if f.path == schema.path), None)
         if now is None:
-            raise NotThere(f"{standard.path} is no longer in {storage.name}.")
+            raise NotThere(f"{schema.path} is no longer in {storage.name}.")
         fetch_file(client, copy_of(storage.name), now, limit=limit_bytes())
 
 

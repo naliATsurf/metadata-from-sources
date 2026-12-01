@@ -31,7 +31,7 @@ _STATUS_HELP = {
     "varies": "One source offered several values; the field takes one.",
     "conflict": "Sources gave different values, equally backed.",
     "invalid": "A value was read but cannot be the field's type.",
-    "not_applicable": ("The standard's rule, or a source, says the field does not apply, "
+    "not_applicable": ("The schema's rule, or a source, says the field does not apply, "
                        "and nothing states a value."),
 }
 
@@ -57,7 +57,7 @@ _RECORD_COLUMNS = {
     "field": st.column_config.TextColumn(pinned=True),
     "required": st.column_config.TextColumn(
         width="small",
-        help="Required by the standard: left empty, the field is a gap.",
+        help="Required by the schema: left empty, the field is a gap.",
     ),
     "status": st.column_config.TextColumn(
         width="small",
@@ -101,7 +101,7 @@ def render_record_view(record: Any, *, key: str, llm_calls: int = 0) -> None:
 
 
 def render_coverage(record: Any, llm_calls: int = 0, *, bar: bool = True) -> None:
-    """The headline: how much of the standard the bundle answered — filled with one
+    """The headline: how much of the schema the bundle answered — filled with one
     value, or varying over several — how well, and its gaps."""
     coverage = record.coverage()
     total, filled = coverage["total"], coverage["filled"]
@@ -117,7 +117,7 @@ def render_coverage(record: Any, llm_calls: int = 0, *, bar: bool = True) -> Non
     gaps_col.metric(
         "Gaps", len(record.gaps),
         help="Required fields left empty, and fields whose evidence did not settle. "
-             "The record is deliberately not validated against the standard: a "
+             "The record is deliberately not validated against the schema: a "
              "validator would push toward filling the gap.",
     )
     high_col.metric(

@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import List
 
 import metasource.tools  # noqa: F401 — registers the tools
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 from metasource.router.tool_matcher import LLMToolMatcher, tool_card
 from metasource.tools.tabular import temporal
 from metasource.tools.universal import get_item_count

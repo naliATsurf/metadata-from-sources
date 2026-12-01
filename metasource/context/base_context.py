@@ -29,7 +29,7 @@ from abc import ABC, abstractmethod
 from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
 
@@ -187,6 +187,9 @@ class EvidenceRef:
 
     ``match`` is set once the router has graded the candidate as a source for a field:
     is it the right source? high | medium | low | none. A search result has none.
+
+    ``matched_terms`` are the query's words the candidate shares, which ``score`` was
+    computed from: why a word search ranked it. Empty for one no search ranked.
     """
 
     resource: str
@@ -195,6 +198,7 @@ class EvidenceRef:
     snippet: str
     score: float
     match: str = ""
+    matched_terms: Tuple[str, ...] = ()
 
     def to_dict(self) -> Dict[str, Any]:
         out = {
@@ -206,6 +210,8 @@ class EvidenceRef:
         }
         if self.match:
             out["match"] = self.match
+        if self.matched_terms:
+            out["matched_terms"] = list(self.matched_terms)
         return out
 
     @classmethod
@@ -226,6 +232,7 @@ class EvidenceRef:
             snippet=data.get("snippet", ""),
             score=float(data.get("score") or 0.0),
             match=data.get("match", ""),
+            matched_terms=tuple(data.get("matched_terms") or ()),
         )
 
 

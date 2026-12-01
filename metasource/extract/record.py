@@ -27,7 +27,7 @@ from metasource.router.judge import rank_of
 
 #: What a field's value came to. A ``filled`` field has its value; one that ``varies``
 #: has the several values its sources give, each once, as a list. A field that is
-#: ``not_applicable`` does not apply to the dataset, by the standard's own rule
+#: ``not_applicable`` does not apply to the dataset, by the schema's own rule
 #: (``applies_when``), and nothing states it: it has no value to find, and is no gap.
 FILLED, NOT_STATED, VARIES, CONFLICT, INVALID, NOT_APPLICABLE = (
     "filled", "not_stated", "varies", "conflict", "invalid", "not_applicable"
@@ -49,9 +49,9 @@ class FieldValue:
     """One field of the record: its value, and everything needed to check it."""
 
     field: str
-    #: Whether the standard requires the field: an empty required field is a gap.
+    #: Whether the schema requires the field: an empty required field is a gap.
     required: bool = False
-    #: The property the standard groups the field under, if any.
+    #: The property the schema groups the field under, if any.
     group: Optional[str] = None
     value: Any = None
     status: str = NOT_STATED
@@ -295,7 +295,7 @@ def gaps_of(values: Dict[str, FieldValue],
     """What a record could not say: every required field left empty, and every field
     whose evidence did not settle.
 
-    Rule 4, and the reason the record is not validated against the standard's model:
+    Rule 4, and the reason the record is not validated against the schema's model:
     a validator would reject the record and push toward filling the gap, when the
     gap *is* the finding. In the first labeled bundle two required fields — a DOI and
     a measurement date — are stated nowhere in it.
@@ -313,7 +313,7 @@ def gaps_of(values: Dict[str, FieldValue],
                         and value.status != NOT_APPLICABLE
                         and not (shared is not None and shared.answered)):
                     gaps.append(Gap(f"{group.name}[{number}].{path}",
-                                    f"required by the standard, and {value.reason or 'the record holds none'}"))
+                                    f"required by the schema, and {value.reason or 'the record holds none'}"))
     for path, value in values.items():
         if value.status == NOT_APPLICABLE:
             continue
@@ -321,16 +321,16 @@ def gaps_of(values: Dict[str, FieldValue],
             gaps.append(Gap(path, f"{value.status}: {value.reason}"))
         elif value.required and not value.answered:
             gaps.append(Gap(
-                path, f"required by the standard, and {value.reason or 'nothing states it'}",
+                path, f"required by the schema, and {value.reason or 'nothing states it'}",
             ))
     return gaps
 
 
 @dataclass
 class MetadataRecord:
-    """A filled metadata standard, with the evidence behind it."""
+    """A filled metadata schema, with the evidence behind it."""
 
-    standard: str
+    schema: str
     values: Dict[str, FieldValue] = field(default_factory=dict)
     #: Each repeating property's records, by its path (:class:`GroupRecords`): its fields
     #: are there, not in ``values``.
@@ -341,7 +341,7 @@ class MetadataRecord:
     #: Required fields without a value, and every field that conflicted, could not be
     #: typed, or varied over more values than could be listed. Deliberately not an
     #: exception: the record is *not* validated
-    #: against the standard's model, which would reject it and push toward filling the
+    #: against the schema's model, which would reject it and push toward filling the
     #: gap with something plausible.
     gaps: List[Gap] = field(default_factory=list)
 
@@ -360,7 +360,7 @@ class MetadataRecord:
         return plain
 
     def coverage(self) -> Dict[str, Any]:
-        """How much of the standard was answered — filled with one value, or varying
+        """How much of the schema was answered — filled with one value, or varying
         over several — and how well backed."""
         by_status: Dict[str, int] = {}
         by_assurance: Dict[str, int] = {}
@@ -388,7 +388,7 @@ class MetadataRecord:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "standard": self.standard,
+            "schema": self.schema,
             "values": {path: v.to_dict() for path, v in self.values.items()},
             **({"records": {path: group.to_dict() for path, group in self.records.items()}}
                if self.records else {}),
@@ -403,7 +403,7 @@ class MetadataRecord:
         (:func:`~metasource.old_saved_files.upgrade_record`)."""
         data = upgrade_record(data)
         return cls(
-            standard=data["standard"],
+            schema=data["schema"],
             values={
                 path: FieldValue.from_dict(value)
                 for path, value in (data.get("values") or {}).items()

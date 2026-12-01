@@ -1,6 +1,6 @@
 """Streamlit page for the external lookup.
 
-The stage after extraction: the public registries a standard names, and OLS, are asked
+The stage after extraction: the public registries a schema names, and OLS, are asked
 about an extracted record — a species name linked to its entry, its genus filled, a
 country linked and its continent filled, a habitat or a unit linked to its ontology
 term. It looks up the extraction page's last record, or a record saved earlier
@@ -58,7 +58,7 @@ def main() -> None:
         return
     record = picked.value
     from_session = picked.path is None and upstream is not None and record is upstream[0]
-    render_viewer_links(f"{KEY}.viewers", standard=record.standard, saved=picked.path)
+    render_viewer_links(f"{KEY}.viewers", schema=record.schema, saved=picked.path)
     settings = pipeline_settings.current()
     run_example(
         external_lookup_command,
@@ -66,14 +66,14 @@ def main() -> None:
         script="metasource external-lookup",
         title="",
         intro=(
-            "Ask the public registries a standard names, and OLS, about an extracted "
+            "Ask the public registries a schema names, and OLS, about an extracted "
             "record: link a value to the entry or the ontology term it names, and fill "
             "or check the fields taken from that entry. The record is not changed: what "
             "they said is a file of its own, and the final record joins the two."
         ),
         overrides={
             "extracted": _record_input(record, picked),
-            "standard": _standard_statement(record),
+            "schema": _schema_statement(record),
             # Writing files is a command-line act; the page offers downloads instead.
             "out": lambda action, key: None,
             "record": lambda action, key: None,
@@ -96,17 +96,17 @@ def _record_input(record: MetadataRecord, picked: Picked):
     """The ``--extracted`` widget: not a choice, a statement of what will be looked up."""
     def widget(action, key) -> Path | None:
         answered = sum(1 for value in record.values.values() if value.answered)
-        st.markdown(f"**Extracted record** — `{record.standard}`")
+        st.markdown(f"**Extracted record** — `{record.schema}`")
         st.caption(f"From {picked.named}: {answered} of {len(record.values)} fields "
                    "answered.")
         return picked.path
     return widget
 
 
-def _standard_statement(record: MetadataRecord):
-    """The ``--standard`` widget: the record's own, shown, not offered."""
+def _schema_statement(record: MetadataRecord):
+    """The ``--schema`` widget: the record's own, shown, not offered."""
     def widget(action, key) -> str | None:
-        st.markdown(f"**Standard** — `{record.standard}`")
+        st.markdown(f"**Schema** — `{record.schema}`")
         return None
     return widget
 

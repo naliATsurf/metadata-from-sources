@@ -1,6 +1,6 @@
 # Metadata from sources
 
-Fills a metadata standard from a dataset's files, field by field. Every value cites its
+Fills a metadata schema from a dataset's files, field by field. Every value cites its
 source, and a field nothing in the dataset answers is reported as unanswered instead of
 being guessed.
 

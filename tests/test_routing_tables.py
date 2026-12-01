@@ -1,5 +1,5 @@
 """Tests for the Routing tab (demo/components/routing_tables.py): a row per mapped
-source, the field's own cells on its first row, its source type apart from the source,
+source, the field's own cells on its first row, each source's type before where it is,
 and what agrees and what differs between its sources."""
 
 import unittest
@@ -30,22 +30,23 @@ class RowsTest(unittest.TestCase):
             "title", match="high",
             candidates=[_ref("readme", (0, 17), "quoted_span"),
                         _ref("readme", (40, 52), "quoted_span")],
-            judge_note="the title is stated",
-            judge_values=[StatedValue("Foo", ("The title is Foo.", "Cite as Foo."),
-                                      ("readme#0-17", "readme#40-52"), confidence="high")],
+            passage_values=[StatedValue("Foo", ("The title is Foo.", "Cite as Foo."),
+                                        ("readme#0-17", "readme#40-52"), confidence="high",
+                                        because="the title is stated")],
         ), judged=True)
         self.assertEqual(rows[0], {
-            "Field": "title", "Source type": "¶ document",
-            "Mapped source": "readme#0-17", "Match confidence": "🟢 high",
-            "Stated value": "Foo", "Quote": "The title is Foo.",
-            "Rationale": "the title is stated",
+            "Field": "title", "Stated value": "Foo",
+            "Mapped source": "¶ document · readme#0-17", "Reason": "the title is stated",
+            "Quote": "The title is Foo.", "Match confidence": "🟢 high",
         })
-        # The field and the rationale on its first row only: one field, one block. Each
-        # row is a source, with its own type and match.
+        self.assertEqual(list(rows[0]), ["Field", "Stated value", "Mapped source", "Reason",
+                                         "Quote", "Match confidence"])
+        # The field on its first row only: one field, one block. Each row is a source,
+        # with its own type, match and reason — a quote's is its passage's.
         self.assertEqual(rows[1], {
-            "Field": "", "Source type": "¶ document", "Mapped source": "readme#40-52",
-            "Match confidence": "🟢 high", "Stated value": "Foo", "Quote": "Cite as Foo.",
-            "Rationale": "",
+            "Field": "", "Stated value": "Foo", "Mapped source": "¶ document · readme#40-52",
+            "Reason": "the title is stated", "Quote": "Cite as Foo.",
+            "Match confidence": "🟢 high",
         })
 
     def test_each_source_has_its_own_type_and_match(self):
@@ -57,20 +58,21 @@ class RowsTest(unittest.TestCase):
                         _ref("growth", "get_temporal_extent", "tool", "high"),
                         _ref("readme", (5, 30), "quoted_span", "low")],
             tool_arguments=[{"resource": "growth", "time_column": "date"}],
-            judge_values=[StatedValue("June", ("in June",), ("readme#5-30",), confidence="low")],
+            passage_values=[StatedValue("June", ("in June",), ("readme#5-30",), confidence="low")],
         ), judged=True)
-        self.assertEqual([(r["Source type"], r["Match confidence"]) for r in rows], [
+        self.assertEqual([(r["Mapped source"].split(" · ")[0], r["Match confidence"])
+                          for r in rows], [
             ("▦ column", "🟡 medium"), ("ƒ calculation", "🟢 high"), ("¶ document", "🟠 low"),
         ])
 
     def test_passages_stating_different_values_are_rows_of_their_own(self):
         rows = rows_of("t", _routing(
             "t", candidates=[_ref("readme", (0, 5), "quoted_span"), _ref("paper", (9, 20), "quoted_span")],
-            judge_values=[StatedValue("28", ("28 C",), ("readme#0-5",)),
+            passage_values=[StatedValue("28", ("28 C",), ("readme#0-5",)),
                           StatedValue("23", ("at 23 C",), ("paper#9-20",))],
         ), judged=True)
-        self.assertEqual(_mapped(rows), [("readme#0-5", "28", "28 C"),
-                                         ("paper#9-20", "23", "at 23 C")])
+        self.assertEqual(_mapped(rows), [("¶ document · readme#0-5", "28", "28 C"),
+                                         ("¶ document · paper#9-20", "23", "at 23 C")])
 
     def test_a_column_in_two_tables_is_two_rows(self):
         rows = rows_of("pH", _routing(
@@ -78,52 +80,52 @@ class RowsTest(unittest.TestCase):
             candidates=[_ref("growth", "pH ", "computed_column"),
                         _ref("swim", "pH", "computed_column")],
         ), judged=True)
-        self.assertEqual([r["Mapped source"] for r in rows], ["growth#pH", "swim#pH"])
-        self.assertEqual(rows[0]["Source type"], "▦ column")
+        self.assertEqual([r["Mapped source"] for r in rows],
+                         ["▦ column · growth#pH", "▦ column · swim#pH"])
 
     def test_a_column_comes_before_the_sentence_stating_the_field(self):
         rows = rows_of("t", _routing(
             "t", candidates=[_ref("growth", "temp", "computed_column"),
                              _ref("readme", (5, 30), "quoted_span")],
-            judge_values=[StatedValue("28", ("at 28 degrees",), ("readme#5-30",))],
+            passage_values=[StatedValue("28", ("at 28 degrees",), ("readme#5-30",))],
         ), judged=True)
-        self.assertEqual(_mapped(rows), [("growth#temp", "", ""),
-                                         ("readme#5-30", "28", "at 28 degrees")])
+        self.assertEqual(_mapped(rows), [("▦ column · growth#temp", "", ""),
+                                         ("¶ document · readme#5-30", "28", "at 28 degrees")])
 
     def test_a_passage_whose_quote_was_not_located_is_mapped_whole(self):
         rows = rows_of("t", _routing(
             "t", candidates=[_ref("readme", (0, 900), "quoted_span")],
-            judge_values=[StatedValue("28", ("reworded",), (None,))],
+            passage_values=[StatedValue("28", ("reworded",), (None,))],
         ), judged=True)
-        self.assertEqual(_mapped(rows), [("readme#0-900", "28", "reworded")])
+        self.assertEqual(_mapped(rows), [
+            ("¶ document · readme#0-900 · quote not found", "28", "reworded")])
 
     def test_a_calculation_is_located_at_its_table_and_columns(self):
         rows = rows_of("period", _routing(
             "period", candidates=[_ref("growth", "get_temporal_extent", "tool")],
             tool_arguments=[{"resource": "growth", "time_column": "date"}],
         ), judged=True)
-        self.assertEqual((rows[0]["Source type"], rows[0]["Mapped source"]),
-                         ("ƒ calculation", "growth#get_temporal_extent(time_column=date)"))
+        self.assertEqual(rows[0]["Mapped source"],
+                         "ƒ calculation · growth#get_temporal_extent(time_column=date)")
 
     def test_a_passage_saying_the_field_does_not_apply_is_a_row(self):
         rows = rows_of("acclimation_temperature", _routing(
             "acclimation_temperature", match="high",
             candidates=[_ref("readme", (0, 30), "quoted_span")],
-            judge_values=[StatedValue(None, ("The animals were not acclimated.",),
+            passage_values=[StatedValue(None, ("The animals were not acclimated.",),
                                       ("readme#0-30",), confidence="high",
                                       not_applicable=True)],
         ), judged=True)
         self.assertEqual(_mapped(rows), [
-            ("readme#0-30", "⊘ does not apply", "The animals were not acclimated.")])
+            ("¶ document · readme#0-30", "⊘ does not apply", "The animals were not acclimated.")])
 
     def test_a_field_nothing_answers_is_one_row_without_a_source(self):
-        routing = _routing("doi", status="unanswered",
-                           judge_note="no column or passage the judges were shown "
-                                      "answers this field")
+        routing = _routing("doi", status="unanswered", column_note="no column holds a DOI",
+                           unanswered_note="none of the 3 passages read states it")
         [row] = rows_of("doi", routing, judged=True)
-        self.assertEqual((row["Source type"], row["Mapped source"], row["Match confidence"]),
-                         ("– none", "", "—"))
-        self.assertNotIn("judge", row["Rationale"])
+        self.assertEqual((row["Mapped source"], row["Match confidence"]), ("– none", "—"))
+        self.assertEqual(row["Reason"],
+                         "no column holds a DOI; none of the 3 passages read states it")
 
     def test_each_mapped_source_is_its_place_in_its_file(self):
         """What a row's source shows: a column, a calculation's columns, a quote's
@@ -133,7 +135,7 @@ class RowsTest(unittest.TestCase):
                              _ref("growth", "get_temporal_extent", "tool"),
                              _ref("readme", (5, 30), "quoted_span")],
             tool_arguments=[{"resource": "growth", "time_column": "date"}],
-            judge_values=[StatedValue("28", ("at 28 degrees",), ("readme#5-30",))],
+            passage_values=[StatedValue("28", ("at 28 degrees",), ("readme#5-30",))],
         ))
         column, run, quote = (entry.source for entry in mapped)
         self.assertEqual((column.kind, column.resource, column.name), (COLUMN, "growth", "temp"))
@@ -144,17 +146,67 @@ class RowsTest(unittest.TestCase):
     def test_a_quote_not_located_where_another_was_has_no_source(self):
         rows = rows_of("t", _routing(
             "t", candidates=[_ref("readme", (0, 9), "quoted_span")],
-            judge_values=[StatedValue("28", ("28 C", "reworded"), ("readme#0-9", None))],
+            passage_values=[StatedValue("28", ("28 C", "reworded"), ("readme#0-9", None))],
         ), judged=True)
-        self.assertEqual(_mapped(rows), [("readme#0-9", "28", "28 C"),
-                                         ("not located", "28", "reworded")])
+        self.assertEqual(_mapped(rows), [("¶ document · readme#0-9", "28", "28 C"),
+                                         ("¶ document · quote not found", "28", "reworded")])
+
+    def test_a_column_in_two_tables_shares_the_one_reason_it_was_chosen_on(self):
+        """The matcher chose the column once for both tables; a mismatch is the table's."""
+        rows = rows_of("pH", _routing(
+            "pH", column_note="the only pH column",
+            candidates=[_ref("growth", "pH", "computed_column"),
+                        _ref("swim", "pH", "computed_column")],
+            mismatches=["swim::pH — pH needs numbers; pH holds text values"],
+        ), judged=True)
+        self.assertEqual([r["Reason"] for r in rows], [
+            "the only pH column",
+            "the only pH column · mismatch: pH needs numbers; pH holds text values"])
+
+    def test_a_calculation_run_gives_its_reason_and_each_argument_s(self):
+        rows = rows_of("period", _routing(
+            "period", tool_note="the extent of the sampling dates",
+            tool_argument_notes={"time_column": "the sampling date"},
+            candidates=[_ref("growth", "get_temporal_extent", "tool")],
+            tool_arguments=[{"resource": "growth", "time_column": "date"}],
+        ), judged=True)
+        self.assertEqual(rows[0]["Reason"],
+                         "the extent of the sampling dates · time_column: the sampling date")
+
+    def test_a_word_match_gives_the_words_it_shares(self):
+        matched = EvidenceRef("growth", "pH", "computed_column", "", 1.2, matched_terms=("ph",))
+        [row] = rows_of("pH", _routing("pH", candidates=[matched]), judged=False)
+        self.assertEqual(row["Reason"], "shares ph with the field's description")
+
+    def test_a_value_given_with_no_quote_is_kept_and_says_so(self):
+        """A value a model gave with no sentence to show it in — often one it named from
+        what it knows — is kept to read back, marked."""
+        rows = rows_of("family", _routing(
+            "family", candidates=[_ref("paper", (0, 30), "quoted_span")],
+            passage_values=[StatedValue("Percidae", (), (), confidence="low",
+                                        because="silver perch belong to the Percidae")],
+        ), judged=True)
+        self.assertEqual([(r["Mapped source"], r["Stated value"]) for r in rows],
+                         [("¶ document · paper#0-30 · no quote given", "Percidae")])
+
+    def test_a_source_chosen_with_no_reason_says_so(self):
+        """A model's answer can leave its reason out: the row says none was given,
+        rather than leaving the cell blank."""
+        rows = rows_of("origin", _routing(
+            "origin", candidates=[_ref("growth", "site", "computed_column"),
+                                  _ref("paper", (10, 40), "quoted_span")],
+            passage_values=[StatedValue("laboratory", ("Fish were reared.",),
+                                        ("paper#10-40",), confidence="low")],
+        ), judged=True)
+        self.assertEqual([r["Reason"] for r in rows], ["no reason given", "no reason given"])
 
     def test_without_a_model_every_match_is_shown(self):
         rows = rows_of("pH", _routing(
             "pH", candidates=[_ref("growth", "pH", "computed_column"),
                               _ref("swim", "temp", "computed_column")],
         ), judged=False)
-        self.assertEqual([r["Mapped source"] for r in rows], ["growth#pH", "swim#temp"])
+        self.assertEqual([r["Mapped source"] for r in rows],
+                         ["▦ column · growth#pH", "▦ column · swim#temp"])
 
 
 class WhereTest(unittest.TestCase):
@@ -162,7 +214,7 @@ class WhereTest(unittest.TestCase):
         self.assertEqual(_where("read me#0-150"), "read me\\#0-150")
 
     def test_a_quote_not_located_says_so(self):
-        self.assertIn("Not located", _where(None))
+        self.assertIn("Quote not found", _where(None))
 
 
 if __name__ == "__main__":
@@ -172,7 +224,7 @@ if __name__ == "__main__":
 class AppliesTest(unittest.TestCase):
     """The Routing tab says whether each field with a rule applied, from the run's record."""
 
-    STANDARD = """\
+    SCHEMA = """\
 fields:
   trait_type:
     type: str
@@ -192,10 +244,10 @@ fields:
         from pathlib import Path
 
         self.path = Path(tempfile.mkdtemp()) / "ruled.yaml"
-        self.path.write_text(self.STANDARD)
+        self.path.write_text(self.SCHEMA)
 
     def _record(self, **values):
-        return {"standard": str(self.path), "values": {
+        return {"schema": str(self.path), "values": {
             path: {"field": path, **entry} for path, entry in values.items()}}
 
     def test_each_outcome_in_words(self):
@@ -225,12 +277,12 @@ fields:
         from demo.components.routing_tables import applicability_of
 
         self.assertEqual(applicability_of(None), {})
-        self.assertEqual(applicability_of({"standard": "no_such_standard", "values": {}}), {})
+        self.assertEqual(applicability_of({"schema": "no_such_schema", "values": {}}), {})
 
     def test_the_column_is_on_a_field_s_first_row(self):
         rows = rows_of("chamber_volume", _routing("chamber_volume"), judged=True,
                        applies={"chamber_volume": "⊘ not applicable: …"})
-        self.assertEqual(list(rows[0])[:2], ["Field", "Applies"])
+        self.assertEqual(list(rows[0])[-1], "Applies")
         self.assertEqual(rows[0]["Applies"], "⊘ not applicable: …")
         self.assertNotIn("Applies", rows_of("title", _routing("title"), judged=True))
 

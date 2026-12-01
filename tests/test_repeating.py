@@ -1,6 +1,6 @@
-"""Tests for repeating properties (metasource/standards.py's ``repeats``, and
+"""Tests for repeating properties (metasource/schemas.py's ``repeats``, and
 metasource/extract/repeating.py): a study's conditions found in the data, a record per
-combination, each filled as a whole, and what the standard says a record found there is."""
+combination, each filled as a whole, and what the schema says a record found there is."""
 
 import json
 import tempfile
@@ -17,11 +17,11 @@ from metasource.router import FieldPlan, FieldRouting
 from metasource.router.bundle import ResolvedBundle
 from metasource.router.catalog import Catalog
 from metasource.router.route import DescribedRecord, StatedValue
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 from metasource.tools.base import clear_registry
 from local_demo import setUpModule  # noqa: E402,F401 — data/, connections kept aside
 
-STANDARD = """\
+SCHEMA = """\
 groups:
   condition:
     description: The conditions the animals were kept and tested in.
@@ -58,7 +58,7 @@ def _column(resource, name):
                        snippet=name, score=0.0, match="high")
 
 
-class StandardTest(unittest.TestCase):
+class SchemaTest(unittest.TestCase):
     """A repeating property is read, and refused when it cannot be filled per record."""
 
     def setUp(self):
@@ -71,46 +71,46 @@ class StandardTest(unittest.TestCase):
 
     def _refused(self, text):
         with self.assertRaises(ValueError) as caught:
-            read_standard(self._file(text))
+            read_schema(self._file(text))
         return str(caught.exception)
 
     def test_its_fields_know_their_record_group(self):
-        path = self._file(STANDARD)
-        [group] = read_standard(path).repeating.values()
+        path = self._file(SCHEMA)
+        [group] = read_schema(path).repeating.values()
         self.assertEqual((group.path, group.name, group.identified_by, group.records_from_data),
                          ("condition", "condition",
                           ("condition_label", "temperature", "photoperiod"),
                           {"condition_label": "test"}))
-        walked = {s.path: s for s in read_standard(path).fields}
+        walked = {s.path: s for s in read_schema(path).fields}
         self.assertEqual(walked["temperature"].record_group, "condition")
         self.assertIsNone(walked["title"].record_group)
 
     def test_it_needs_the_fields_that_identify_a_record(self):
-        self.assertIn("give `identified_by`", self._refused(STANDARD.replace(
+        self.assertIn("give `identified_by`", self._refused(SCHEMA.replace(
             "    identified_by: [condition_label, temperature, photoperiod]\n", "")))
-        self.assertIn("give `identified_by`", self._refused(STANDARD.replace(
+        self.assertIn("give `identified_by`", self._refused(SCHEMA.replace(
             "[condition_label, temperature, photoperiod]", "[title]")))
 
     def test_what_a_record_found_in_the_data_takes_must_be_listed(self):
         self.assertIn("one of maintenance, acclimation, test", self._refused(
-            STANDARD.replace("{condition_label: test}", "{condition_label: trial}")))
+            SCHEMA.replace("{condition_label: test}", "{condition_label: trial}")))
 
     def test_identified_by_without_repeats_is_refused(self):
         self.assertIn("add `repeats: true`", self._refused(
-            STANDARD.replace("    repeats: true\n", "")))
+            SCHEMA.replace("    repeats: true\n", "")))
 
     def test_a_field_of_a_record_is_not_looked_up_nor_decides(self):
-        self.assertIn("not looked up yet", self._refused(STANDARD.replace(
+        self.assertIn("not looked up yet", self._refused(SCHEMA.replace(
             "    description: The food.\n",
             "    description: The food.\n    link_to: [catalogue_of_life]\n")))
-        self.assertIn("a field of a record", self._refused(STANDARD.replace(
+        self.assertIn("a field of a record", self._refused(SCHEMA.replace(
             "  title:\n    type: str\n",
             "  title:\n    type: str\n    applies_when: {condition_label: test}\n")))
 
 
 class _Bundle:
     """A table of growth measurements under three temperatures and two photoperiods, a
-    readme, and the standard; routings made by hand."""
+    readme, and the schema; routings made by hand."""
 
     TEXT = "Animals were fed lettuce."
 
@@ -122,9 +122,9 @@ class _Bundle:
             "mass": range(7),
         }).to_csv(self.dir / "growth.csv", index=False)
         (self.dir / "readme.md").write_text(self.TEXT)
-        (self.dir / "standard.yaml").write_text(STANDARD)
-        self.standard = str(self.dir / "standard.yaml")
-        self.schema = read_standard(self.standard)
+        (self.dir / "schema.yaml").write_text(SCHEMA)
+        self.schema = str(self.dir / "schema.yaml")
+        self.schema_read = read_schema(self.schema)
         self.resolved = ResolvedBundle(
             root=self.dir, tables=[self.dir / "growth.csv"], codebooks=[],
             documents=[self.dir / "readme.md"], reader="off",
@@ -136,11 +136,11 @@ class _Bundle:
 
     def _extract(self, described=(), **routed) -> MetadataRecord:
         routings = {spec.path: routed.get(spec.path) or FieldRouting(
-            field_path=spec.path, query="", status="unanswered", judge_note="nothing")
-            for spec in self.schema.fields}
-        plan = FieldPlan(schema_name=self.schema.schema_name, routings=routings, judged=True,
+            field_path=spec.path, query="", status="unanswered", unanswered_note="nothing")
+            for spec in self.schema_read.fields}
+        plan = FieldPlan(schema_name=self.schema_read.schema_name, routings=routings, judged=True,
                          described={"condition": list(described)} if described else {})
-        return extract_fields(plan, self.resolved, self.standard)
+        return extract_fields(plan, self.resolved, self.schema)
 
     def _columns(self, **columns):
         return {field: FieldRouting(field_path=field, query="", status="routed", match="high",
@@ -152,8 +152,7 @@ class _Bundle:
         return FieldRouting(
             field_path="food_type", query="", status="routed", match="high",
             candidates=[EvidenceRef("readme", (0, end), "quoted_span", "", 0.0, "high")],
-            judge_choice="doc::readme", judge_grounded=True,
-            judge_values=[StatedValue("lettuce", (self.TEXT,), (f"readme#0-{end}",), "high", "")])
+            passage_values=[StatedValue("lettuce", (self.TEXT,), (f"readme#0-{end}",), "high", "")])
 
     def _told(self, **values):
         """A record a passage describes: each field's value, and the sentence stating it."""
@@ -212,7 +211,7 @@ class ExtractTest(_Bundle, unittest.TestCase):
         # A required field of the property, unanswered and shared, is a gap as any field.
         self.assertIn("temperature", [gap.field for gap in record.gaps])
 
-    def test_a_column_for_the_phase_overrides_what_the_standard_says(self):
+    def test_a_column_for_the_phase_overrides_what_the_schema_says(self):
         frame = pd.read_csv(self.dir / "growth.csv")
         frame["phase"] = ["maintenance"] + ["test"] * 6
         frame.to_csv(self.dir / "growth.csv", index=False)
@@ -324,7 +323,7 @@ class DocumentsTest(_Bundle, unittest.TestCase):
         self.assertTrue(own["temperature"].evidence)
         self.assertTrue(set(own["temperature"].evidence) <= {e["id"] for e in record.evidence})
 
-    def test_documents_telling_the_phases_apart_override_what_the_standard_assumes(self):
+    def test_documents_telling_the_phases_apart_override_what_the_schema_assumes(self):
         group = self._group(
             self._told(condition_label=("test", TESTED), temperature=(28, TESTED)),
             self._told(condition_label=("test", TESTED), temperature=(18, TESTED_ALSO)),
@@ -389,9 +388,9 @@ class ReadRecordsTest(unittest.TestCase):
 
     def setUp(self):
         path = Path(tempfile.mkdtemp()) / "s.yaml"
-        path.write_text(STANDARD)
-        self.group = read_standard(path).repeating["condition"]
-        self.fields = [spec for spec in read_standard(path).fields
+        path.write_text(SCHEMA)
+        self.group = read_schema(path).repeating["condition"]
+        self.fields = [spec for spec in read_schema(path).fields
                        if spec.record_group == "condition"]
 
     def _read(self, reply):
@@ -442,8 +441,8 @@ class RouteRecordsTest(unittest.TestCase):
 
         self.dir = Path(tempfile.mkdtemp())
         (self.dir / "readme.md").write_text(self.TEXT)
-        (self.dir / "s.yaml").write_text(STANDARD)
-        self.standard = self.dir / "s.yaml"
+        (self.dir / "s.yaml").write_text(SCHEMA)
+        self.schema = self.dir / "s.yaml"
         self.doc = create_context(str(self.dir / "readme.md"), name="readme")
 
     def tearDown(self):
@@ -462,12 +461,12 @@ class RouteRecordsTest(unittest.TestCase):
                                                "confidence": "high"}})
 
         invoke = _scripted(reply)
-        plan = route_fields(read_standard(self.standard), docs=[self.doc],
+        plan = route_fields(read_schema(self.schema), docs=[self.doc],
                             reader=LLMPassageReader(invoke), repeating=repeating)
         return plan, [p for p in invoke.prompts if "for what it describes" in p]
 
     def test_a_passage_stating_a_field_of_the_property_is_read_for_its_records(self):
-        plan, asked = self._route(read_standard(self.standard).repeating)
+        plan, asked = self._route(read_schema(self.schema).repeating)
         self.assertEqual(len(asked), 1)
         [told] = plan.described["condition"]
         temperature = told.values["temperature"]

@@ -37,11 +37,11 @@ from metasource.pipelines.models import (
     build_term_chooser,
     invoker,
 )
-from metasource.pipelines.routing import DEFAULT_STANDARD, route
+from metasource.pipelines.routing import DEFAULT_SCHEMA, route
 
 __all__ = [
     "DEFAULT_BUNDLE",
-    "DEFAULT_STANDARD",
+    "DEFAULT_SCHEMA",
     "FieldDrivenRun",
     "Arbitration",
     "Judges",

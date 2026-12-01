@@ -62,7 +62,7 @@ class Caller:
     """The stage firing tools right now, and the field it fires them for."""
 
     stage: str                      # "extraction" | "external_lookup"
-    field: Optional[str] = None     # the field's path in the standard
+    field: Optional[str] = None     # the field's path in the schema
 
     def as_use(self, *, cached: bool) -> Dict[str, Any]:
         return {"stage": self.stage, "field": self.field, "cached": cached}

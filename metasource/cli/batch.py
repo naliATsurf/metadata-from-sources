@@ -10,7 +10,7 @@ deposit, rewritten after each one, and ``batch.json`` what the batch ran with.
 Run the same command again and it resumes the last batch where it stopped: a deposit
 whose final record is saved is not run again, and a stage whose file is saved is read
 back. A deposit that failed is tried again. It starts a new batch instead when the last
-one finished, or ran with another standard or other settings, or with ``--new``.
+one finished, or ran with another schema or other settings, or with ``--new``.
 
 What each stage runs with — its model roles, how many model calls at once, whether the
 registries are asked — comes from the settings profile alone (``settings/batch.yaml``
@@ -23,9 +23,9 @@ Each run has a log of its own, a resumed batch's too.
 
 Usage::
 
-    metasource batch --deposits data/my_deposits --standard my_standard --settings batch
-    metasource batch --deposits data/my_deposits --standard my_standard --settings batch --new
-    metasource batch --deposits data/my_deposits --standard my_standard --settings batch --zip
+    metasource batch --deposits data/my_deposits --schema my_schema --settings batch
+    metasource batch --deposits data/my_deposits --schema my_schema --settings batch --new
+    metasource batch --deposits data/my_deposits --schema my_schema --settings batch --zip
 """
 
 from __future__ import annotations
@@ -50,10 +50,10 @@ from metasource.pipelines.batch import (
     Batch,
     run_batch,
 )
-from metasource.pipelines.routing import DEFAULT_STANDARD
+from metasource.pipelines.routing import DEFAULT_SCHEMA
 from metasource.result_files import TIME_FORMAT
 from metasource.run_settings import configured_runs
-from metasource.standards import read_standard, standard_names
+from metasource.schemas import read_schema, schema_names
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -63,14 +63,14 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run the whole path on every deposit in a folder, and keep every "
                     "result.",
     )
-    source = ap.add_argument_group("Input", "The deposits, and the standard to fill.")
+    source = ap.add_argument_group("Input", "The deposits, and the schema to fill.")
     output = ap.add_argument_group("Output", "Where the batch's folder is made.")
     source.add_argument("--deposits", type=Path, required=True,
                         help="a folder holding one folder per deposit")
-    source.add_argument("--standard", default=DEFAULT_STANDARD,
-                        help="metadata standard to fill: one in data/standards "
-                             f"({', '.join(standard_names())}) or the path to a .yaml "
-                             "standard file")
+    source.add_argument("--schema", default=DEFAULT_SCHEMA,
+                        help="metadata schema to fill: one in data/schemas "
+                             f"({', '.join(schema_names())}) or the path to a .yaml "
+                             "schema file")
     output.add_argument("--out", type=Path, default=DEFAULT_OUT,
                         help="where the batch's folder, <deposits>_results_<started>, is "
                              "made (default: data/batch_results)")
@@ -112,21 +112,21 @@ def log_path(args: argparse.Namespace) -> Path:
 
 def open_batch(args: argparse.Namespace, console: Console | Both) -> Batch:
     """The last batch on these deposits, to resume, when it did not finish and runs with
-    this standard and these settings; else a new one."""
+    this schema and these settings; else a new one."""
     profile = profile_name()
     last = None if args.new else Batch.latest(args.deposits, args.out)
     if last is not None and not last.done:
-        same = (last.standard == args.standard and last.settings == profile
+        same = (last.schema == args.schema and last.settings == profile
                 and last.described.get("runs") == configured_runs())
         if same:
             last.resumed()
             console.print(f"Resuming [bold]{last.folder}[/]", highlight=False)
             return last
         console.print(
-            f"The last batch, {last.folder.name}, ran with standard {last.standard} and "
+            f"The last batch, {last.folder.name}, ran with schema {last.schema} and "
             f"settings {last.settings}; starting a new one.", highlight=False,
         )
-    batch = Batch.start(args.deposits, args.out, args.standard, profile)
+    batch = Batch.start(args.deposits, args.out, args.schema, profile)
     console.print(f"Starting [bold]{batch.folder}[/]", highlight=False)
     return batch
 
@@ -137,7 +137,7 @@ def run(args: argparse.Namespace, console: Console) -> Batch:
     if not args.deposits.is_dir():
         raise SystemExit(f"No folder of deposits at {args.deposits}.")
     try:
-        read_standard(args.standard)
+        read_schema(args.schema)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     args.out.mkdir(parents=True, exist_ok=True)
@@ -165,7 +165,7 @@ def _run(args: argparse.Namespace, console: Both) -> Batch:
     with_models = [command for command in ("resolve", "route", "extract", "external_lookup")
                    if runs[command]["llm"]]
     console.print(
-        f"standard: {batch.standard} · settings: {batch.settings} · "
+        f"schema: {batch.schema} · settings: {batch.settings} · "
         f"models at: {', '.join(c.replace('_', ' ') for c in with_models) or 'none'} · "
         f"external lookup: {'on' if runs['external_lookup']['run'] else 'off'} · "
         f"model calls at once: {runs['route']['llm_workers']}",

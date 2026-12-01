@@ -2,7 +2,7 @@
 
 Catalog resolution turns opaque column names into *described* columns by harvesting
 meanings from the other files in the bundle — a codebook, a README — and cross-checking
-each borrowed claim against the column's actual values. It is standard-agnostic: it
+each borrowed claim against the column's actual values. It is schema-agnostic: it
 describes the data, independent of any metadata schema.
 
 Usage::

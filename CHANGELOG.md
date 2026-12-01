@@ -3,6 +3,154 @@
 What each pull request into `main` changed, newest first. A pull request adds its own
 section, and that section is its description.
 
+## Ready to publish 0.2.0: a reason for every source, "schema" for "standard", prompts that fit any schema, and a guide to writing one
+
+*Pull request from `routing-reasons`. Published as 0.2.0.*
+
+### Changed
+
+- **Each source in the Routing tab has its own reason.** It was on a field's first
+  row only, and it was the reason of whichever source led. Now a passage's quotes show
+  that passage's reason. A column or a calculation shows its matcher's reason, with
+  its own type or unit mismatch. A word match shows the words it shares with the
+  field's description. The same column in several tables shares one reason, because
+  the column matcher chose it once for all of them. Where a model left its reason out,
+  the row says *no reason given*. The module page's view and `--debug` show the reason
+  on every candidate too.
+- **The files cannot overrule a registry with a guess.** For a field filled from a
+  registry (`fill_from`), a value read from a sentence that does not write it is not
+  taken: a family named from the species alone. The field is left for the registry,
+  which fills it, instead of the guess being kept and flagged as differing. The guess
+  stays in the record as a value not taken, with why, to study what models make up.
+- **The passage reader is told that what it knows is not in the passage.** What it
+  knows of a thing a sentence names is not stated by that sentence; the value must be
+  in the sentence it quotes. Its reason now says what in that sentence states the
+  value.
+- **A field of names is not answered by a column of numbers.** The column matcher is
+  told that a field whose values are names — which kind of quantity, method or
+  setting was used — is answered by what a column measures, from its description,
+  not by its measurements. In a real deposit, a field asking which kind of rate was
+  measured had been mapped to the cells of a column of those rates: its hundred numbers
+  were read as values, and the field was left in conflict with the documents' word.
+- **A guide to writing a schema.** `docs/guides/schema.md` gives the format for whoever
+  writes one: where the file goes, the smallest schema, every key of the file, a
+  property and a field in a table each, the six types, and how to write each part. Its
+  examples are shown from `quickstart.yaml` itself, so they cannot drift from it, and a
+  test reads every whole schema it shows. Extending kept the format until now; it links
+  to the guide, and keeps adding a public registry, in a section of its own.
+- **Every prompt is schema agnostic.** The prompts' examples came from the schema
+  the tool is measured on — a temperature, a trait's unit and name, taxonomic ranks,
+  acclimation, a duration in days — which tells the model what to do for that schema
+  alone and makes its measured performance say nothing of any other. Each rule is now
+  stated in general words, with its example from a subject no schema here has
+  (prices, parcels, cars). A test fails when a prompt uses a field's name, or a word
+  of one, from any schema in `data/schemas/`, beyond words every schema's fields use
+  (name, date, type, unit, value, source…). Results measured before this were made
+  with the old prompts.
+- **The arbiter's choice counts when it names the value rather than its id.** It is
+  asked for the id of the value it chooses (`v3`); when it writes the value itself
+  instead, and exactly one value it was shown is written so, that value is the one it
+  chose. Before, a right choice was dropped as "a value it was not shown".
+- **A standard is a schema, everywhere.** The YAML file of fields a record fills is a
+  *schema*: most are a project's own, not a published standard. So the word changed in
+  the app, the command line, the library, the docs and the folders:
+  - Command line: `--standard` is `--schema`, and `metasource standard` is
+    `metasource schema`.
+  - Library: `metasource.standards` is `metasource.schemas`, `Standard` is `Schema`,
+    `read_standard` is `read_schema`, and so on for every name.
+  - Folders: `data/standards/` is `data/schemas/`, and a storage's workspace folder is
+    Schemas, not Standards.
+  - App: the Schema viewer, the schema pickers, and the Pipeline page's heading, Your metadata schema.
+  - Saved files name their schema under `schema`.
+
+  Older files still read: a record, the lookups or a `batch.json` naming its schema
+  under `standard`, or by a path in `data/standards/`; a saved Data storage setup with a
+  Standards folder; and a storage whose folder is still named Standards, used as its
+  Schemas folder.
+- **One word for the pages that show something: viewer.** The Data explorer is the
+  Data viewer and the Tool explorer the Tool viewer, beside the Schema viewer and the
+  Result viewer.
+- **Debug is Show model calls**, on the Pipeline page, above Look up in public
+  registries: it names what it shows, and why it is greyed out without a model.
+- **The LLM and external lookups column is tidier**: Use LLM with Concurrent calls
+  beside it, then Show model calls, then Look up in public registries, a row each and close
+  together, so it is as tall as the dataset and the schema beside it. Concurrent calls
+  is a one-line list of numbers rather than a slider, always there and greyed out
+  without a model, so turning the model on moves nothing.
+- **The folder pickers are wider, so a folder's whole path shows.** The dataset
+  picker takes the whole width of its place on the Pipeline page, the Data viewer and
+  the module pages, with **Browse…** and the page's own button in a row under it. The
+  Result viewer's list is wider, with **Open from your computer** under it.
+- **The result viewer's tables lead with what matters, under one set of words.**
+  Routing reads Field, Stated value, Mapped source, Reason, Quote, Match confidence,
+  then Applies. Catalog reads Table, Column, Description, Unit, Source, Quote,
+  Confidence. Record and Extracted lead with Property, Field, Chosen, Value, Source and
+  Reason. In all three a source starts with its type (▦ column · growth#temp), so there
+  is no Source type column; the Unit column's help says where a unit is read from.
+  External lookups lead with Field, Outcome, Extracted value, Registry value and
+  Identifier. "Rationale" is now "Reason" everywhere. The External lookups
+  columns are labelled as the other tabs' are: "Files say" is Extracted value,
+  "Registries give" is Registry value, "Looks up" is Lookup, and "Note" is Reason.
+- **Each judge's reason is kept where it was given.** The field plan kept one
+  `judge_choice` and `judge_note`, copied from whichever judge led the field. Now the
+  column matcher's verdict is `column_choice` and `column_note`, including its reason
+  for picking none. The column matcher's reason for each tool argument is
+  `tool_argument_notes`. `judge_values` is `passage_values`, each with its passage's
+  reason, and `judge_grounded` is gone.
+- **A field nothing answers says why.** The record's reason was a fixed sentence. Now
+  it is the column matcher's reason, then how many passages were read without one
+  stating the field (`unanswered_note`).
+- **A passage whose quote is not found is kept.** It was dropped whenever another
+  passage's quotes were all found. Now it is kept after them, with its value and reason,
+  and its rows say *quote not found*; one that gave no quote at all says *no quote
+  given*. Extraction takes no value from either, so they record what the model said,
+  which is often a value it named from what it knows.
+- Each word-search candidate keeps the words it shares with the field's description
+  (`matched_terms`). A plan says whether a passage reader read its documents
+  (`passages_read`).
+
+Plans saved by older versions are read in the new shape.
+
+### Added
+
+- **Each example is the code of a doc section, and the section shows its lines.** The
+  quickstart, the command line, Python, extending and batch guides include the code from
+  `examples/` (`{literalinclude}`) in place of a copy of it, so what a page shows is
+  what runs. The examples page lists each beside its section. New: the quickstart's
+  commands and Python (`examples/cli/quickstart_without_a_model.sh`,
+  `quickstart_with_a_model.sh`, `examples/quickstart.py`), the command line guide's
+  steps (`describe_the_columns.sh`, `route_a_schema.sh`, `run_every_deposit.sh`), a
+  tool (`examples/add_a_tool.py`) and a registry (`examples/add_a_registry.py`) of your
+  own. They replace `resolve_a_bundle.sh`, `route_a_bundle.sh`, `extract_a_record.sh`
+  and `whole_path.sh`, and run from the repository's root, saving in `data/output`, as
+  the pages say. `route_with_your_own_judge.py` is `route_with_a_judge_in_code.py`, and
+  `extract_with_your_own_arbiter.py` is `extract_with_a_reviewer.py`.
+- **The tests run every example that needs no model**, and the quickstart's Python with
+  every model call stubbed and no network, and check that each page's included lines
+  are still in the example.
+
+### Removed
+
+- **The router evaluation, `eval/`**, with `python -m eval`, `make eval` and its tests.
+  It scored routing against labels made by hand for one real deposit, which are not in
+  the repository, so nobody else could run it.
+
+## Deployment materials in one folder
+
+*Pull request from `deployment-materials`.*
+
+### Changed
+
+- **What deploying built images needs and makes goes in `deployment_materials/`**:
+  `.env.deployment`, the images and files packed for the server, and backups copied off
+  it (`docs/deployment/images.md`). Git and the image build leave the whole folder out.
+
+### Fixed
+
+- **A packed image kept in a folder was built into the next image.** The image build
+  left out `metasource-*.tar.gz` at the top of the repository only. The ignore entry
+  `docker_image/` matched no folder, and is gone.
+
 ## Ready to go public: a citation, and the setup and readme for a public repository
 
 *Pull request from `go-public`.*

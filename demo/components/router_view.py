@@ -27,6 +27,7 @@ from demo.components.marks import GRADE_MARK
 from demo.components.source_view import source_button
 from demo.components.sources import NO_FILES, SourceFiles, files_of, of_candidate, of_citation
 from demo.components.table_columns import column_chooser
+from metasource.router.route import NO_REASON
 
 
 # What each type of source is (:data:`metasource.router.route.SOURCE_TYPES`).
@@ -46,25 +47,27 @@ ANSWER_VIEW, CANDIDATE_VIEW, FIELD_VIEW = "Answers", "Candidates", "Fields"
 # its first row only, so a field reads as one block. The full working is a row's
 # detail panel.
 ANSWER_COLUMNS = (
-    "kind", "match", "candidates", "value", "quotes", "judge_note", "citations",
-    "tool_choice", "tool_arguments", "tool_note", "judge_grounded", "mismatches", "varies",
+    "kind", "match", "candidates", "value", "quotes", "reason", "citations",
+    "column_choice", "column_note", "tool_choice", "tool_arguments", "tool_note",
+    "mismatches", "varies",
 )
 #: The answer columns shown before the reader chooses: the rest are a click away.
 ANSWER_SHOWN_AT_FIRST = (
-    "kind", "match", "candidates", "value", "quotes", "judge_note", "citations",
+    "kind", "match", "candidates", "value", "quotes", "reason", "citations",
     "tool_arguments", "mismatches",
 )
 
 # One row per ranked candidate — the artifact as the router emits it, named as a
 # candidate names its parts: the rank and strength of the match, what was matched and
 # where, then the two texts the match was made between.
-CANDIDATE_COLUMNS = ("score", "kind", "match", "resource", "locator", "query", "snippet")
+CANDIDATE_COLUMNS = ("score", "kind", "match", "resource", "locator", "reason", "query",
+                     "snippet")
 
 # Repeated down a field's candidate rows because they belong to the field, not to any
 # one candidate — printed once per group so the block reads as a block.
 _FIELD_LEVEL = ("field_path", "query")
 _ANSWER_FIELD_LEVEL = (
-    "field_path", "judge_note", "tool_choice", "tool_note", "judge_grounded",
+    "field_path", "column_choice", "column_note", "tool_choice", "tool_note",
     "mismatches", "varies",
 )
 # One row per field — the summary, where the first candidate is explicitly the top of a set.
@@ -93,21 +96,36 @@ _ROUTING_COLUMNS = {
     ),
     "value": st.column_config.TextColumn(
         width="medium",
-        help="judge_values: for a document field, the value the passage reader read in "
-             "the passage. A tool's or a column's value is computed at extraction.",
+        help="passage_values: for a document field, the value the passage reader read "
+             "in the passage. A tool's or a column's value is computed at extraction.",
     ),
     "quotes": st.column_config.TextColumn(
         width="large",
-        help="judge_values: the sentences the passage reader quoted as stating the value.",
+        help="passage_values: the sentences the passage reader quoted as stating the "
+             "value.",
     ),
     "citations": st.column_config.TextColumn(
         width="medium",
-        help="judge_values: where each quote is, as resource#start-end. ✓ located in "
-             "the passage word for word; ✗ not located — a paraphrase, kept but graded "
-             "low.",
+        help="passage_values: where each quote is, as resource#start-end. ✓ located in "
+             "the passage word for word; ✗ quote not found — a paraphrase, kept but "
+             "graded low; ✗ no quote given — a value with no sentence to show it in, "
+             "kept but graded low.",
     ),
-    "judge_note": st.column_config.TextColumn(
-        width="large", help="The judge's own reason — including why a field is unanswered.",
+    "reason": st.column_config.TextColumn(
+        width="large",
+        help="Why this candidate was taken, as what chose it said: the column matcher "
+             "for a column, the tool matcher and the column matcher for each argument "
+             "of a tool run, the passage reader for a passage, or the words shared with "
+             "the field's description for a BM25 hit; then the type-fit findings about "
+             "it. For an unanswered field, why nothing answers it.",
+    ),
+    "column_choice": st.column_config.TextColumn(
+        width="small",
+        help="The column group the column matcher picked for the field, whatever "
+             "answers it in the end; empty when it picked none.",
+    ),
+    "column_note": st.column_config.TextColumn(
+        width="large", help="The column matcher's reason, for its pick or for none.",
     ),
     "tool_choice": st.column_config.TextColumn(
         width="small", help="The tool the tool matcher chose, whether or not it runs.",
@@ -117,9 +135,6 @@ _ROUTING_COLUMNS = {
     ),
     "tool_note": st.column_config.TextColumn(
         width="medium", help="Why the tool was chosen, and why it was not run if it was not.",
-    ),
-    "judge_grounded": st.column_config.TextColumn(
-        width="small", help="Was every quote found in the passage it was read from?",
     ),
     "mismatches": st.column_config.TextColumn(
         width="medium",
@@ -165,12 +180,12 @@ def render_router_view(result: Any, *, key: str, llm_calls: int = 0) -> None:
 
 
 def _render_coverage(coverage: dict[str, Any], result: Any, llm_calls: int) -> None:
-    """The headline: how much of the standard the bundle can answer."""
+    """The headline: how much of the schema the bundle can answer."""
     total = coverage["total"]
     routed = coverage["routed"]
     unanswered = coverage["unanswered"]
 
-    routed_col, unanswered_col, standard_col, *llm_col = st.columns(
+    routed_col, unanswered_col, schema_col, *llm_col = st.columns(
         4 if llm_calls else 3
     )
     if llm_col:
@@ -181,7 +196,7 @@ def _render_coverage(coverage: dict[str, Any], result: Any, llm_calls: int) -> N
         help="Fields nothing in the bundle can answer — found before extraction, "
              "not discovered as a confabulation afterwards.",
     )
-    standard_col.metric("Standard", result.standard)
+    schema_col.metric("Schema", result.schema)
     if total:
         st.progress(routed / total)
 
@@ -294,26 +309,27 @@ def _answer_rows(path: str, routing: Any, shown: list[str]) -> list[dict[str, An
     merged cells would. A field with no candidate still gets its one row.
     """
     field_level = {
-        "judge_note": routing.judge_note or "",
+        "column_choice": routing.column_choice or "",
+        "column_note": routing.column_note or "",
         "tool_choice": routing.tool_choice or "",
         "tool_note": routing.tool_note or "",
-        "judge_grounded": "" if routing.judge_grounded is None else str(routing.judge_grounded).lower(),
         "mismatches": " · ".join(routing.mismatches),
         "varies": " · ".join(routing.varies),
     }
-    entries = _entries(routing)
+    entries = _entries(routing) or [{"reason": routing.why_unanswered()}]
     search = " ".join(
         [path, routing.query, *(text for entry in entries for text in entry.values())]
     ).lower()
     rows = []
-    for rank, entry in enumerate(entries or [{}], start=1):
+    for rank, entry in enumerate(entries, start=1):
         available = {
             **field_level,
             **{name: entry.get(name, "") for name in
-               ("kind", "match", "candidates", "value", "quotes", "citations",
+               ("kind", "match", "candidates", "value", "quotes", "reason", "citations",
                 "tool_arguments")},
         }
-        row: dict[str, Any] = {"field_path": path, "#": rank if entry else None}
+        row: dict[str, Any] = {"field_path": path,
+                               "#": rank if routing.candidates else None}
         row.update({name: available[name] for name in ANSWER_COLUMNS if name in shown})
         row["_field"] = path
         row["_search"] = search
@@ -323,15 +339,15 @@ def _answer_rows(path: str, routing: Any, shown: list[str]) -> list[dict[str, An
 
 
 def _entries(routing: Any) -> list[dict[str, str]]:
-    """A routing's candidates, one entry each, with what belongs to each one: a tool
-    run's arguments; for a column's description, the value read in it and where the
-    description is; for each passage stating the field — whether it leads or follows
-    the data's answer — each quote with its citation and value."""
+    """A routing's candidates, one entry each, with what belongs to each one: its
+    reason; a tool run's arguments; for a column's description, the value read in it and
+    where the description is; for each passage stating the field — whether it leads or
+    follows the data's answer — each quote with its citation and value."""
     runs = iter(routing.tool_arguments)
     entries = []
     described = False
     for candidate in routing.candidates:
-        if candidate.kind == "quoted_span" and routing.judge_values:
+        if candidate.kind == "quoted_span" and routing.passage_values:
             continue                                  # listed quote by quote below
         if candidate.kind == "column_description" and routing.description_values:
             if not described:                         # once, for the merged columns
@@ -340,13 +356,15 @@ def _entries(routing: Any) -> list[dict[str, str]]:
             continue
         entry = {"kind": candidate.kind, "match": GRADE_MARK.get(candidate.match, ""),
                  "candidates": _locate(candidate)}
-        if candidate.kind == "tool":
-            # Tool candidates are one per run, in the order of the runs.
-            arguments = next(runs, None)
-            if arguments is not None:
-                entry["tool_arguments"] = _run_of(arguments)
+        # Tool candidates are one per run, in the order of the runs.
+        arguments = next(runs, None) if candidate.kind == "tool" else None
+        if arguments is not None:
+            entry["tool_arguments"] = _run_of(arguments)
+        entry["reason"] = " · ".join(
+            [routing.reason_for(candidate, arguments) or NO_REASON]
+            + routing.checks_on(candidate, arguments))
         entries.append(entry)
-    return entries + (_quoted_entries(routing) if routing.judge_values else [])
+    return entries + (_quoted_entries(routing) if routing.passage_values else [])
 
 
 def _description_entries(routing: Any, column: Any) -> list[dict[str, str]]:
@@ -356,7 +374,8 @@ def _description_entries(routing: Any, column: Any) -> list[dict[str, str]]:
         {"kind": column.kind, "match": GRADE_MARK.get(stated.confidence, ""),
          "candidates": _locate(column),
          "value": "" if stated.value is None else _short(stated.value),
-         "quotes": quote, "citations": _citation_mark(citation)}
+         "quotes": quote, "reason": stated.because or NO_REASON,
+         "citations": _citation_mark(citation)}
         for stated in routing.description_values
         for quote, citation in zip(stated.quotes, stated.citations)
     ]
@@ -367,19 +386,21 @@ def _quoted_entries(routing: Any) -> list[dict[str, str]]:
     at, or — when none of its passage's quotes was — the whole passage, kept instead.
 
     The router appends each stating passage's candidates in the order of
-    ``judge_values``, so a passage with nothing located takes the next uncited one. A
+    ``passage_values``, so a passage with nothing located takes the next uncited one. A
     quote not located in a passage where another was has no candidate of its own: the
-    router narrowed that passage to the sentence it could find.
+    router narrowed that passage to the sentence it could find. Each quote carries its
+    passage's reason.
     """
     spans = [c for c in routing.candidates if c.kind == "quoted_span"]
     by_span = {_span_key(c): c for c in spans}
-    cited = {_citation_key(c) for stated in routing.judge_values for c in stated.citations if c}
+    cited = {_citation_key(c) for stated in routing.passage_values
+             for c in stated.citations if c}
     passages = iter([c for c in spans if _span_key(c) not in cited])
     entries = []
-    for stated in routing.judge_values:
+    for stated in routing.passage_values:
         passage = None if any(stated.citations) else next(passages, None)
         value = "" if stated.value is None else _short(stated.value)
-        for quote, citation in zip(stated.quotes, stated.citations):
+        for quote, citation in list(zip(stated.quotes, stated.citations)) or [("", None)]:
             candidate = by_span.get(_citation_key(citation)) if citation else passage
             entries.append({
                 "kind": "quoted_span",
@@ -387,7 +408,8 @@ def _quoted_entries(routing: Any) -> list[dict[str, str]]:
                 "candidates": _locate(candidate) if candidate is not None else "",
                 "value": value,
                 "quotes": quote,
-                "citations": _citation_mark(citation),
+                "reason": stated.because or NO_REASON,
+                "citations": _citation_mark(citation) if stated.quotes else "✗ no quote given",
             })
     return entries
 
@@ -411,7 +433,7 @@ def _citation_mark(citation: str | None) -> str:
 
     A shape rather than a colour: the coloured marks say the match, in the same table.
     """
-    return f"✓ {citation}" if citation else "✗ not located"
+    return f"✓ {citation}" if citation else "✗ quote not found"
 
 
 def _short(value: Any, width: int = 120) -> str:
@@ -439,23 +461,27 @@ def _render_working(path: str, routing: Any, *, files: SourceFiles, key: str) ->
     """
     st.caption(f"query: {routing.query} · match: {routing.match} · "
                f"status: {routing.status}")
+    if routing.column_choice or routing.column_note:
+        st.markdown(f"**column_choice** · `{routing.column_choice or 'none'}` — "
+                    f"**column_note** · {routing.column_note or ''}")
     if routing.tool_choice:
         st.markdown(f"**tool_choice** · `{routing.tool_choice}` — {routing.tool_note or ''}")
     for arguments in routing.tool_arguments:
         bound = ", ".join(f"`{name}` = `{value}`" for name, value in arguments.items())
         st.markdown(f"**tool_arguments** · {bound or 'the whole context'}")
-    if routing.judge_note:
-        st.markdown(f"**judge_choice** · `{routing.judge_choice or 'none'}` — "
-                    f"**judge_note** · {routing.judge_note}")
-    for number, stated in enumerate(routing.judge_values):
-        st.markdown(f"**judge_values** · value `{stated.value!r}` · confidence "
-                    f"{stated.confidence}" + (f" — {stated.because}" if stated.because else ""))
+    for name, note in routing.tool_argument_notes.items():
+        st.markdown(f"**tool_argument_notes** · `{name}` — {note}")
+    if routing.unanswered_note:
+        st.markdown(f"**unanswered_note** · {routing.unanswered_note}")
+    for number, stated in enumerate(routing.passage_values):
+        st.markdown(f"**passage_values** · value `{stated.value!r}` · confidence "
+                    f"{stated.confidence} — {stated.because or NO_REASON}")
         for index, (quote, citation) in enumerate(zip(stated.quotes, stated.citations)):
             st.markdown(f"> {quote}")
             source = of_citation(citation, quote) if citation else None
             if source is None:
                 st.caption(f":green[`{citation}` — located]" if citation
-                           else ":red[not located in the passage]")
+                           else ":red[quote not found in the passage]")
                 continue
             with st.container(horizontal=True, vertical_alignment="center", gap="small"):
                 st.caption(":green[located at]", width="content")
@@ -523,6 +549,7 @@ def _candidate_rows(path: str, routing: Any, shown: list[str]) -> list[dict[str,
             "match": GRADE_MARK.get(candidate.match, ""),
             "resource": candidate.resource or "",
             "locator": str(candidate.locator),
+            "reason": routing.reason_for(candidate),
             "query": routing.query,
             "snippet": candidate.snippet,
         }

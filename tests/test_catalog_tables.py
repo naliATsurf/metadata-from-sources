@@ -21,9 +21,11 @@ class RowsTest(unittest.TestCase):
         ), with_table=True)
         self.assertEqual(row, {
             "Table": "growth", "Column": "mass", "Description": "Body mass", "Unit": "g",
-            "Confidence": "🟡 medium", "Source type": "≡ definition list",
-            "Source": "readme#120-160", "Quote": "mass – Body mass (g)",
+            "Source": "≡ definition list · readme#120-160", "Quote": "mass – Body mass (g)",
+            "Confidence": "🟡 medium",
         })
+        self.assertEqual(list(row), ["Table", "Column", "Description", "Unit", "Source",
+                                     "Quote", "Confidence"])
 
     def test_a_quote_that_is_not_exact_is_shown_as_the_model_quoted_it(self):
         column = _column(description="Water", link_method="prose_read",
@@ -39,8 +41,7 @@ class RowsTest(unittest.TestCase):
     def test_a_codebook_row_is_its_location(self):
         [row] = rows_of(_column(description="Body mass", link_method="structured_dictionary",
                                 link_evidence="codebook row 'mass'"), with_table=False)
-        self.assertEqual((row["Source type"], row["Source"]),
-                         ("▤ codebook table", "codebook#row 'mass'"))
+        self.assertEqual(row["Source"], "▤ codebook table · codebook#row 'mass'")
 
     def test_one_table_needs_no_table_column(self):
         [row] = rows_of(_column(), with_table=False)
@@ -48,8 +49,8 @@ class RowsTest(unittest.TestCase):
 
     def test_a_column_nothing_describes_has_no_source(self):
         [row] = rows_of(_column(), with_table=False)
-        self.assertEqual((row["Description"], row["Confidence"], row["Source type"],
-                          row["Source"]), ("", "—", "– none", ""))
+        self.assertEqual((row["Description"], row["Confidence"], row["Source"]),
+                         ("", "—", "– none"))
 
     def test_each_description_a_contested_column_still_has_is_a_row(self):
         rows = rows_of(_column(link_method="contested", alternatives=[
@@ -62,12 +63,12 @@ class RowsTest(unittest.TestCase):
         ]), with_table=True)
         self.assertEqual(rows, [
             {"Table": "growth", "Column": "mass", "Description": "⚖ Body mass", "Unit": "g",
-             "Confidence": "🟡 medium", "Source type": "≡ definition list",
-             "Source": "readme#3-20", "Quote": ""},
+             "Source": "≡ definition list · readme#3-20", "Quote": "",
+             "Confidence": "🟡 medium"},
             # The column named on its first row only: one column, one block.
             {"Table": "", "Column": "", "Description": "⚖ Egg mass", "Unit": "mg",
-             "Confidence": "🟠 low", "Source type": "¶ document text",
-             "Source": "paper#40-90", "Quote": ""},
+             "Source": "¶ document text · paper#40-90", "Quote": "",
+             "Confidence": "🟠 low"},
         ])
 
 

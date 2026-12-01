@@ -19,17 +19,17 @@ from metasource.vocabularies import Ols
 
 
 def look_up(
-    record: MetadataRecord, standard: Optional[str] = None, *, fetch: Optional[Fetch] = None,
+    record: MetadataRecord, schema: Optional[str] = None, *, fetch: Optional[Fetch] = None,
     chooser: Optional[TermChooser] = None,
 ) -> ExternalLookups:
-    """Ask the registries ``record``'s standard names about the fields it looks up, and
+    """Ask the registries ``record``'s schema names about the fields it looks up, and
     OLS about the values it links to vocabularies.
 
-    ``standard`` is the record's own unless given. ``fetch`` reaches the registries and
+    ``schema`` is the record's own unless given. ``fetch`` reaches the registries and
     OLS — the network, unless a caller hands over saved replies. ``chooser`` decides which
     term a value means when none is written as it is
     (:func:`~metasource.pipelines.models.build_term_chooser`); without one, only exact
     matches are linked.
     """
-    return look_up_record(record, open_registries(fetch), standard,
+    return look_up_record(record, open_registries(fetch), schema,
                           ols=Ols(fetch), chooser=chooser)

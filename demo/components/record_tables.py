@@ -4,7 +4,7 @@ The record's file names its parts as extraction does — a status, a match, a su
 assurance, the values ``considered``, the arbiter that ``settled_by`` them — and keeps
 the ledger of every read the values cite. A reader of a run wants less: for each field,
 whether it was filled, every value its sources gave and which one was chosen, each
-source as ``source#location``, and how far each value is backed. So the Record tab
+source its type then ``source#location``, and how far each value is backed. So the Record tab
 shows that, a row per source of a value — the one the record cites first, then those
 giving the same value, then those not taken, greyed; the field's own cells on its first
 row — and a selected row the field in full. A click on a source shows it where it is,
@@ -36,7 +36,7 @@ from demo.components.sources import (
 )
 from metasource.extract.arbiter import same_value
 from metasource.registries import LinkedEntry
-from metasource.standards import GROUP_SEPARATOR, group_label, group_parents
+from metasource.schemas import GROUP_SEPARATOR, group_label, group_parents
 from metasource.extract.rules import as_text
 
 #: The type of each source, as the Routing tab marks it.
@@ -70,25 +70,9 @@ SUPPORT = {
 _COLUMNS = {
     "Property": st.column_config.TextColumn(
         width="small", pinned=True,
-        help="The property the standard groups the field under. Shown when it groups its "
+        help="The property the schema groups the field under. Shown when it groups its "
              "fields."),
     "Field": st.column_config.TextColumn(width="medium", pinned=True),
-    "Required": st.column_config.TextColumn(
-        width=100, help="Whether the standard requires the field."),
-    "Status": st.column_config.TextColumn(
-        width=120,
-        help="What the field came to: ✓ filled; ≈ varies, its sources giving several "
-             "values all true at once; ≠ conflict, its sources disagreeing with nothing "
-             "to settle which is right; ∅ not stated; ✗ invalid, a value that cannot be "
-             "the field's type; ⊘ not applicable, the standard's rule, or a source, says the "
-             "field does not apply to this dataset — its reason says which."),
-    "External lookup": st.column_config.TextColumn(
-        width=130,
-        help="What the public registries said: 🔗 linked, the value is an entry of "
-             "theirs; ＋ added, the files are silent and a registry gives it; ✓ confirmed, "
-             "a registry gives what the files state; ≠ differs, a registry gives "
-             "something else, and the files' value is kept; ≈ several entries, none "
-             "chosen; ∅ not found; – not made. Shown when the run looked fields up."),
     "Chosen": st.column_config.TextColumn(
         width=110,
         help="★ chosen: the source the record cites for its value. = same: another "
@@ -97,18 +81,33 @@ _COLUMNS = {
              "in conflict, which takes none."),
     "Value": st.column_config.TextColumn(
         width="large", help="A value a source gave for the field, as the record writes it."),
-    "Source type": st.column_config.TextColumn(
-        width=120,
-        help="The kind of source: a column, a calculation on the data, or sentences in "
-             "a document."),
     "Source": st.column_config.TextColumn(
         width="large",
-        help="Where the value was read, as source#location: a table and its column; a "
-             "document and the characters the quote is at, counted from its start; a "
-             "table and the calculation run on it, with the columns it is given. Click "
-             "one marked 🔍 to see it where it is, highlighted. Not exact: the quote is "
-             "found only once case, spacing and what is not a letter or digit are set "
-             "aside; compare it with the text."),
+        help="Where the value was read: its type, then source#location. ▦ A column: its "
+             "table and the column. ƒ A calculation: its table and the calculation run "
+             "on it, with the columns it is given. ¶ A document: the characters the quote "
+             "is at, counted from its start. ▤ A codebook row. ◎ A registry: the release "
+             "and what it was asked. Click one marked 🔍 to see it where it is, "
+             "highlighted. Not exact: the quote is found only once case, spacing and "
+             "what is not a letter or digit are set aside; compare it with the text."),
+    "Reason": st.column_config.TextColumn(
+        width="large", help="Why the field holds its value, or none."),
+    "Required": st.column_config.TextColumn(
+        width=100, help="Whether the schema requires the field."),
+    "Status": st.column_config.TextColumn(
+        width=120,
+        help="What the field came to: ✓ filled; ≈ varies, its sources giving several "
+             "values all true at once; ≠ conflict, its sources disagreeing with nothing "
+             "to settle which is right; ∅ not stated; ✗ invalid, a value that cannot be "
+             "the field's type; ⊘ not applicable, the schema's rule, or a source, says the "
+             "field does not apply to this dataset — its reason says which."),
+    "External lookup": st.column_config.TextColumn(
+        width=130,
+        help="What the public registries said: 🔗 linked, the value is an entry of "
+             "theirs; ＋ added, the files are silent and a registry gives it; ✓ confirmed, "
+             "a registry gives what the files state; ≠ differs, a registry gives "
+             "something else, and the files' value is kept; ≈ several entries, none "
+             "chosen; ∅ not found; – not made. Shown when the run looked fields up."),
     "Quote": st.column_config.TextColumn(
         width="large",
         help="The sentence the value is read from: as the file has it, or for a quote "
@@ -123,8 +122,6 @@ _COLUMNS = {
         help="The registry entry the value is, as its persistent link: one per value, or "
              "per registry giving it, a row each. Click one to check it. Select the row "
              "for its name with who named it, and the release it was found in."),
-    "Reason": st.column_config.TextColumn(
-        width="large", help="Why the field holds its value, or none."),
 }
 
 
@@ -141,8 +138,8 @@ def render_record_tables(record: dict[str, Any], *, key: str,
     if not values and not groups:
         st.info("The record holds no fields.")
         return
-    if record.get("standard"):
-        st.caption(f"Standard: `{record['standard']}`")
+    if record.get("schema"):
+        st.caption(f"Schema: `{record['schema']}`")
     ledger = ledger_of(record)
     rows, fields, sources = [], [], []
     for path, entry in values.items():
@@ -205,7 +202,7 @@ def render_records(path: str, group: dict[str, Any], *, key: str) -> None:
             "Record": st.column_config.TextColumn(
                 width="small", pinned=True,
                 help="One record of the property: values that belong together. (assumed): "
-                     "what the standard says a record found in the data is, until a source "
+                     "what the schema says a record found in the data is, until a source "
                      "says otherwise."),
             "Found in": st.column_config.TextColumn(
                 width="small",
@@ -217,7 +214,7 @@ def render_records(path: str, group: dict[str, Any], *, key: str) -> None:
 
 
 def record_cell(entry: dict[str, Any]) -> str:
-    """A field of one record in a cell: its value, marked when it is the standard's
+    """A field of one record in a cell: its value, marked when it is the schema's
     assumption, or what it came to when it has none."""
     status = entry.get("status")
     if status == "filled":
@@ -340,8 +337,7 @@ def rows_of(path: str, entry: dict[str, Any],
             ledger: dict[str, dict[str, Any]], *,
             files: SourceFiles = NO_FILES) -> list[dict[str, Any]]:
     """A field's rows: one per source of a value, those the record holds first, each
-    source named where it is (:func:`~demo.components.sources.readable_location`, in
-    ``files``). The field's own cells — required, status, reason — are on its first row
+    source its type, then where it is in ``files`` (:func:`_source`). The field's own cells — required, status, reason — are on its first row
     only, so a field reads as one block; a field no source gave a value for is one row."""
     field_cells = {
         "Property": group_label(entry.get("group")),
@@ -357,26 +353,36 @@ def rows_of(path: str, entry: dict[str, Any],
         cells = field_cells if index == 0 else dict.fromkeys(field_cells, "")
         rows.append({
             "Property": cells["Property"],
-            "Field": cells["Field"], "Required": cells["Required"],
-            "Status": cells["Status"],
-            "External lookup": cells["External lookup"],
+            "Field": cells["Field"],
             "Chosen": ROLE_MARK.get(option.role, "") if option else "",
             "Value": shown(option.value) if option else "",
-            "Source type": SOURCE_TYPE.get(option.source.kind, "")
-            if option and option.source else "",
-            "Source": (readable_location(option.source, files) if option.source
-                       else option.citation)
-            if option else "",
+            "Source": _source(option, files),
+            "Reason": cells["Reason"],
+            "Required": cells["Required"],
+            "Status": cells["Status"],
+            "External lookup": cells["External lookup"],
             "Quote": option.source.quote
             if option and option.source and option.source.kind == QUOTE else "",
             "Confidence": GRADE_MARK.get(option.assurance, "—") if option else "—",
             "Identifier": links[index] if index < len(links) else None,
-            "Reason": cells["Reason"],
         })
     # An entry a cell each: a field linked to more entries than it has rows gets a row
     # for each of the rest, holding the link alone.
     rows += [{**dict.fromkeys(rows[0], ""), "Identifier": link} for link in links[len(rows):]]
     return rows
+
+
+def _source(option: Optional["Offered"], files: SourceFiles) -> str:
+    """Where a value was read: its type of source (:data:`SOURCE_TYPE`), then where it
+    is in ``files`` (:func:`~demo.components.sources.readable_location`); the citation
+    alone, where the evidence log does not say."""
+    if option is None:
+        return ""
+    if option.source is None:
+        return option.citation
+    kind = SOURCE_TYPE.get(option.source.kind, "")
+    where = readable_location(option.source, files)
+    return f"{kind} · {where}" if kind else where
 
 
 def identifier_links(linked: list[Any]) -> list[str]:
@@ -569,6 +575,6 @@ def _gaps_of(record: dict[str, Any]) -> list[tuple[str, str]]:
     saved without the list gives its required fields left unanswered."""
     if record.get("gaps") is not None:
         return [(str(gap.get("field")), str(gap.get("why") or "")) for gap in record["gaps"]]
-    return [(path, f"required by the standard, and {entry.get('reason') or 'nothing states it'}")
+    return [(path, f"required by the schema, and {entry.get('reason') or 'nothing states it'}")
             for path, entry in (record.get("values") or {}).items()
             if entry.get("required") and not _answered(entry)]

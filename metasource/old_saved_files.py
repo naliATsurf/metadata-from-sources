@@ -1,6 +1,6 @@
 """Files saved by older versions, read as the current version writes them.
 
-A saved file outlives the version that wrote it: a standard, a catalog, a routing plan, a
+A saved file outlives the version that wrote it: a schema, a catalog, a routing plan, a
 record, the external lookups. Rather than every reader knowing every shape its file ever
 had, each passes what it read through the function here for its kind of data, and itself
 knows only the current shape. Each function takes what was read from the file and
@@ -11,10 +11,13 @@ A key a later version added, which an older file lacks, needs nothing here: its 
 gives it its empty default. What is here is every old shape that needs more than that:
 
 ========================================  ==============================================
-:func:`upgrade_standard_field`            ``lookup:``, the key ``link_to`` and
+:func:`upgrade_schema_field`              ``lookup:``, the key ``link_to`` and
                                           ``fill_from`` were once one
+:func:`upgrade_plan`                      a plan that did not say if a passage reader
+                                          read its documents
 :func:`upgrade_routing`                   a grade named ``assurance``; candidates not yet
-                                          graded one by one; a field routed to a registry
+                                          graded one by one; a field routed to a registry;
+                                          one judge's choice and note for the field
 :func:`upgrade_column`                    an unconfirmed quote kept among the conflicts;
                                           claims that did not say if they agree
 :func:`upgrade_field_value`               a varying field without its values; values
@@ -22,8 +25,12 @@ gives it its empty default. What is here is every old shape that needs more than
                                           outcome ``same``; a linked entry kept as its link
 :func:`upgrade_looked_up_field`           the outcome ``same``, now ``confirmed``
 :func:`upgrade_linked_entry`              an entry kept as its link alone
-:func:`upgrade_record`                    a ``routing`` kept in the record; its values
-:func:`upgrade_lookups`                   its fields
+:func:`upgrade_record`                    a ``routing`` kept in the record; its values;
+                                          the schema under the key ``standard``
+:func:`upgrade_lookups`                   its fields; the schema under ``standard``
+:func:`upgrade_batch`                     the schema under ``standard``
+:func:`with_schema_key`                   a schema named ``standard``, and one in
+                                          ``data/standards``, now ``data/schemas``
 ========================================  ==============================================
 
 The classes these serve call them, so nothing here imports them when it is imported.
@@ -44,14 +51,32 @@ _UNCONFIRMED_NOTE = "reader evidence unconfirmed"
 #: Lookup outcomes under the names an older version gave them.
 _RENAMED_OUTCOMES = {"same": "confirmed", "filled": "added"}
 
+#: What a schema was called, and the folder the shipped ones were in, before both were
+#: renamed: a file names the schema it was made for under the key ``standard``, and by
+#: a path in ``data/standards``.
+_OLD_SCHEMA_KEY, _OLD_SCHEMAS_FOLDER, _SCHEMAS_FOLDER = (
+    "standard", "data/standards/", "data/schemas/")
+
+
+def with_schema_key(data: Dict[str, Any]) -> Dict[str, Any]:
+    """``data`` naming its schema under ``schema``, as a file saved before schemas were
+    called that named it under ``standard``; a schema in ``data/standards`` named in
+    ``data/schemas``, where it moved."""
+    if _OLD_SCHEMA_KEY not in data or "schema" in data:
+        return data
+    data = {("schema" if key == _OLD_SCHEMA_KEY else key): value for key, value in data.items()}
+    if isinstance(data["schema"], str):
+        data["schema"] = data["schema"].replace(_OLD_SCHEMAS_FOLDER, _SCHEMAS_FOLDER)
+    return data
+
 
 # ---------------------------------------------------------------------------
-# A standard
+# A schema
 # ---------------------------------------------------------------------------
 
 
-def upgrade_standard_field(path: Any, name: str, field: Dict[str, Any]) -> Dict[str, Any]:
-    """A field of a standard file written with ``lookup``, as the key it stands for:
+def upgrade_schema_field(path: Any, name: str, field: Dict[str, Any]) -> Dict[str, Any]:
+    """A field of a schema file written with ``lookup``, as the key it stands for:
     ``lookup: {from, take}`` as ``fill_from: {field, take}``, any other as ``link_to``.
     ``path`` and ``name`` say where a field giving both is, which is refused."""
     if field.get("lookup") is None:
@@ -77,6 +102,24 @@ def upgrade_standard_field(path: Any, name: str, field: Dict[str, Any]) -> Dict[
 # ---------------------------------------------------------------------------
 
 
+def upgrade_plan(data: Dict[str, Any]) -> Dict[str, Any]:
+    """A routing plan.
+
+    A plan saved before it said whether a passage reader read its documents
+    (``passages_read``) was read by one if any field kept a passage's value, or a judge
+    chose a passage for a field the documents lead: a plan saved before the reader read
+    values. Its routings are upgraded one by one (:func:`upgrade_routing`).
+    """
+    if "passages_read" in data:
+        return data
+    routings = [routing for routing in (data.get("routings") or {}).values()
+                if isinstance(routing, dict)]
+    return {**data, "passages_read": any(
+        routing.get("judge_values") or routing.get("passage_values")
+        or (routing.get("judge_choice") and _led_by(routing) == "quoted_span")
+        for routing in routings)}
+
+
 def upgrade_routing(data: Dict[str, Any]) -> Dict[str, Any]:
     """One field's routing.
 
@@ -84,23 +127,51 @@ def upgrade_routing(data: Dict[str, Any]) -> Dict[str, Any]:
     - A plan saved before each candidate was graded grades the field alone (and keeps a
       ``bucket``, its leading source's type, which the candidates say): each candidate
       takes the grade the plan did record (:func:`_graded`).
-    - A field the standard looks up was once routed to its registries alone, so its files
+    - A field the schema looks up was once routed to its registries alone, so its files
       were not searched for it: it is unanswered, to be routed again.
+    - The values the passage reader read were ``judge_values`` before
+      ``passage_values``. One judge's choice and note stood for the field
+      (``judge_choice``, ``judge_note``, ``judge_grounded``), each judge's now its own
+      (:func:`_judge_note`).
     """
     data = dict(data)
     if "match" not in data and "assurance" in data:
         data["match"] = data.pop("assurance")
+    if "judge_values" in data:
+        data.setdefault("passage_values", data.pop("judge_values"))
+    _judge_note(data)
     candidates = list(data.get("candidates") or [])
     if any(candidate.get("kind") == _REGISTRY_LOOKUP for candidate in candidates):
         return {
             "field_path": data["field_path"], "query": data.get("query", ""),
             "match": "none", "status": "unanswered",
-            "judge_note": "routed to a registry by an older version, so its files were "
-                          "not searched for it: route again",
+            "unanswered_note": "routed to a registry by an older version, so its files "
+                               "were not searched for it: route again",
         }
-    data["candidates"] = _graded(candidates, list(data.get("judge_values") or []),
+    data["candidates"] = _graded(candidates, list(data.get("passage_values") or []),
                                  data.get("match", "none"))
     return data
+
+
+def _judge_note(data: Dict[str, Any]) -> None:
+    """The one judge's choice and note an older plan kept for a field, as the judge's
+    own, in place. They were the column matcher's when a column led, and the router's
+    when nothing answered the field. For a tool or a passage they repeated what is kept
+    already, the tool's note and each passage's reason, and are dropped."""
+    choice, note = data.pop("judge_choice", None), data.pop("judge_note", None)
+    data.pop("judge_grounded", None)
+    if data.get("status") == "unanswered":
+        if note:
+            data.setdefault("unanswered_note", note)
+    elif _led_by(data) in ("computed_column", "column_description"):
+        data.setdefault("column_choice", choice)
+        data.setdefault("column_note", note)
+
+
+def _led_by(routing: Dict[str, Any]) -> Any:
+    """The kind of a saved routing's leading candidate; ``None`` with no candidate."""
+    candidates = routing.get("candidates") or []
+    return candidates[0].get("kind") if candidates and isinstance(candidates[0], dict) else None
 
 
 def _graded(candidates: List[Dict[str, Any]], values: List[Dict[str, Any]],
@@ -268,8 +339,9 @@ def upgrade_looked_up_field(data: Dict[str, Any]) -> Dict[str, Any]:
 def upgrade_record(data: Dict[str, Any]) -> Dict[str, Any]:
     """A record — extracted, or final — with every value in the current shape. A
     ``routing`` an older record kept beside its values is dropped: the plan is its own
-    file."""
-    data = {key: value for key, value in data.items() if key != "routing"}
+    file. A schema named under ``standard`` is named under ``schema``
+    (:func:`with_schema_key`)."""
+    data = {key: value for key, value in with_schema_key(data).items() if key != "routing"}
     if data.get("values"):
         data["values"] = {path: upgrade_field_value(value)
                           for path, value in data["values"].items()}
@@ -291,8 +363,16 @@ def _upgrade_group(group: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def upgrade_lookups(data: Dict[str, Any]) -> Dict[str, Any]:
-    """The external lookups, with every field in the current shape."""
+    """The external lookups, with every field in the current shape, and the schema named
+    under ``schema`` (:func:`with_schema_key`)."""
+    data = with_schema_key(data)
     if not data.get("fields"):
         return data
     return {**data, "fields": {path: upgrade_looked_up_field(looked)
                                for path, looked in data["fields"].items()}}
+
+
+def upgrade_batch(data: Dict[str, Any]) -> Dict[str, Any]:
+    """A batch's ``batch.json``, naming its schema under ``schema``
+    (:func:`with_schema_key`)."""
+    return with_schema_key(data)

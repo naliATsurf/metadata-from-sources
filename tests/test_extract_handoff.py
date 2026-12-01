@@ -23,7 +23,7 @@ from metasource.router.judge import TOOL_PREFIX, Verdict, contains
 from metasource.tools.base import clear_registry
 
 BUNDLE = Path(__file__).resolve().parents[1] / "data/quickstart/dataset"
-STANDARD = "quickstart"
+SCHEMA = "quickstart"
 
 
 def _quiet() -> Console:
@@ -103,7 +103,7 @@ def _resolve() -> ResolvedBundle:
 
 
 def _args(catalog: Path, plan: Path | None = None) -> argparse.Namespace:
-    argv = ["--catalog", str(catalog), "--standard", STANDARD]
+    argv = ["--catalog", str(catalog), "--schema", SCHEMA]
     if plan is not None:
         argv += ["--plan", str(plan)]
     return extract_command.build_parser().parse_args(argv)
@@ -131,7 +131,7 @@ class ExtractionConsumesRoutingTest(unittest.TestCase):
     def setUp(self):
         self.out = Path(tempfile.mkdtemp())
         self.resolved = _resolve()
-        self.plan = route(self.resolved, STANDARD, judges=_judges())
+        self.plan = route(self.resolved, SCHEMA, judges=_judges())
 
     def tearDown(self):
         clear_registry()
@@ -202,7 +202,7 @@ class ExtractionConsumesRoutingTest(unittest.TestCase):
                     self.assertTrue(set(value.evidence) <= carried)
 
     def test_an_unjudged_plan_stops_the_command(self):
-        unjudged = route(self.resolved, STANDARD)
+        unjudged = route(self.resolved, SCHEMA)
         with self.assertRaises(SystemExit) as caught:
             extract_command.run(
                 _args(self.out / "unused.json"), _quiet(),
@@ -214,7 +214,7 @@ class ExtractionConsumesRoutingTest(unittest.TestCase):
         from dataclasses import replace
 
         old = FieldPlan.from_dict(self.plan.to_dict())
-        old.routings["title"] = replace(old.routings["title"], judge_values=[])
+        old.routings["title"] = replace(old.routings["title"], passage_values=[])
         with self.assertRaises(SystemExit) as caught:
             extract_command.run(
                 _args(self.out / "unused.json"), _quiet(),

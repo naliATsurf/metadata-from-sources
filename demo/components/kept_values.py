@@ -2,7 +2,7 @@
 
 Streamlit forgets a widget's value at the end of any run that does not draw the widget.
 A module page that is not showing draws nothing, so switching to another module and
-back put every one of its controls back to its default — the bundle, the standard, the
+back put every one of its controls back to its default — the bundle, the schema, the
 switches — and the form no longer said what the result below it was run with.
 
 So each control's value is also kept here, under the widget's own key, in a part of the

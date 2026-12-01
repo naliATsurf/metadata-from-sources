@@ -29,7 +29,7 @@ from metasource.router.judge import TOOL_PREFIX, Verdict
 from metasource.run_settings import configured_runs
 
 SAMPLE = Path(__file__).resolve().parents[1] / "data/quickstart/dataset"
-STANDARD = "quickstart"
+SCHEMA = "quickstart"
 FILES = ("catalog", "plan", "extracted", "external_lookups", "metadata", "record", "run")
 
 
@@ -91,22 +91,22 @@ class BatchTest(unittest.TestCase):
         extraction raising."""
         real_extract = batch.extract
 
-        def extract(field_plan, resolved, standard, **kwargs):
+        def extract(field_plan, resolved, schema, **kwargs):
             if resolved.root.name == failing:
                 raise RuntimeError("the model could not be reached")
-            return real_extract(field_plan, resolved, standard, **kwargs)
+            return real_extract(field_plan, resolved, schema, **kwargs)
 
         judges = Judges(tools=CountsRows(), columns=PicksColumns(), label="fake")
         with mock.patch.object(batch, "build_judges", return_value=judges), \
                 mock.patch.object(batch, "configured_runs", _runs), \
                 mock.patch.object(batch, "extract", side_effect=extract), \
-                mock.patch.object(batch, "look_up", side_effect=lambda record, standard,
-                                  chooser=None: look_up(record, standard,
+                mock.patch.object(batch, "look_up", side_effect=lambda record, schema,
+                                  chooser=None: look_up(record, schema,
                                                         fetch=saved_replies())):
             yield
 
     def _run(self, the_batch=None, failing: str = ""):
-        the_batch = the_batch or batch.Batch.start(self.deposits, self.out, STANDARD, "test")
+        the_batch = the_batch or batch.Batch.start(self.deposits, self.out, SCHEMA, "test")
         with self._offline(failing):
             rows = batch.run_batch(the_batch, self.lines.append)
         return the_batch, rows
@@ -140,7 +140,7 @@ class BatchTest(unittest.TestCase):
         self.assertEqual([s["stage"] for s in run["stages"]],
                          ["resolve", "route", "extract", "external-lookup"])
         described = the_batch.described
-        self.assertEqual((described["standard"], described["settings"]), (STANDARD, "test"))
+        self.assertEqual((described["schema"], described["settings"]), (SCHEMA, "test"))
         self.assertTrue(described["finished"])
         self.assertTrue(the_batch.done)
 
@@ -200,7 +200,7 @@ class OpenBatchTest(unittest.TestCase):
 
     def _args(self, **changed):
         return argparse.Namespace(**{"deposits": self.deposits, "out": self.out,
-                                     "standard": STANDARD, "new": False, **changed})
+                                     "schema": SCHEMA, "new": False, **changed})
 
     def _start(self, **kwargs):
         return batch_command.open_batch(self._args(**kwargs), self.console)
@@ -209,9 +209,9 @@ class OpenBatchTest(unittest.TestCase):
         first = self._start()
         self.assertEqual(self._start().folder, first.folder)
 
-    def test_a_finished_batch_another_standard_or_new_start_a_new_one(self):
+    def test_a_finished_batch_another_schema_or_new_start_a_new_one(self):
         first = self._start()
-        self.assertNotEqual(self._start(standard="other").folder, first.folder)
+        self.assertNotEqual(self._start(schema="other").folder, first.folder)
         second = batch.Batch.latest(self.deposits, self.out)
         self.assertNotEqual(self._start(new=True).folder, second.folder)
         third = batch.Batch.latest(self.deposits, self.out)
@@ -231,7 +231,7 @@ class CommandTest(unittest.TestCase):
 
     def _run(self, run_batch=None, **changed):
         args = argparse.Namespace(**{"deposits": self.root / "deposits", "out": self.out,
-                                     "standard": STANDARD, "new": False, "zip": False,
+                                     "schema": SCHEMA, "new": False, "zip": False,
                                      **changed})
         with mock.patch.object(batch_command, "run_batch",
                                side_effect=run_batch or (lambda batch, tell: {})):

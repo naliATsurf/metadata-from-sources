@@ -84,7 +84,7 @@ class RenderTest(unittest.TestCase):
 
     def _record(self) -> MetadataRecord:
         return MetadataRecord(
-            standard="extraction_test",
+            schema="extraction_test",
             values={
                 "record_count": _value(
                     "record_count", value=200, status="filled", support="computed",

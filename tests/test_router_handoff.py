@@ -33,7 +33,7 @@ def _resolve() -> ResolvedBundle:
 
 def _router_args(catalog: Path) -> argparse.Namespace:
     return field_router_plan.build_parser().parse_args(
-        ["--catalog", str(catalog), "--standard", "quickstart"]
+        ["--catalog", str(catalog), "--schema", "quickstart"]
     )
 
 
@@ -91,7 +91,7 @@ class RouterConsumesResolutionTest(unittest.TestCase):
         self.assertTrue(resolved.documents, "fixture should carry a document to exclude")
 
         args = field_router_plan.build_parser().parse_args(
-            ["--catalog", "unused.json", "--standard", "quickstart",
+            ["--catalog", "unused.json", "--schema", "quickstart",
              "--search-doc", "none"]
         )
         without = field_router_plan.run(args, _quiet(), resolved=resolved)

@@ -42,7 +42,7 @@ llm:
   # Field routing: the roles `route --llm` runs
 
   # Tool matcher: which schema fields a tool computes, seeing the tools but no data. Its
-  # answers are cached per standard, so a strong model costs little.
+  # answers are cached per schema, so a strong model costs little.
   # tool_matcher:
   #   endpoint:                     # LLM_ENDPOINT_TOOL_MATCHER; unset, llm.endpoint
   #   model:                        # LLM_MODEL_TOOL_MATCHER; unset, llm.model
@@ -140,4 +140,4 @@ external_lookup:
   #   --llm, EXTERNAL_LOOKUP_LLM: run the term chooser, on its model: llm.term_chooser
   # run: false
   #   EXTERNAL_LOOKUP_RUN: run external lookup after extraction: ask the public
-  #   registries a standard names about the record, which contacts them
+  #   registries a schema names about the record, which contacts them

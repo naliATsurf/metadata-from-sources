@@ -1,7 +1,7 @@
 """What linking a value to an ontology term is: the declaration, and what a search found.
 
-A standard declares a field linked to a vocabulary with ``link_to: {vocabulary, under}``
-(:class:`VocabularyLink`): the ontology, by the name the standard gives it and its id in
+A schema declares a field linked to a vocabulary with ``link_to: {vocabulary, under}``
+(:class:`VocabularyLink`): the ontology, by the name the schema gives it and its id in
 the service that searches it, and the term whose branch a value must fall under. A
 search for a value finds candidate terms (:class:`Term`), each with how it was found;
 which one, if any, the value means is decided after (:mod:`metasource.external_lookup`).
@@ -28,10 +28,10 @@ def iri_of(curie: str) -> str:
 class VocabularyLink:
     """A field's values linked to an ontology's terms.
 
-    A standard declares it as ``link_to: {vocabulary: ENVO, under: ENVO:00000428}``.
+    A schema declares it as ``link_to: {vocabulary: ENVO, under: ENVO:00000428}``.
     """
 
-    name: str            # the vocabulary, as the standard names it: ENVO
+    name: str            # the vocabulary, as the schema names it: ENVO
     ontology: str        # its id in the service that searches it: envo
     under: str = ""      # the id of the term every value's term must fall under
 

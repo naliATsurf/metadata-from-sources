@@ -1,6 +1,6 @@
 """The artifact external lookup produces: what the registries said about a record.
 
-One entry per field the standard looks up (:class:`LookedUpField`): what the record
+One entry per field the schema looks up (:class:`LookedUpField`): what the record
 states, what the registries give, the links to the entries that is, and what the two
 came to (:data:`OUTCOMES`). The record itself is not copied in, nor changed: it is the
 extraction's, saved on its own. The final record joins the two
@@ -34,7 +34,7 @@ OUTCOMES = (LINKED, ADDED, CONFIRMED, DIFFERS, SEVERAL, NOT_FOUND, NOT_MADE)
 
 @dataclass
 class LookedUpField:
-    """One field the standard looks up: what the record states, what the registries
+    """One field the schema looks up: what the record states, what the registries
     give, and what the two came to."""
 
     field: str
@@ -99,7 +99,7 @@ class LookedUpField:
 class ExternalLookups:
     """What the registries said about one record, field by field, with the evidence."""
 
-    standard: str
+    schema: str
     fields: Dict[str, LookedUpField] = field(default_factory=dict)
     #: The ledger entries of the lookups made: each registry asked, the query, the
     #: edition, and the records it gave.
@@ -115,7 +115,7 @@ class ExternalLookups:
 
     def to_dict(self) -> Dict[str, Any]:
         return {
-            "standard": self.standard,
+            "schema": self.schema,
             "coverage": self.coverage(),
             "fields": {path: looked.to_dict() for path, looked in self.fields.items()},
             "evidence": self.evidence,
@@ -125,7 +125,7 @@ class ExternalLookups:
     def from_dict(cls, data: Dict[str, Any]) -> "ExternalLookups":
         data = upgrade_lookups(data)
         return cls(
-            standard=data["standard"],
+            schema=data["schema"],
             fields={path: LookedUpField.from_dict(looked)
                     for path, looked in (data.get("fields") or {}).items()},
             evidence=list(data.get("evidence") or []),

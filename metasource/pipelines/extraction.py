@@ -12,18 +12,18 @@ from __future__ import annotations
 from typing import Optional
 
 from metasource.extract import Arbiter, MetadataRecord, extract_fields
-from metasource.pipelines.routing import DEFAULT_STANDARD
+from metasource.pipelines.routing import DEFAULT_SCHEMA
 from metasource.router import FieldPlan, ResolvedBundle
 
 
 def extract(
     field_plan: FieldPlan,
     resolved: ResolvedBundle,
-    standard: str = DEFAULT_STANDARD,
+    schema: str = DEFAULT_SCHEMA,
     *,
     arbiter: Optional[Arbiter] = None,
 ) -> MetadataRecord:
-    """Extract ``standard``'s fields from ``resolved``, as ``field_plan`` routed them.
+    """Extract ``schema``'s fields from ``resolved``, as ``field_plan`` routed them.
 
     ``arbiter`` settles sources that disagree; without it, by assurance in code, which
     leaves equally backed values in conflict.
@@ -34,4 +34,4 @@ def extract(
     :raises ~metasource.extract.PlanWithoutValues: if the plan was routed before the
         passage reader read values.
     """
-    return extract_fields(field_plan, resolved, standard, arbiter=arbiter)
+    return extract_fields(field_plan, resolved, schema, arbiter=arbiter)

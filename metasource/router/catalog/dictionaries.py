@@ -1,5 +1,5 @@
 """Codebooks: a data dictionary kept as a table, or a glossary written in a
-document, read into the meanings they give the schema's columns.
+document, read into the meanings they give the table's columns.
 """
 
 from __future__ import annotations
@@ -58,8 +58,8 @@ class _Dictionary:
     """A recognised codebook: column name (``_read_key``) -> its entry.
 
     Two kinds, told apart by ``method``: a codebook *table* (``structured_dictionary``)
-    and a glossary written in text (``text_codebook``). Both are keyed on the schema's
-    names and accepted only on structure; they differ in how much the parse can be
+    and a glossary written in text (``text_codebook``). Both are keyed on the table's
+    column names and accepted only on structure; they differ in how much the parse can be
     trusted, so each carries the base ``confidence`` its candidates start at.
     """
 
@@ -89,7 +89,7 @@ def _as_dictionary(src: TabularContext, target_columns: List[str]) -> Optional[_
 
     for resource in src.resources:
         df = src.read_resource(resource)
-        # The key column is the one whose values best *are* the schema's column
+        # The key column is the one whose values best *are* the table's column
         # names — ranked by how many it matches, then how pure it is.
         best_key, best_matches, best_precision, best_uniqueness = None, 0, 0.0, 0.0
         for col in df.columns:
@@ -104,7 +104,7 @@ def _as_dictionary(src: TabularContext, target_columns: List[str]) -> Optional[_
                 best_key = col
                 best_matches, best_precision, best_uniqueness = matches, precision, uniqueness
 
-        # Accept only a key column that is mostly schema names and (near-)unique.
+        # Accept only a key column that is mostly the table's column names and (near-)unique.
         # Precision lets a partial codebook through; uniqueness keeps a row-scale
         # data table — repeated observations — from being read as a codebook.
         if (
@@ -170,7 +170,7 @@ def _cell(row: pd.Series, col: Optional[str]) -> Optional[str]:
 # says nothing — ``AAS = MO2max − MO2standard`` in a manuscript has the same ``=`` as
 # ``la = latitude`` — so no single ``term <sep> text`` match is taken as a definition.
 # What makes the README a codebook is **structure**, the same evidence `_as_dictionary`
-# accepts a table on: a *run* of adjacent entries whose terms are, mostly, the schema's
+# accepts a table on: a *run* of adjacent entries whose terms are, mostly, the table's
 # own column names. An isolated match is left to the prose reader, which reads narrative
 # and equations for what they are.
 #
@@ -256,7 +256,7 @@ def _term_pattern(vocabulary: List[str]) -> re.Pattern:
     """The entry-head pattern: ``term [ (units) ] <sep>``.
 
     Any bare identifier can be a term, so a run's key precision can be measured against
-    the schema; vocabulary names that are not bare identifiers (``body mass``,
+    the table's column names; vocabulary names that are not bare identifiers (``body mass``,
     ``O2.sat``) are added verbatim so they can head an entry too.
     """
     irregular = sorted(

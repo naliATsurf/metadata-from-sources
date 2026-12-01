@@ -1,6 +1,6 @@
 """Tests for external lookup (metasource/external_lookup/).
 
-A record's values are asked of the registries its standard names — on saved replies
+A record's values are asked of the registries its schema names — on saved replies
 here, never the network: a value is linked to the entry it names, and a field taking a
 part of that entry is filled where the record is empty and checked where it is not.
 What is worth testing is what a lookup will not do: change the record, overwrite what
@@ -27,7 +27,7 @@ from metasource.extract import LOOKED_UP, FieldValue, MetadataRecord
 from metasource.external_lookup import ExternalLookups, final_record, look_up_record
 from metasource.registries import CatalogueOfLife, NcbiTaxonomy
 
-STANDARD = """
+SCHEMA = """
 name: lookup_test
 groups:
   taxonomy: The taxonomic hierarchy of the species recorded
@@ -66,14 +66,14 @@ def _uris(entries):
 
 class _LookingUp(unittest.TestCase):
     """Look up a record whose species the files gave, its other fields as ``stated``."""
-    #: The standard the record was extracted for, and the registries a run is given.
-    STANDARD = STANDARD
+    #: The schema the record was extracted for, and the registries a run is given.
+    SCHEMA = SCHEMA
     REGISTRIES = staticmethod(catalogue_of_life)
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        (self.dir / "standard.yaml").write_text(self.STANDARD)
-        self.standard = str(self.dir / "standard.yaml")
+        (self.dir / "schema.yaml").write_text(self.SCHEMA)
+        self.schema = str(self.dir / "schema.yaml")
         self.asked = []
 
     def _record(self, species, *, assurance="high", **stated) -> MetadataRecord:
@@ -100,7 +100,7 @@ class _LookingUp(unittest.TestCase):
         """The lookups made about the record, and the final record they make."""
         record = self._record(species, assurance=assurance, **stated)
         lookups = look_up_record(record, self.REGISTRIES(fetch or saved_replies(self.asked)),
-                                 self.standard)
+                                 self.schema)
         return lookups, final_record(record, lookups)
 
     def _matches_asked(self):
@@ -248,7 +248,7 @@ class LookupTest(_LookingUp):
     def test_the_record_looked_up_is_not_changed(self):
         record = self._record(["Gammarus duebeni"])
         before = record.to_dict()
-        look_up_record(record, catalogue_of_life(saved_replies()), self.standard)
+        look_up_record(record, catalogue_of_life(saved_replies()), self.schema)
         self.assertEqual(record.to_dict(), before)
 
     def test_a_field_not_looked_up_is_the_extracted_one_without_its_working(self):
@@ -306,7 +306,7 @@ class LookupTest(_LookingUp):
         self.assertEqual(read.values["family"].lookup, "differs")
 
 
-PREFERRING = STANDARD.replace(
+PREFERRING = SCHEMA.replace(
     "link_to: catalogue_of_life", "link_to: [catalogue_of_life, ncbi_taxonomy]")
 
 
@@ -314,7 +314,7 @@ class PreferenceTest(LookupTest):
     """Two registries in order: each name is asked of the preferred one, and of the
     other only when the preferred holds no record for it, or cannot be asked."""
 
-    STANDARD = PREFERRING
+    SCHEMA = PREFERRING
     REGISTRIES = staticmethod(both_registries)
 
     def _asked_of(self, registry):
@@ -402,7 +402,7 @@ class TierTest(_LookingUp):
     """Registries sharing an order: asked together, equals — they corroborate where they
     agree, and give nothing where they differ."""
 
-    STANDARD = TIERED
+    SCHEMA = TIERED
     REGISTRIES = staticmethod(both_registries)
 
     def _record(self, species, *, assurance="high", **stated):
@@ -457,7 +457,7 @@ class CommandTest(_LookingUp):
 
         with mock.patch("metasource.registries.base.fetch_text", saved_replies(self.asked)), \
                 mock.patch("sys.stdout", io.StringIO()):
-            external_lookup.main(["--extracted", str(extracted), "--standard", self.standard,
+            external_lookup.main(["--extracted", str(extracted), "--schema", self.schema,
                                   "--out", str(out), "--record", str(record)])
         lookups = ExternalLookups.load(out)
         self.assertEqual(lookups.fields["genera"].outcome, "added")
@@ -498,8 +498,8 @@ class CountryTest(unittest.TestCase):
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
-        (self.dir / "standard.yaml").write_text(COUNTRIES)
-        self.standard = str(self.dir / "standard.yaml")
+        (self.dir / "schema.yaml").write_text(COUNTRIES)
+        self.schema = str(self.dir / "schema.yaml")
 
     def _look_up(self, country, continent=None):
         from metasource.registries import GeoNames
@@ -512,7 +512,7 @@ class CountryTest(unittest.TestCase):
             "country_name": values("country_name", country),
             "continent_name": values("continent_name", continent),
         })
-        lookups = look_up_record(record, {"geonames": GeoNames(saved_replies())}, self.standard)
+        lookups = look_up_record(record, {"geonames": GeoNames(saved_replies())}, self.schema)
         return lookups, final_record(record, lookups)
 
     def test_a_country_is_linked_and_its_continent_filled_each_with_its_entry(self):
@@ -537,13 +537,13 @@ class CountryTest(unittest.TestCase):
 
 
 class SampleDepositTest(unittest.TestCase):
-    """The standard written for the sample deposit looks up what the deposit states: its
+    """The schema written for the sample deposit looks up what the deposit states: its
     species and its country linked, the families and the continent added from their
     entries — on saved replies, as its record would be."""
 
-    def test_the_sample_standard_links_its_species_and_country_and_fills_the_rest(self):
+    def test_the_sample_schema_links_its_species_and_country_and_fills_the_rest(self):
         from metasource.registries import open_registries
-        from metasource.standards import read_standard
+        from metasource.schemas import read_schema
 
         stated = {"species": ["Gammarus duebeni", "Baetis rhodani", "Asellus aquaticus",
                               "Simulium ornatum"],
@@ -553,7 +553,7 @@ class SampleDepositTest(unittest.TestCase):
                 spec.path, group=spec.group, value=stated.get(spec.path),
                 status="filled" if spec.path in stated else "not_stated",
                 match="high", support="computed", assurance="high",
-            ) for spec in read_standard("quickstart").fields
+            ) for spec in read_schema("quickstart").fields
         })
         lookups = look_up_record(record, open_registries(saved_replies()), "quickstart")
         final = final_record(record, lookups)

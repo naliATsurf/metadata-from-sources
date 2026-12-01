@@ -6,7 +6,7 @@ PYTHON-VERSION := 3.11
 # Targets use `uv run --group <name>`, which adds a dependency group without removing
 # the others; `uv sync` would remove every group it is not given.
 
-.PHONY: help setup hooks uv-clean activate docs docs-rebuild docs-update docs-clean demo docker-install-demo docker-run-demo docker-build-docs docker-build docker-up docker-down docker-logs lint compile test eval ci ci-install secrets
+.PHONY: help setup hooks uv-clean activate docs docs-rebuild docs-update docs-clean demo docker-install-demo docker-run-demo docker-build-docs docker-build docker-up docker-down docker-logs lint compile test ci ci-install secrets
 
 help:
 	@printf '%s\n' \
@@ -22,7 +22,6 @@ help:
 		'  make compile      - byte-compile every Python file to catch syntax errors' \
 		'  make test         - run the unit tests' \
 		'  make secrets      - scan the whole git history for leaked credentials (needs gitleaks)' \
-		'  make eval         - grade the router against the hand-made labels in eval/data' \
 		'' \
 		'Documentation:' \
 		'  make docs         - build the documentation and open it in the browser' \
@@ -104,16 +103,13 @@ lint:
 	$(UV) run ruff check .
 
 compile:
-	$(UV) run python -m compileall -q metasource demo eval examples tests demo_app.py
+	$(UV) run python -m compileall -q metasource demo examples tests demo_app.py
 
 test:
 	$(UV) run python -m unittest discover -s tests -p 'test*.py'
 
 secrets:  # every commit, not only the working tree; --redact keeps secrets out of the output
 	gitleaks git --redact -v .
-
-eval:
-	$(UV) run python -m eval score
 
 ci-install:  # exactly what GitHub's CI installs; the app pages are tested too
 	$(UV) sync --locked --no-default-groups --group demo --group dev

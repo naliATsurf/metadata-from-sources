@@ -20,7 +20,7 @@ from metasource.extract.arbiter import (
     Settlement,
     same_value,
 )
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 SPEC = FieldSpec(path="site", description="The site", type="str", required=False,
                  annotation=str)
@@ -287,6 +287,30 @@ class ModelArbiterTest(unittest.TestCase):
         )
         self.assertEqual(settled[0].status, "conflict")
         self.assertIn("which it was not shown", settled[0].reason)
+
+    def test_a_value_named_by_what_it_says_rather_than_its_id_is_the_one_shown(self):
+        """A model may write the value it chose, not its id: the one value shown
+        written so is the one it named."""
+        settled, _ = self.settle(
+            {"oxygen": {"decision": "choose", "id": "100", "confidence": "high",
+                        "because": "p50 is a response, not a condition"}},
+            self.column_and_sentence(),
+        )
+        self.assertEqual((settled[0].status, settled[0].chosen.value), ("filled", 100.0))
+        settled, _ = self.settle(
+            {"license": {"decision": "choose", "id": "'cc0 1.0'", "confidence": "high"}},
+            self.conflict(),
+        )
+        self.assertEqual(settled[0].chosen.value, "CC0 1.0")
+
+    def test_a_value_named_by_what_it_says_must_be_one_shown(self):
+        """20 is one of the column's values the prompt did not list: still not shown."""
+        settled, _ = self.settle(
+            {"oxygen": {"decision": "choose", "id": "20", "confidence": "high"}},
+            self.column_and_sentence(),
+        )
+        self.assertEqual(settled[0].status, "conflict")
+        self.assertIn("named '20', which it was not shown", settled[0].reason)
 
     def test_a_value_two_sources_give_is_listed_under_both(self):
         _, prompts = self.settle({}, (OXYGEN, [

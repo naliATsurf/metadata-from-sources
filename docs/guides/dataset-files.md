@@ -10,7 +10,7 @@ roles:
 - a **document**, text that may answer a field: a README, a manuscript, notes.
 
 This page says which files are read, and how. To see how a folder of your own was read,
-open it in the app's **Data explorer** ([Demo app](demo.md)).
+open it in the app's **Data viewer** ([Demo app](demo.md)).
 
 ## What is read
 
@@ -24,7 +24,7 @@ open it in the app's **Data explorer** ([Demo app](demo.md)).
 
 A table is a codebook rather than data when one of its columns lists the dataset's column
 names. Other files — an R data file, a script, a JSON record — are listed by the Data
-explorer as not used. Folders inside the dataset's folder are not read.
+viewer as not used. Folders inside the dataset's folder are not read.
 
 ## Tables in text files
 
@@ -138,7 +138,7 @@ column, and names are put over numbers. A sheet that breaks them is read wrongly
 - a header that is itself a number, a year: it reads as data;
 - a meaning carried by colour, or by a comment on a cell.
 
-Open the workbook in the Data explorer: **As written** colours each region over the
+Open the workbook in the Data viewer: **As written** colours each region over the
 sheet — a table green, a codebook blue, notes orange — and **How it was read** says why.
 Where a sheet is read wrongly, the fix is in the sheet: add the empty row or column
 that keeps a note apart, or export the table to a CSV file and put it in the dataset's
@@ -149,7 +149,7 @@ folder.
 A Markdown or text file is read as it is. A PDF is read as the text of its own text
 layer, never a model's reading of it: column by column, without running headers and
 footers, page and line numbers, or its reference list, and a quote from it is cited with
-its page. A scanned PDF has no text layer and is not read; the Data explorer says so.
+its page. A scanned PDF has no text layer and is not read; the Data viewer says so.
 
 Every other section of a manuscript is kept: the title and authors, the abstract, the
 introduction, the methods, the results, the discussion and conclusions, the figure and
@@ -157,4 +157,4 @@ table captions, and the back matter — funding, data availability, author contr
 The reference list runs from its heading to the next section journals print after it
 (acknowledgements, funding, an appendix). A heading is a line set apart in bold, larger
 or in capitals, or a line that is nothing but a section's name (`2. Materials and
-methods`). The Data explorer lists what each PDF leaves out, with its pages.
+methods`). The Data viewer lists what each PDF leaves out, with its pages.

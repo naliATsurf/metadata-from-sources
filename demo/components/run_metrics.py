@@ -3,7 +3,7 @@ where its record's fields ended, and how well backed; and what each stage came t
 
 Drawn rather than tabled, in three layers read top to bottom: two bars of the run — its
 time and its model calls, each split by stage; two bars of the record — where every
-field of the standard ended, and how well the answered ones are backed; and the stages
+field of the schema ended, and how well the answered ones are backed; and the stages
 as a row of linked cards, each saying what it came to. Every part is numbered on its bar
 when it fits and always in its legend, so no number is told by a colour alone, and
 none is shown twice.

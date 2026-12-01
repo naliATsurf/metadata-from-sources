@@ -197,7 +197,7 @@ class DataStorageOnItsOwnTest(unittest.TestCase):
         at.button(key="storage.continue").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertFalse(self.on_storage(at))
-        self.assertTrue([s for s in at.selectbox if s.label == "Standard"], "on the Pipeline")
+        self.assertTrue([s for s in at.selectbox if s.label == "Schema"], "on the Pipeline")
 
         at.button(key=login_status.STORAGE_BUTTON).click().run()
         self.assertTrue(self.on_storage(at))

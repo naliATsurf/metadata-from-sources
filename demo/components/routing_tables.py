@@ -1,10 +1,11 @@
 """A field plan shown for reading: each field's mapped sources, and where in them the value is.
 
-The plan's file names its parts as the router does — a judge's choice, note and values
-— and keeps every candidate it weighed. A reader of a run wants less: for each field,
-each mapped source as ``source#location`` — where extraction reads the value — with its
-type and its match confidence, what the documents state, and the rationale. So the
-Routing tab shows that, a row per mapped source, and a selected row its field in full.
+The plan's file names its parts as the router does — each matcher's choice and note,
+each passage's value — and keeps every candidate it weighed. A reader of a run wants
+less: for each field, what the documents state, each mapped source — its type, then
+``source#location``, where extraction reads the value — why it was taken, the quote, and
+its match confidence. So the Routing tab shows that, a row per mapped source, whether
+the field applies last, and a selected row its field in full.
 A click on a mapped source shows it where it is, highlighted, and so does every source
 the field's detail names (:mod:`demo.components.source_view`). Collapsed below: the
 coverage, and what the routing was made from. Below the table, for a property that
@@ -31,9 +32,11 @@ from demo.components.sources import (
 from metasource.extract.applicability import APPLIES, UNDECIDED, decision
 from metasource.extract.record import NOT_APPLICABLE, FieldValue
 from metasource.extract.rules import as_text
-from metasource.standards import group_label, read_standard, rule_text
+from metasource.schemas import group_label, read_schema, rule_text
 from metasource.router.judge import TOOL_PREFIX
-from metasource.router.route import DescribedRecord, FieldPlan, FieldRouting, source_type
+from metasource.router.route import (
+    NO_REASON, DescribedRecord, FieldPlan, FieldRouting, source_type,
+)
 
 #: Each type of source (:data:`~metasource.router.route.SOURCE_TYPES`), marked apart
 #: from the source itself, in the order the coverage lists them.
@@ -45,44 +48,46 @@ NO_SOURCE = "– none"
 
 _COLUMNS = {
     "Field": st.column_config.TextColumn(width="medium", pinned=True),
-    "Applies": st.column_config.TextColumn(
-        width="large",
-        help="Whether the field applies to this dataset, by the standard's rule "
-             "(applies_when), on the values extraction read: ✓ applies; ⊘ not "
-             "applicable, the field it depends on holds another value; ? undecided, that "
-             "field is not stated. Empty for a field the standard always asks for."),
-    "Source type": st.column_config.TextColumn(
-        width=120,
-        help="The kind of source: a column's values, a column's description (its "
-             "name, definition or unit, as a data dictionary or a document gives it), a "
-             "calculation on the data, sentences in a document, or a public registry the "
-             "standard looks the field up in; none when nothing answers the field."),
-    "Mapped source": st.column_config.TextColumn(
-        width="large",
-        help="A source the field is mapped to — where extraction reads the value — as "
-             "source#location, the leading one first: a table and its column; a "
-             "document and the characters a quote is at, counted from its start; a "
-             "table and the calculation run on it, with the columns it is given. Click "
-             "one marked 🔍 to see it where it is, highlighted. Not exact: the quote is "
-             "found only once case, spacing and what is not a letter or digit are set "
-             "aside; compare it with the text."),
-    "Match confidence": st.column_config.TextColumn(
-        width=135,
-        help="Confidence that this source answers the field. The leading source's is "
-             "the field's. How well the value itself is supported is graded at "
-             "extraction, in the Record."),
     "Stated value": st.column_config.TextColumn(
         width="medium",
         help="The value the documents state for the field, or a column's description "
              "states; ⊘ does not apply, when a passage says the field does not apply to "
              "the study. A column's or a calculation's value is read at extraction, and "
              "is in the Record."),
+    "Mapped source": st.column_config.TextColumn(
+        width="large",
+        help="A source the field is mapped to — where extraction reads the value — the "
+             "leading one first: its type, then where it is, as source#location. ▦ A "
+             "column: its table and the column. ▤ A column's description: where it is "
+             "read, a data dictionary's row or a document's sentence. ƒ A calculation: "
+             "its table and the calculation run on it, with the columns it is given. ¶ A "
+             "document: the characters a quote is at, counted from its start. – none, "
+             "when nothing answers the field. Click one marked 🔍 to see it where it is, "
+             "highlighted. Not exact: the quote is found only once case, spacing and "
+             "what is not a letter or digit are set aside; compare it with the text."),
+    "Reason": st.column_config.TextColumn(
+        width="large",
+        help="Why this source was taken, as what chose it said: the model's reason for "
+             "a column, a calculation or a passage, or the words the source shares "
+             "with the field's description; no reason given, when the model gave none. "
+             "A column in several tables has one reason, as it was chosen once for all "
+             "of them. A type or unit mismatch found for the source follows. For a field "
+             "with no source, why none answers it."),
     "Quote": st.column_config.TextColumn(
         width="large", help="The sentence the stated value is read from, as the model "
                             "quoted it; for a column's description, what the data "
                             "dictionary or document says of the column."),
-    "Rationale": st.column_config.TextColumn(
-        width="large", help="The reason the source was taken, or none was."),
+    "Match confidence": st.column_config.TextColumn(
+        width=135,
+        help="Confidence that this source answers the field. The leading source's is "
+             "the field's. How well the value itself is supported is graded at "
+             "extraction, in the Record."),
+    "Applies": st.column_config.TextColumn(
+        width="large",
+        help="Whether the field applies to this dataset, by the schema's rule "
+             "(applies_when), on the values extraction read: ✓ applies; ⊘ not "
+             "applicable, the field it depends on holds another value; ? undecided, that "
+             "field is not stated. Empty for a field the schema always asks for."),
 }
 
 
@@ -91,7 +96,7 @@ def render_routing_tables(plan: FieldPlan, *, key: str, files: SourceFiles = NO_
     """A row per mapped source, a click on one showing it where it is, a selected field
     in full below, and the corroboration, the coverage and the inputs collapsed.
     ``files`` are those the sources are in; ``applies``, whether each field with a rule
-    applied (:func:`applicability_of`), shown when the standard has rules."""
+    applied (:func:`applicability_of`), shown when the schema has rules."""
     if not plan.judged:
         st.caption(":orange[Not chosen by a model: word matches only.]")
     rows, fields, sources = [], [], []
@@ -159,43 +164,59 @@ def rows_of(path: str, routing: FieldRouting, *, judged: bool,
             applies: Optional[Mapping[str, str]] = None,
             files: SourceFiles = NO_FILES) -> list[dict[str, Any]]:
     """A field's rows: one per mapped source — per quote, for a document's — each with
-    its type, where it is (:func:`~demo.components.sources.readable_location`, in
-    ``files``), its match confidence and the value stated there. The field, whether it
-    applies (with ``applies``) and the rationale are on its first row only, so a field
-    reads as one block; a field with no source is one row."""
-    rationale = _rationale(routing, judged=judged)
+    the value stated there, its type and where it is (:func:`_located`), its own reason
+    and quote, and its match confidence; the reason is
+    :data:`~metasource.router.route.NO_REASON` where what chose it gave none. The field
+    and whether it applies (with ``applies``) are on its first row only, so a field
+    reads as one block; a field with no source is one row, its reason why nothing
+    answers it."""
     rows = []
-    for index, entry in enumerate(mapped_sources(routing) or [Mapped(None, "")]):
+    nothing = Mapped(None, "", reason=_unanswered_reason(routing, judged=judged))
+    for index, entry in enumerate(mapped_sources(routing) or [nothing]):
         first = index == 0
         rows.append({
             "Field": path if first else "",
-            **({"Applies": applies.get(path, "") if first else ""} if applies else {}),
-            "Source type": SOURCE_TYPE.get(entry.type, NO_SOURCE),
-            "Mapped source": readable_location(entry.source, files) if entry.source
-            else NOT_LOCATED if entry.quote else "",
+            "Stated value": entry.value,
+            "Mapped source": _located(entry, files),
+            "Reason": entry.reason or NO_REASON,
+            "Quote": entry.quote,
             "Match confidence": GRADE_MARK.get(entry.match, "—"),
-            "Stated value": entry.value, "Quote": entry.quote,
-            "Rationale": rationale if first else "",
+            **({"Applies": applies.get(path, "") if first else ""} if applies else {}),
         })
     return rows
 
 
-#: Where a quote is that is not word for word in the text.
-NOT_LOCATED = "not located"
+#: A quote that is not word for word in its passage's text.
+QUOTE_NOT_FOUND = "quote not found"
+#: A passage the reader gave a value for with no sentence to show it in.
+NO_QUOTE = "no quote given"
+
+
+def _located(entry: "Mapped", files: SourceFiles) -> str:
+    """A mapped source's type, then where it is
+    (:func:`~demo.components.sources.readable_location`, in ``files``), marked when it
+    is a quote not found in its passage: the passage itself, when none of its quotes was
+    found, or no place. A field with no source is :data:`NO_SOURCE`."""
+    kind = SOURCE_TYPE.get(entry.type, NO_SOURCE)
+    mark = QUOTE_NOT_FOUND if entry.quote else NO_QUOTE
+    if entry.source is None:
+        return f"{kind} · {mark}" if entry.type == "document" else kind
+    where = f"{kind} · {readable_location(entry.source, files)}"
+    return where if entry.found else f"{where} · {mark}"
 
 #: What a passage states for a field it says does not apply.
 DOES_NOT_APPLY = "⊘ does not apply"
 
 
 def applicability_of(record: Optional[Mapping[str, Any]]) -> Dict[str, str]:
-    """Whether each field with a rule applied, in words, by the rules of the standard
+    """Whether each field with a rule applied, in words, by the rules of the schema
     ``record`` names and the values it holds: what the Routing tab's **Applies** column
-    shows. Empty without a record, for a standard with no rules, or one that cannot be
+    shows. Empty without a record, for a schema with no rules, or one that cannot be
     read now."""
-    if not record or not record.get("standard"):
+    if not record or not record.get("schema"):
         return {}
     try:
-        specs = read_standard(record["standard"]).fields
+        specs = read_schema(record["schema"]).fields
     except ValueError:
         return {}
     values = {path: FieldValue.from_dict({**entry, "field": path})
@@ -221,15 +242,18 @@ def applicability_of(record: Optional[Mapping[str, Any]]) -> Dict[str, str]:
 
 
 class Mapped(NamedTuple):
-    """One source a field is mapped to: its place, its type, its match confidence, and
-    for a quote, the value its passage states. ``source`` is ``None`` for a quote not
-    located in its passage."""
+    """One source a field is mapped to: its place, its type, its match confidence, for a
+    quote the value its passage states, and why it was taken. ``source`` is ``None`` for
+    a quote not found in a passage where another was; ``found`` is false for any quote
+    not found."""
 
     source: Optional[Source]
     type: str                   # column | tool | document; empty for no source
     match: str = "none"         # high | medium | low | none
     value: str = ""
     quote: str = ""
+    reason: str = ""
+    found: bool = True
 
 
 def mapped_sources(routing: FieldRouting) -> list[Mapped]:
@@ -243,33 +267,51 @@ def mapped_sources(routing: FieldRouting) -> list[Mapped]:
 
     A quote's location is its citation. A passage none of whose quotes could be located
     stays mapped whole, so its quotes take its location; a quote not located in a
-    passage where another was has none of its own: its source is ``None``.
+    passage where another was has none of its own: its source is ``None``. Either is
+    marked not ``found``.
+
+    Each carries its reason: a passage's quotes their passage's, every other source what
+    chose it gave (:func:`_reason`).
     """
     runs = iter(routing.tool_arguments)
     mapped: list[Mapped] = []
     for candidate in routing.candidates:
-        if candidate.kind == "quoted_span" and routing.judge_values:
+        if candidate.kind == "quoted_span" and routing.passage_values:
             continue
         if candidate.kind == "column_description" and routing.description_values:
             if not any(entry.type == "description" for entry in mapped):
                 mapped += _described(routing, candidate)
             continue
-        mapped.append(Mapped(of_candidate(candidate, runs), source_type(candidate),
-                             candidate.match or "none"))
-    cited = {citation for stated in routing.judge_values for citation in stated.citations
+        arguments = next(runs, None) if candidate.kind == "tool" else None
+        mapped.append(Mapped(
+            of_candidate(candidate, iter([arguments] if arguments is not None else [])),
+            source_type(candidate), candidate.match or "none",
+            reason=_reason(routing, candidate, arguments)))
+    cited = {citation for stated in routing.passage_values for citation in stated.citations
              if citation}
     spans = [of_candidate(candidate, runs) for candidate in routing.candidates
              if candidate.kind == "quoted_span"]
     passages = iter([span for span in spans if str(span) not in cited])
-    for stated in routing.judge_values:
+    for stated in routing.passage_values:
         whole = None if any(stated.citations) else next(passages, None)
         value = (DOES_NOT_APPLY if stated.not_applicable
                  else "" if stated.value is None else " ".join(as_text(stated.value).split()))
-        for index, (quote, citation) in enumerate(zip(stated.quotes, stated.citations)):
+        quoted = list(zip(stated.quotes, stated.citations)) or [("", None)]
+        for index, (quote, citation) in enumerate(quoted):
             source = (of_citation(citation, quote, exact=stated.is_exact(index)) if citation
                       else whole)
-            mapped.append(Mapped(source, "document", stated.confidence, value, quote))
+            mapped.append(Mapped(source, "document", stated.confidence, value, quote,
+                                 reason=stated.because, found=citation is not None))
     return mapped
+
+
+def _reason(routing: FieldRouting, candidate: Any,
+            arguments: Optional[Mapping[str, str]]) -> str:
+    """Why a column or a calculation run was taken
+    (:meth:`~metasource.router.route.FieldRouting.reason_for`), then what type fit found
+    about that one source."""
+    reason = routing.reason_for(candidate, arguments)
+    return " · ".join(([reason] if reason else []) + routing.checks_on(candidate, arguments))
 
 
 def _described(routing: FieldRouting, column: Any) -> list[Mapped]:
@@ -282,14 +324,16 @@ def _described(routing: FieldRouting, column: Any) -> list[Mapped]:
         for quote, citation in zip(stated.quotes, stated.citations):
             source = (of_citation(citation, quote) if citation else None) or of_candidate(
                 column, iter(()))
-            found.append(Mapped(source, "description", stated.confidence, value, quote))
+            found.append(Mapped(source, "description", stated.confidence, value, quote,
+                                reason=stated.because))
     return found
 
 
 def sources_of(routing: FieldRouting, *, judged: bool) -> list[Mapped]:
-    """Each source the field is read from, once each, the leading first, with its type
-    and match confidence. Without a model only the closest match is a source: the rest
-    are guesses ranked below it."""
+    """Each source the field is read from, once each, the leading first, with its type,
+    match confidence and reason (:data:`~metasource.router.route.NO_REASON` where what
+    chose it gave none); a passage's reason is with its value, not here. Without
+    a model only the closest match is a source: the rest are guesses ranked below it."""
     candidates = routing.candidates if judged else routing.candidates[:1]
     runs = iter(routing.tool_arguments)
     unique: dict[str, Mapped] = {}
@@ -298,44 +342,54 @@ def sources_of(routing: FieldRouting, *, judged: bool) -> list[Mapped]:
             for entry in _described(routing, candidate):
                 unique.setdefault(str(entry.source), entry)
             continue
-        entry = Mapped(of_candidate(candidate, runs), source_type(candidate),
-                       candidate.match or "none")
+        arguments = next(runs, None) if candidate.kind == "tool" else None
+        read = candidate.kind == "quoted_span" and routing.passage_values
+        entry = Mapped(
+            of_candidate(candidate, iter([arguments] if arguments is not None else [])),
+            source_type(candidate), candidate.match or "none",
+            reason="" if read else _reason(routing, candidate, arguments) or NO_REASON)
         unique.setdefault(str(entry.source), entry)
     return list(unique.values())
 
 
-def _rationale(routing: FieldRouting, *, judged: bool) -> str:
-    """The model's reason for the source, or the router's own for none, in a reader's
-    words."""
-    if routing.status == "unanswered":
-        return ("No column, calculation or passage the models read answers this field."
-                if judged else
-                "No column or passage shares a word with the field's description.")
-    return routing.judge_note or ""
+def _unanswered_reason(routing: FieldRouting, *, judged: bool) -> str:
+    """Why nothing answers a field, as the models and the router said
+    (:meth:`~metasource.router.route.FieldRouting.why_unanswered`); for a plan an older
+    version saved without saying, in a reader's words."""
+    return routing.why_unanswered() or (
+        "No column, calculation or passage the models read answers this field." if judged
+        else "No column or passage shares a word with the field's description.")
 
 
 def _render_field(
     path: str, routing: FieldRouting, *, judged: bool, files: SourceFiles, key: str,
 ) -> None:
-    """One field: its description, rationale, each source with its type and match
-    confidence, and every quote with its location, each source a button that shows it
-    where it is."""
+    """One field: its description, each source with its type and match confidence under
+    the reason it was taken on — once for the sources sharing one — and every quote
+    with its location and its passage's reason, each source a button that shows it
+    where it is. A field nothing answers has its reason for that; a calculation chosen
+    but not run, its own."""
     st.markdown(f"**{escape_markdown(path)}**")
     st.caption(f"Field description: {escape_markdown(routing.query)}")
     lines = []
-    rationale = _rationale(routing, judged=judged)
-    if rationale:
-        lines.append(f"**Rationale** · {escape_markdown(rationale)}")
-    if routing.tool_choice and routing.tool_note:
+    if routing.status == "unanswered":
+        lines.append("**Reason** · "
+                     + escape_markdown(_unanswered_reason(routing, judged=judged)))
+    elif routing.tool_choice and routing.tool_note and not any(
+            candidate.kind == "tool" for candidate in routing.candidates):
         tool = routing.tool_choice.removeprefix(TOOL_PREFIX)
-        lines.append(f"**Rationale for {escape_markdown(tool)}** · "
+        lines.append(f"**Reason for {escape_markdown(tool)}** · "
                      f"{escape_markdown(routing.tool_note)}")
     if lines:
         st.markdown("  \n".join(lines))
     sources = sources_of(routing, judged=judged)
     if sources:
         st.markdown(f"**{'Mapped sources' if judged else 'Closest match by words'}**")
+    shown = ""
     for index, entry in enumerate(sources):
+        if entry.reason and entry.reason != shown:
+            st.markdown(f"**Reason** · {escape_markdown(entry.reason)}")
+        shown = entry.reason
         with st.container(horizontal=True, vertical_alignment="center", gap="small"):
             st.markdown(f"{SOURCE_TYPE.get(entry.type, NO_SOURCE)} · "
                         f"{GRADE_MARK.get(entry.match, '—')}", width="content")
@@ -348,13 +402,16 @@ def _render_field(
         for quote in stated.quotes:
             if quote:
                 st.markdown(f"> {escape_markdown(quote)}")
-    if routing.judge_values:
+    if routing.passage_values:
         st.markdown("**Stated values**")
-    for number, stated in enumerate(routing.judge_values):
+    for number, stated in enumerate(routing.passage_values):
         value = ("it does not apply" if stated.not_applicable
                  else "no value" if stated.value is None else as_text(stated.value))
         grade = GRADE_MARK.get(stated.confidence)
         st.markdown(f"**{escape_markdown(value)}**" + (f" · {grade}" if grade else ""))
+        st.markdown(f"**Reason** · {escape_markdown(stated.because or NO_REASON)}")
+        if not stated.quotes:
+            st.caption(NO_QUOTE)
         for index, (quote, citation) in enumerate(zip(stated.quotes, stated.citations)):
             st.markdown(f"> {escape_markdown(quote)}")
             source = (of_citation(citation, quote, exact=stated.is_exact(index)) if citation
@@ -372,7 +429,7 @@ def _render_field(
 def _where(citation: Optional[str]) -> str:
     """Where a quote is, as its citation, ``source#location``."""
     if not citation:
-        return ":orange[Not located: the quote is not word for word in the text.]"
+        return ":orange[Quote not found: it is not word for word in the text.]"
     return escape_markdown(citation)
 
 
@@ -398,9 +455,9 @@ def _render_coverage(coverage: dict[str, Any]) -> None:
 
 
 def _render_inputs(plan: FieldPlan) -> None:
-    """The standard routed, how the sources were selected, and what the model was shown."""
+    """The schema routed, how the sources were selected, and what the model was shown."""
     lines = [
-        f"**Standard** · `{plan.schema_name}`",
+        f"**Schema** · `{plan.schema_name}`",
         f"**Source selection** · {'by a model' if plan.judged else 'by word match'}",
     ]
     if plan.catalog_shown:

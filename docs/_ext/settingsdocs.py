@@ -156,7 +156,7 @@ def _page() -> list[str]:
         "",
         "| Chosen by | Variable | Default |",
         "|---|---|---|",
-        f"| `--settings PROFILE` on `resolve`, `route`, `extract` and the eval | `{ENV_VAR}` "
+        f"| `--settings PROFILE` on `resolve`, `route`, `extract` and `batch` | `{ENV_VAR}` "
         "| `settings/default.yaml`, when it exists |",
         "",
         *_model_sections(),

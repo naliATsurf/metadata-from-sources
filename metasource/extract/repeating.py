@@ -3,7 +3,7 @@ a whole.
 
 A study has several conditions, each a temperature, a photoperiod and a food that belong
 together. Read one field at a time, each varies over its values, and which went with
-which is lost. So a property the standard declares to repeat (``repeats``) is filled per
+which is lost. So a property the schema declares to repeat (``repeats``) is filled per
 record, once every field is read:
 
 - **Records found in the data.** Of the property's fields that extraction read from
@@ -24,7 +24,7 @@ record, once every field is read:
   is (:mod:`metasource.extract.arbiter`): the same value corroborates, another is a
   conflict.
 - **What a record found in the data takes** (``records_from_data``): a condition
-  measurements were taken under is a test. The standard says so, not a file, so it is
+  measurements were taken under is a test. The schema says so, not a file, so it is
   ``assumed``, graded low, and a source stating the field replaces it. It counts in
   matching: "acclimated at 15 °C" is not the test at 15 °C but a record of its own.
   Documents that describe records of the assumed kind as well tell the phases apart, so
@@ -60,7 +60,7 @@ from metasource.extract.record import (
 from metasource.extract.rules import assurance, holds_many, quoted_source, to_field_type
 from metasource.extract.values import ASSUMED, COMPUTED, _call, read_quoted
 from metasource.router import DescribedRecord, FieldRouting
-from metasource.standards import FieldSpec, RepeatingGroup
+from metasource.schemas import FieldSpec, RepeatingGroup
 
 #: Most rows of combinations read for a property's records: the identifying columns'
 #: combinations with those of every other column the table holds for the property.
@@ -77,11 +77,11 @@ class _Record:
     sources: List[str]
     #: Each identifying field it gives, as read: what records are matched on.
     identity: Dict[str, Any] = field(default_factory=dict)
-    #: The identifying fields whose value the standard assumes, rather than a source.
+    #: The identifying fields whose value the schema assumes, rather than a source.
     assumed: Set[str] = field(default_factory=set)
     candidates: Dict[str, List[Candidate]] = field(default_factory=dict)
     rejected: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)
-    #: What a field holds when no source gives it a value: what the standard assumes,
+    #: What a field holds when no source gives it a value: what the schema assumes,
     #: or nothing, and why.
     fallback: Dict[str, FieldValue] = field(default_factory=dict)
 
@@ -221,8 +221,8 @@ def _from_data(
                     spec.path, **base, value=group.records_from_data[spec.path],
                     status=FILLED, support=ASSUMED, match="high",
                     assurance=assurance("high", ASSUMED),
-                    citation=f"the standard: a record found in {table}",
-                    reason="a record found in the data, which the standard takes this to "
+                    citation=f"the schema: a record found in {table}",
+                    reason="a record found in the data, which the schema takes this to "
                            "be until a source states otherwise",
                 )
             else:
@@ -297,9 +297,9 @@ def _match(data: List[_Record], told: List[_Record], group: RepeatingGroup) -> L
     """Join each described record to the records found in the data it agrees with, and
     return those it agrees with none of: records of their own.
 
-    Documents that describe a record of the kind the standard assumes tell the phases
+    Documents that describe a record of the kind the schema assumes tell the phases
     apart; then a record found in the data that no described record agrees with takes
-    those that agree with it on all but what the standard assumes.
+    those that agree with it on all but what the schema assumes.
     """
     joins: List[Tuple[_Record, _Record]] = []
     matched: Set[int] = set()

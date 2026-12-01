@@ -1,4 +1,4 @@
-"""Example: route a standard with judges that are not models.
+"""Example: route a schema with judges that are not models.
 
 Every LLM role in the pipeline (see :mod:`metasource.llm_roles`) hangs on one of two seams, and
 this routes a real bundle through both without a model, a key, or a call:
@@ -14,7 +14,7 @@ this routes a real bundle through both without a model, a key, or a call:
 What the run then shows is the routing itself: which fields a judge answered, which it
 refused, and which nothing in the bundle can answer at all::
 
-    python examples/route_with_your_own_judge.py
+    python examples/route_with_a_judge_in_code.py
 """
 
 from __future__ import annotations
@@ -24,14 +24,14 @@ import re
 
 from metasource.pipelines import (
     DEFAULT_BUNDLE,
-    DEFAULT_STANDARD,
+    DEFAULT_SCHEMA,
     Judges,
     resolve_directory,
     route,
 )
 from metasource.router import ColumnMatcher, LLMPassageReader, Verdict
 
-STANDARD = DEFAULT_STANDARD
+SCHEMA = DEFAULT_SCHEMA
 
 
 class NameMatcher(ColumnMatcher):
@@ -80,19 +80,19 @@ def main() -> None:
     reader = watching("passage reader")
     field_plan = route(
         resolved,
-        STANDARD,
+        SCHEMA,
         judges=Judges(columns=NameMatcher(), passages=LLMPassageReader(reader)),
     )
 
     coverage = field_plan.coverage()
-    print(f"\n{STANDARD}: {coverage['routed']}/{coverage['total']} routed, "
+    print(f"\n{SCHEMA}: {coverage['routed']}/{coverage['total']} routed, "
           f"by source type {coverage['by_source_type']}")
 
     print("\nAnswered by the name matcher:")
     for path, routing in field_plan.routings.items():
         if routing.lead is not None and routing.lead.kind == "computed_column":
             print(f"  {path:<28} {routing.candidates[0].resource}::"
-                  f"{routing.candidates[0].locator} — {routing.judge_note}")
+                  f"{routing.candidates[0].locator} — {routing.column_note}")
 
     print(f"\nUnanswered ({len(coverage['unanswered'])}): "
           f"{', '.join(coverage['unanswered'][:6])} …")

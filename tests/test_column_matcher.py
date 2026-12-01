@@ -18,7 +18,7 @@ from metasource.router.column_matcher import (
     table_card,
 )
 from metasource.router.judge import Verdict
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def _column(resource, name, description=None, units=None, value_range=None,
@@ -313,6 +313,13 @@ class DescriptionTest(unittest.TestCase):
         invoke = _scripted("{}")
         LLMColumnMatcher(invoke).match(fields=[_field("trait_unit")], cards=DESCRIBED)
         self.assertIn('"from": "cells"|"description"', invoke.prompts[0])
+
+    def test_the_prompt_says_a_field_of_names_is_not_a_column_of_numbers(self):
+        """A field asking which kind of quantity was measured is answered by what the
+        column measures, not by its measurements."""
+        invoke = _scripted("{}")
+        LLMColumnMatcher(invoke).match(fields=[_field("trait_unit")], cards=DESCRIBED)
+        self.assertIn("never answered by cells that are numbers", invoke.prompts[0])
 
 
 if __name__ == "__main__":

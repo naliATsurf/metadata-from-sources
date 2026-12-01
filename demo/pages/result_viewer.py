@@ -51,6 +51,7 @@ from demo.components.result_tabs import TABS, render_result_tabs
 from demo.components.run_metrics import render_run_metrics
 from metasource.cli.display import OUT
 from metasource.extract import MetadataRecord
+from metasource.old_saved_files import with_schema_key
 
 KEY = "result_viewer"
 TITLE = "Result viewer"
@@ -128,12 +129,12 @@ class _Result:
 def main() -> None:
     """Render the page: the run picked, among those in the Results folder and those sent
     from the reader's computer, and its results, a tab each."""
-    where, _ = st.columns(2)
+    # Wide: a run's folder is named with the path it is in, which a narrow list cuts off.
+    where, _ = st.columns([2, 1])
     with where:
         found, nowhere = _results()
-        with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
-            picked = _pick(found)
-            _from_your_computer()
+        picked = _pick(found)
+        _from_your_computer()
         if picked is None:
             st.info(f"No result in {nowhere}.")
             return
@@ -442,7 +443,7 @@ def _record_in(folder: Path) -> Path | None:
 def saved_records(folder: Path) -> list[Path]:
     """The records directly in ``folder``, newest first.
 
-    A file is a record when it is JSON naming a standard and holding its values, which
+    A file is a record when it is JSON naming a schema and holding its values, which
     is what both ways of saving one write; any other file in the folder is passed over,
     and so is the extraction's own record beside a final one.
     """
@@ -465,10 +466,10 @@ def _is_record(path: str, mtime: int) -> bool:
 
 
 def is_record(data: Any) -> bool:
-    """Whether ``data``, a file read as JSON, is a record: it names a standard and holds
+    """Whether ``data``, a file read as JSON, is a record: it names a schema and holds
     its values."""
     return (
-        isinstance(data, dict) and "standard" in data
+        isinstance(data, dict) and "schema" in with_schema_key(data)
         and isinstance(data.get("values"), dict)
     )
 

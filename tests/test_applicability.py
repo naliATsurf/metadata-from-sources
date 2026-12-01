@@ -1,5 +1,5 @@
-"""Tests for when a field applies (metasource/standards.py's ``applies_when``, and
-metasource/extract/applicability.py): a standard's rules, checked as it is read, and a
+"""Tests for when a field applies (metasource/schemas.py's ``applies_when``, and
+metasource/extract/applicability.py): a schema's rules, checked as it is read, and a
 field that does not apply told apart from one nothing states."""
 
 import tempfile
@@ -11,9 +11,9 @@ from metasource.extract.applicability import apply_rules
 from metasource.extract.record import (
     FILLED, NOT_APPLICABLE, NOT_STATED, VARIES, FieldValue, gaps_of,
 )
-from metasource.standards import read_standard, rule_text
+from metasource.schemas import read_schema, rule_text
 
-STANDARD = """\
+SCHEMA = """\
 groups:
   method:
     description: How the experiment was carried out.
@@ -51,7 +51,7 @@ fields:
 """
 
 
-class StandardRuleTest(unittest.TestCase):
+class SchemaRuleTest(unittest.TestCase):
     """A rule is read, combined with its groups', and refused when it cannot be decided."""
 
     def setUp(self):
@@ -64,11 +64,11 @@ class StandardRuleTest(unittest.TestCase):
 
     def _refused(self, text):
         with self.assertRaises(ValueError) as caught:
-            read_standard(self._file(text))
+            read_schema(self._file(text))
         return str(caught.exception)
 
     def test_a_field_takes_its_groups_rules_and_its_own(self):
-        spec = {s.path: s for s in read_standard(self._file(STANDARD)).fields}
+        spec = {s.path: s for s in read_schema(self._file(SCHEMA)).fields}
         self.assertEqual(spec["chamber_volume"].applies_when,
                          (("trait_type", ("metabolic_rate",)),))
         self.assertEqual(spec["chamber_material"].applies_when, (
@@ -76,31 +76,31 @@ class StandardRuleTest(unittest.TestCase):
         self.assertEqual(spec["salinity"].applies_when, (("aquatic", (True,)),))
         self.assertEqual(spec["trait_type"].applies_when, ())
         # It reaches the field the pipeline reads.
-        walked = {s.path: s for s in read_standard(self._file(STANDARD)).fields}
+        walked = {s.path: s for s in read_schema(self._file(SCHEMA)).fields}
         self.assertEqual(walked["chamber_material"].applies_when,
                          spec["chamber_material"].applies_when)
         self.assertEqual(rule_text(spec["chamber_material"].applies_when),
                          "trait_type is metabolic_rate and breathing is aquatic or aerial")
 
-    def test_a_field_the_standard_does_not_have_cannot_decide(self):
-        self.assertIn("no field 'realm'", self._refused(STANDARD.replace(
+    def test_a_field_the_schema_does_not_have_cannot_decide(self):
+        self.assertIn("no field 'realm'", self._refused(SCHEMA.replace(
             "applies_when: {aquatic: true}", "applies_when: {realm: marine}")))
 
     def test_only_a_field_with_listed_values_or_yes_or_no_can_decide(self):
-        refused = self._refused(STANDARD.replace(
+        refused = self._refused(SCHEMA.replace(
             "applies_when: {aquatic: true}", "applies_when: {chamber_material: glass}"))
         self.assertIn("lists no values and is no yes-or-no field", refused)
 
     def test_a_value_the_deciding_field_does_not_list_is_refused(self):
-        refused = self._refused(STANDARD.replace(
+        refused = self._refused(SCHEMA.replace(
             "{breathing: [aquatic, aerial]}", "{breathing: [aquatic, bimodal]}"))
         self.assertIn("'bimodal'", refused)
         self.assertIn("aquatic or aerial", refused)
-        self.assertIn("use True or False", self._refused(STANDARD.replace(
+        self.assertIn("use True or False", self._refused(SCHEMA.replace(
             "applies_when: {aquatic: true}", "applies_when: {aquatic: yes please}")))
 
     def test_a_field_deciding_its_own_rule_is_refused(self):
-        looped = STANDARD.replace(
+        looped = SCHEMA.replace(
             "    values: [aquatic, aerial]\n",
             "    values: [aquatic, aerial]\n    applies_when: {trait_type: metabolic_rate}\n",
         ).replace(
@@ -111,7 +111,7 @@ class StandardRuleTest(unittest.TestCase):
         self.assertIn("depends on itself", self._refused(looped))
 
     def test_a_group_rule_is_written_as_a_mapping(self):
-        self.assertIn("applies_when", self._refused(STANDARD.replace(
+        self.assertIn("applies_when", self._refused(SCHEMA.replace(
             "applies_when: {trait_type: metabolic_rate}", "applies_when: metabolic_rate")))
 
 
@@ -120,8 +120,8 @@ class ApplyRulesTest(unittest.TestCase):
 
     def setUp(self):
         path = Path(tempfile.mkdtemp()) / "s.yaml"
-        path.write_text(STANDARD)
-        self.specs = read_standard(path).fields
+        path.write_text(SCHEMA)
+        self.specs = read_schema(path).fields
 
     def _values(self, **given):
         values = {spec.path: FieldValue(spec.path, required=spec.required)
@@ -137,7 +137,7 @@ class ApplyRulesTest(unittest.TestCase):
         volume = values["chamber_volume"]
         self.assertEqual(volume.status, NOT_APPLICABLE)
         self.assertEqual(volume.reason, "not applicable: trait_type is development; the "
-                                        "standard applies it when trait_type is metabolic_rate")
+                                        "schema applies it when trait_type is metabolic_rate")
         self.assertTrue(volume.required)
         self.assertNotIn("chamber_volume", [gap.field for gap in gaps_of(values)])
         # One that applies, or is not decided, stays as it was.
@@ -171,7 +171,7 @@ class ApplyRulesTest(unittest.TestCase):
         self.assertEqual(values["chamber_material"].status, NOT_STATED)
         self.assertEqual(values["chamber_volume"].status, NOT_STATED)
         self.assertEqual(values["salinity"].status, NOT_APPLICABLE)
-        self.assertIn("aquatic is false; the standard applies it when aquatic is true",
+        self.assertIn("aquatic is false; the schema applies it when aquatic is true",
                       values["salinity"].reason)
 
 

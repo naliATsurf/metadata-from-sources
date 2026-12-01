@@ -301,40 +301,43 @@ def render_concurrent_calls(*, disabled: bool) -> int:
     The one setting besides the model switch worth asking up front: on a slow model it is
     the largest saving, and it changes how long a run takes, not what it finds. A view of
     the panel's own setting in the same sense the panel's two views are (:class:`_View`),
-    so the page and the panel never disagree. A slider, not a number box: a box applies
-    a typed value only on Enter, a slider as soon as it is let go.
+    so the page and the panel never disagree. One line, its name beside a list of
+    numbers, so it sits in a row of its own among the page's switches: a list applies a
+    number as soon as it is picked, where a number box waits for Enter.
     """
-    return int(st.slider(
-        "Concurrent calls",
-        min_value=1,
-        max_value=32,
-        step=1,
-        disabled=disabled,
-        help=(
-            "How many model calls the field router issues at once (`--llm-workers`). "
-            "It makes most of a run's calls; the catalog's reader and the arbiter issue "
-            "theirs one at a time. A self-hosted endpoint batches concurrent requests, "
-            "so more at once is usually faster. Also under Field router in the "
-            "settings below."
-        ),
-        **_View("pipeline").bind("routing", "llm_workers", run_setting("route", "llm_workers")),
-    ))
+    view = _View("pipeline").bind("routing", "llm_workers", run_setting("route", "llm_workers"))
+    current = st.session_state[view["key"]]
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+        st.markdown(":gray[Concurrent calls]" if disabled else "Concurrent calls",
+                    width="content", help=_CONCURRENT_CALLS_HELP)
+        return int(st.selectbox(
+            "Concurrent calls", sorted({*range(1, 33), current}), disabled=disabled,
+            label_visibility="collapsed", width=90, **view,
+        ))
+
+
+_CONCURRENT_CALLS_HELP = (
+    "How many model calls the field router issues at once (`--llm-workers`). It makes "
+    "most of a run's calls; the catalog's reader and the arbiter issue theirs one at a "
+    "time. A self-hosted endpoint batches concurrent requests, so more at once is "
+    "usually faster. Also under Field router in the settings below."
+)
 
 
 #: What the external lookup does, said once for the panel and the Pipeline page.
 _LOOKUPS_HELP = (
-    "After extraction, the public registries a standard names are asked about the "
+    "After extraction, the public registries a schema names are asked about the "
     "record: a species name is linked to its entry in Catalogue of Life, and its genus "
     "and family are added where the files are silent, or checked where they are not. "
-    "That contacts the registries, outside the dataset. The Standard viewer lists each "
-    "standard's registries and the fields tied to them."
+    "That contacts the registries, outside the dataset. The Schema viewer lists each "
+    "schema's registries and the fields tied to them."
 )
 
 
 def render_lookup_switch(*, disabled: bool) -> bool:
     """Whether to look fields up in public registries, on the Pipeline page: a view of
     the panel's own setting, as :func:`render_concurrent_calls` is, so the two never
-    disagree. ``disabled`` when the standard looks no field up."""
+    disagree. ``disabled`` when the schema looks no field up."""
     return bool(st.checkbox(
         "Look up in public registries",
         disabled=disabled,
@@ -579,7 +582,7 @@ def _render_router(view: _View) -> _Chosen:
             "Ask the tool matcher again",
             disabled=not llm,
             help=(
-                "The tool matcher's answers depend only on the standard, the tools and "
+                "The tool matcher's answers depend only on the schema, the tools and "
                 "the model, so they are saved in .cache/tool_matcher and reused. Turn "
                 "this on to ignore them and save the new answers in their place."
             ),

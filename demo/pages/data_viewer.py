@@ -24,8 +24,8 @@ from metasource.pipelines import DEFAULT_BUNDLE
 from metasource.context.workbook import WorkbookLayout
 from metasource.router.bundle import Bundle
 
-KEY = "data_explorer"
-TITLE = "Data explorer"
+KEY = "data_viewer"
+TITLE = "Data viewer"
 
 #: The roles a file is listed under, in the order they are listed: each one's mark and
 #: what it is called.
@@ -45,7 +45,7 @@ ROLES = {
 def open_on(bundle: Path) -> None:
     """Show ``bundle``'s files, switching to this page — another page's way in."""
     choose_bundle(KEY, bundle)
-    navigation.go_to("explorer")
+    navigation.go_to("data")
 
 
 def open_at(bundle: Path, file: Path, *, page: Optional[int] = None) -> None:
@@ -76,24 +76,27 @@ def open_at(bundle: Path, file: Path, *, page: Optional[int] = None) -> None:
     choose(f"{KEY}.file@{bundle}", name)
     if page is not None:
         st.session_state[f"{KEY}.page@{bundle / name}"] = page
-    navigation.go_to("explorer")
+    navigation.go_to("data")
 
 
 def main() -> None:
     """Render the page: a folder, its files, and the file picked as the pipeline reads it."""
-    picker, use, _ = st.columns([2, 1, 3], vertical_alignment="bottom")
+    def use(bundle: Path) -> None:
+        if st.button("Use in Pipeline", key=f"{KEY}.use",
+                     help="Run the pipeline on this folder: the Pipeline page, set to it."):
+            # Imported here: the Pipeline page imports this one, for its own way in.
+            from demo.pages import pipeline
+
+            pipeline.open_on(bundle=bundle)
+
+    # Wide: a folder is named with the path it is in, which a narrow picker cuts off.
+    picker, _ = st.columns([2, 1])
     with picker:
         bundle = pick_bundle(
-            f"{KEY}.bundle", "Folder", default=DEFAULT_BUNDLE,
+            f"{KEY}.bundle", "Folder", default=DEFAULT_BUNDLE, buttons=use,
             help="A dataset's folder. Its files are listed as the pipeline sorts them, by "
                  "their contents.",
         )
-    if use.button("Use in Pipeline", key=f"{KEY}.use",
-                  help="Run the pipeline on this folder: the Pipeline page, set to it."):
-        # Imported here: the Pipeline page imports this one, for its own way in.
-        from demo.pages import pipeline
-
-        pipeline.open_on(bundle=bundle)
     if not bundle.is_dir():
         st.warning(f"There is no folder `{workspace.shown(bundle)}`.")
         return

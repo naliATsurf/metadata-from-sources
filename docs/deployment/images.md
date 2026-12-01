@@ -19,16 +19,37 @@ public registries.
 
 An image holds only what git holds. `.dockerignore` leaves out everything else, so an
 image built on your computer holds what one built from a fresh clone holds: not your
-`.env`, nor your datasets, standards and results under `data/`, only the example
-dataset `data/quickstart` and its standard.
+`.env`, nor your datasets, schemas and results under `data/`, only the example
+dataset `data/quickstart` and its schema.
+
+## Everything in `deployment_materials/`
+
+Keep what a deployment needs, and what it makes, in one folder in the repository's
+folder: `deployment_materials/`. Git and the image build leave the whole folder out, so
+nothing in it is committed or built into an image.
+
+```text
+deployment_materials/
+├── .env.deployment            the server's settings and keys: its .env
+├── metasource-images.tar.gz   the two images (step 2)
+├── metasource-deploy.tar.gz   the files the services read (step 2)
+└── backups/                   backups copied off the server (Backing up)
+```
 
 ## Your `.env.deployment`
 
-Keep the server's settings in `.env.deployment` beside your own `.env`, the one `make
-demo` reads. Name it so, with the dot in front: git and the image build leave out every
-`.env.*`, so it is never committed, nor built into an image. Fill it in from
-`.env.template` once, with the server's own values: its `SERVER_NAME`, and Authentik's
-two random values made for it, not those of a local test.
+Fill it in from `.env.template` once, with the server's own values: its `SERVER_NAME`,
+and Authentik's two random values made for it, not those of a local test.
+
+```bash
+mkdir -p deployment_materials
+cp .env.template deployment_materials/.env.deployment
+```
+
+It is not your own `.env`, the one `make demo` reads, which stays at the top of the
+repository. Keep the name, with the dot in front: git and the image build leave out
+every `.env.*` at the top of the repository too, so a copy left there by mistake is
+never committed nor built into an image.
 
 It holds every key the server has: send it to the server only, and keep it nowhere else
 online.
@@ -55,14 +76,18 @@ Neither reads `.env`: nothing in it is built into an image.
 
 ## 2. Pack and copy
 
-The two files are made in the repository's folder, where git and the image build leave
-them out.
+From the repository's folder. The two files are made in `deployment_materials/`, and
+sent with `.env.deployment`:
 
 ```bash
-docker save metadata-from-sources-demo metadata-from-sources-proxy | gzip > metasource-images.tar.gz
-tar czf metasource-deploy.tar.gz docker-compose.yml Caddyfile backup.sh \
+mkdir deployment_materials
+docker save metadata-from-sources-demo metadata-from-sources-proxy \
+    | gzip > deployment_materials/metasource-images.tar.gz
+tar czf deployment_materials/metasource-deploy.tar.gz docker-compose.yml Caddyfile backup.sh \
     authentik/blueprints authentik/templates
+cd deployment_materials
 scp metasource-images.tar.gz metasource-deploy.tar.gz .env.deployment <server>:
+cd ..
 ```
 
 ## 3. Load and start, on the server
@@ -98,13 +123,15 @@ sudo docker compose up -d --no-build
 
 - Compose starts the app and Caddy again on the new images. The volumes are kept: the
   accounts, the users' saved data storage and its key, the certificates.
-- `.env.deployment` is the server's `.env`, sent again with each update: change it on
-  your computer, never on the server, where the next update would overwrite it. Compare
-  it with `.env.template` for variables a release adds.
+- `.env.deployment` is the server's `.env`, sent again with each update: change it in
+  `deployment_materials/`, never on the server, where the next update would overwrite
+  it. Compare it with `.env.template` for variables a release adds.
 - When only the `Caddyfile` changed, restart Caddy, which reads it at start only:
   `sudo docker compose restart caddy`.
-- To go back, load the previous `metasource-images.tar.gz` and start again. Images no
-  longer used take room until `sudo docker image prune`.
+- To go back, load the previous `metasource-images.tar.gz` and start again. Step 2
+  writes over it, so to keep it, rename it in `deployment_materials/` first, for example
+  with its date. Images no longer used take room on the server until
+  `sudo docker image prune`.
 
 A server that cannot reach the public registries needs the other three images too:
 pull them on your computer for its platform, then add them to `docker save`:

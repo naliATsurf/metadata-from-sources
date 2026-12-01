@@ -8,7 +8,7 @@ the path.
 |---|---|---|
 | Context | `metasource.context` | reading tables and documents, and searching them |
 | Catalog | `metasource.router.catalog` | what each column means, on what evidence |
-| Standards | `metasource.standards` | a metadata standard read as its fields |
+| Schemas | `metasource.schemas` | a metadata schema read as its fields |
 | Routing | `metasource.router.route` | which source answers which field |
 | Type fit | `metasource.router.type_fit` | whether a candidate's type and units fit |
 | Judges | `metasource.router.tool_matcher`, `column_matcher`, `passage_reader` | a model's verdict, refereed |
@@ -77,18 +77,18 @@ it states. Nothing is ever chosen by the order the sources come in.
 All three are interfaces, not classes to inherit from: implement `read_many`,
 `group_many` or `settle_many` and you have replaced the model with whatever you like.
 
-## Standards: a standard as fields
+## Schemas: a schema as fields
 
 ```python
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 
-standard = read_standard("quickstart")   # or a path to a .yaml standard
-for field in standard.fields[:3]:
+schema = read_schema("quickstart")   # or a path to a .yaml schema
+for field in schema.fields[:3]:
     field.path, field.type, field.required, field.description
 # ('title', 'str', True, 'Title of the dataset')
 ```
 
-A file is read again only once it has changed, so reading a standard is cheap.
+A file is read again only once it has changed, so reading a schema is cheap.
 
 The description is what the router routes on, so it is the part worth writing carefully.
 
@@ -100,7 +100,7 @@ The description is what the router routes on, so it is the part worth writing ca
 from metasource.router import route_fields
 
 field_plan = route_fields(
-    standard,
+    schema,
     catalog=catalog,
     docs=[readme],          # Searchable contexts
     k=5,                    # candidates per field
@@ -135,7 +135,7 @@ on built from a catalog:
 from metasource.router.column_matcher import LLMColumnMatcher, group_card, merge_columns
 
 cards = [group_card(group) for group in merge_columns(catalog.columns)]
-verdicts = LLMColumnMatcher(invoke).match(fields=standard.fields[:5], cards=cards)
+verdicts = LLMColumnMatcher(invoke).match(fields=schema.fields[:5], cards=cards)
 verdicts["thermal_limit_units"].choice    # 'measurements::ctmax', or None to abstain
 verdicts["temperature_units"].because     # why
 verdicts["temperature_units"].confidence  # high | medium | low
@@ -202,7 +202,7 @@ assurance("high", "interpreted")    # 'low': a value is only as good as the weak
 
 ## External lookup: registries and vocabularies
 
-`look_up_record` asks the registries a record's standard names about the fields it looks
+`look_up_record` asks the registries a record's schema names about the fields it looks
 up, and OLS about the values it links to an ontology. What it found is kept apart from
 the record; `final_record` joins the two:
 
@@ -239,7 +239,7 @@ found = Ols().search("envo", "lake")
 [(term.curie, term.label, term.score) for term in found.terms[:3]]
 ```
 
-A new registry is a `RegistryClient` subclass ([Extending](extending.md#a-field-looked-up-in-a-public-registry)).
+A new registry is a `RegistryClient` subclass ([Extending](extending.md#a-public-registry)).
 
 ## The rest
 
@@ -247,4 +247,4 @@ A new registry is a `RegistryClient` subclass ([Extending](extending.md#a-field-
 - `metasource.llm_roles` — every single-call LLM role: question, model setting, referee, prompt
 - `metasource.llm_calls` — `count_llm_calls()`, which counts any model call inside a block
 
-Next: [Extending](extending.md) — your own standard, tool, judge or model.
+Next: [Extending](extending.md) — your own registry, tool, judge or model.

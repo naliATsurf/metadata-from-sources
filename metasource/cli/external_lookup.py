@@ -1,7 +1,7 @@
 """``external-lookup`` — ask public registries about an extracted record.
 
 It starts from what ``extract`` wrote: the record of what the deposit's files say. For
-each field the record's standard looks up, it asks the registries the standard names —
+each field the record's schema looks up, it asks the registries the schema names —
 Catalogue of Life, NCBI Taxonomy — linking a value to the entry it names, filling a
 field taking a part of that entry where the record is empty, and checking it where the
 record states it. A field linked to a vocabulary is searched for in OLS: a term whose
@@ -10,8 +10,8 @@ chooser, which of the other candidates a value means, or none. This contacts the
 registries and OLS; nothing else is read again.
 
 It writes two files: what the registries said, field by field, with the evidence
-(``--out``, ``<standard>_external_lookups.json``), and the final record, the extracted
-record with what they added (``--record``, ``<standard>_record.json``).
+(``--out``, ``<schema>_external_lookups.json``), and the final record, the extracted
+record with what they added (``--record``, ``<schema>_record.json``).
 
 Usage::
 
@@ -45,7 +45,7 @@ from metasource.cli.options import (
 from metasource.extract import MetadataRecord
 from metasource.external_lookup import ExternalLookups, final_record
 from metasource.pipelines.external_lookup import look_up
-from metasource.pipelines.routing import DEFAULT_STANDARD
+from metasource.pipelines.routing import DEFAULT_SCHEMA
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -61,10 +61,10 @@ def build_parser() -> argparse.ArgumentParser:
         "written as it is.")
     source.add_argument("--extracted", type=Path, default=None,
                         help="a record saved by `metasource extract --out`. Without it, the "
-                             "one saved for --standard in data/sample_output is read")
-    source.add_argument("--standard", default=None,
-                        help="the standard the record was extracted for, by name or path; "
-                             f"the record's own unless given (else {DEFAULT_STANDARD})")
+                             "one saved for --schema in data/sample_output is read")
+    source.add_argument("--schema", default=None,
+                        help="the schema the record was extracted for, by name or path; "
+                             f"the record's own unless given (else {DEFAULT_SCHEMA})")
     output.add_argument("--out", type=Path, default=None,
                         help="write what the registries said as JSON here, instead of to "
                              "data/sample_output")
@@ -99,19 +99,19 @@ def run(
     """Look the record up, reporting through ``console``: what the registries said, and
     the final record. A caller already holding the record passes it."""
     if extracted is None:
-        path = args.extracted or extracted_path_for(args.standard or DEFAULT_STANDARD)
+        path = args.extracted or extracted_path_for(args.schema or DEFAULT_SCHEMA)
         if not path.is_file():
             raise SystemExit(
                 f"No extracted record at {path}. Save one with `metasource extract "
                 f"--out {path}`, then rerun."
             )
         extracted = MetadataRecord.load(path)
-    standard = args.standard or extracted.standard
+    schema = args.schema or extracted.schema
     choosing = term_chooser_from_args(args, console)
-    console.print(f"[bold]record:[/] {extracted.standard}, {len(extracted.values)} fields")
+    console.print(f"[bold]record:[/] {extracted.schema}, {len(extracted.values)} fields")
     console.print(f"term chooser: {choosing.label}")
     try:
-        lookups = look_up(extracted, standard, chooser=choosing.chooser)
+        lookups = look_up(extracted, schema, chooser=choosing.chooser)
     except ValueError as error:
         raise SystemExit(str(error)) from error
     print_lookups(lookups, console)
@@ -125,5 +125,5 @@ def main(argv: list[str] | None = None) -> None:
     args = parse_args(build_parser, argv)
     done = run(args, console)
     console.print()
-    save_artifact(done.lookups, console, args.out or lookups_path_for(done.record.standard))
-    save_artifact(done.record, console, args.record or record_path_for(done.record.standard))
+    save_artifact(done.lookups, console, args.out or lookups_path_for(done.record.schema))
+    save_artifact(done.record, console, args.record or record_path_for(done.record.schema))

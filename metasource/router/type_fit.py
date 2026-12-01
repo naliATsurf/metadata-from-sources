@@ -46,7 +46,7 @@ from typing import Any, Callable, List, Optional
 
 from metasource.context.base_context import EvidenceRef
 from metasource.router.catalog import ResolvedColumn
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 # --- types ------------------------------------------------------------------
 

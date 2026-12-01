@@ -29,11 +29,12 @@ from demo.components.kept_values import choose, keep, starting_index
 from demo.components.marks import STATUS_MARK
 from metasource.extract.rules import as_text
 from metasource.router.judge import TOOL_PREFIX
+from metasource.router.route import NO_REASON
 from metasource.router.tool_matcher import tool_card
 from metasource.tools import all_tools
 
-KEY = "tool_explorer"
-TITLE = "Tool explorer"
+KEY = "tool_viewer"
+TITLE = "Tool viewer"
 
 #: Where the tool picked is kept — also what :func:`open_on` sets.
 TOOL_KEY = f"{KEY}.tool"
@@ -177,7 +178,7 @@ def _render_last_run(tool: Any) -> None:
             "Table": ", ".join(tables) or "not run",
             "Value": as_text(value.value) if value is not None and value.value is not None else "",
             "Status": STATUS_MARK.get(value.status, value.status) if value is not None else "",
-            "Rationale": routing.tool_note or "",
+            "Reason": routing.tool_note or NO_REASON,
         })
     st.caption(f"On `{dataset}`:")
     st.dataframe(rows, hide_index=True, key=f"{KEY}.last_run")

@@ -1,6 +1,6 @@
 [project]
 name = "metadata-from-sources"
-version = "0.1.0"
+version = "0.2.0"
 description = "Extract metadata from a dataset's own files, its tables and documents, each value with its source."
 readme = "readme.md"
 requires-python = ">=3.11,<3.13"
@@ -35,8 +35,7 @@ include = ["metasource", "metasource.*"]
 # collide on basenames with copies Sphinx drops under the gitignored docs/_build
 # (e.g. a downloadable test_compile.py), aborting collection.
 testpaths = ["tests"]
-# The repository root, for the app (demo/) and the evaluation (eval/), which are not
-# installed with the package.
+# The repository root, for the app (demo/), which is not installed with the package.
 pythonpath = ["."]
 
 [tool.ruff]
@@ -48,7 +47,6 @@ include = [
   "demo_app.py",
   "demo/**/*.py",
   "examples/**/*.py",
-  "eval/**/*.py",
   "tests/**/*.py",
 ]
 
@@ -56,6 +54,11 @@ exclude = [
   ".git",
   ".venv",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The quickstart's Python as its page shows it, block by block: each block imports what
+# it first uses.
+"examples/quickstart.py" = ["E402"]
 
 [dependency-groups]
 dev = [

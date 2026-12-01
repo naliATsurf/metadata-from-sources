@@ -17,7 +17,7 @@ value profile as referee for conflicts:
    column name;
 2. **text codebook** (``text_codebook``) — the same thing written in a document: a run
    of glossary entries (``pH – acclimation pH; nitrate – nominal nitrate (mg/L); …``)
-   whose terms are the schema's names. Accepted on that structure, never on a
+   whose terms are the table's column names. Accepted on that structure, never on a
    separator — ``AAS = MO2max − MO2standard`` has the ``=`` of ``la = latitude`` — and
    ranked below a table, because a parse of text is less certain than a parse of cells;
 3. **prose read** (``prose_read``) — a meaning read out of narrative by an optional

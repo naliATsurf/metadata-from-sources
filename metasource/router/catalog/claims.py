@@ -63,9 +63,10 @@ CLAIM_COMPARER_PROMPT = (
     "You compare what different sources say a dataset column means. Each COLUMN below "
     "has numbered CLAIMS: a description, units, and the text the claim was taken from.\n"
     "Group the claims that state the same meaning: the same quantity or attribute, in "
-    "the same or equivalent units (g and grams are equivalent; g and kg are not). A "
-    "claim that is merely related, broader, or narrower is a different meaning — "
-    "'date' is not 'date of sampling', 'fish mass' is not 'fish length'. When unsure, "
+    "the same or equivalent units (EUR and euros are equivalent; euros and cents are "
+    "not). A claim that is merely related, broader, or narrower is a different meaning "
+    "— 'date' is not 'date of delivery', 'parcel weight' is not 'parcel length'. When "
+    "unsure, "
     "keep claims apart.\n"
     'Return ONE JSON object mapping each column id to a list of groups, each group a '
     'list of claim numbers, every claim in exactly one group, e.g. {{"c1": [[1, 3], [2]]}}. '
@@ -241,7 +242,8 @@ CLAIM_ARBITER_PROMPT = (
     "the one that says it best: the most specific and complete.\n"
     '- "undecided": what is shown does not tell which is right.\n\n'
     "Check each claim against the column's name, units and values: values of 0.0001 to "
-    "0.0003 are not a body mass in grams. A sentence that defines a measurement, as a "
+    "0.0003 are not a parcel's weight in kilograms. A sentence that defines a "
+    "measurement, as a "
     "methods section does, says more about a column than one reporting a result.\n\n"
     "Judge only from what is shown, not from anything you know about the dataset. A "
     'wrong choice is far worse than "undecided".\n\n'

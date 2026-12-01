@@ -8,7 +8,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from metasource.llm_calls import calls_so_far, count_llm_calls
 from metasource.router.column_matcher import LLMColumnMatcher
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def _model(reply: str = "ok") -> FakeListChatModel:

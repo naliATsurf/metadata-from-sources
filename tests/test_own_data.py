@@ -34,7 +34,7 @@ from demo.saved_storage import (
     NEXTCLOUD,
     RESULTS,
     S3,
-    STANDARDS,
+    SCHEMAS,
     Place,
     RemoteStorage,
     SavedSetup,
@@ -51,7 +51,7 @@ from local_demo import setUpModule  # noqa: E402,F401 — data/, data storage ke
 
 LINK = f"https://{HOST}/s/{TOKEN}"
 QUICKSTART = Path(__file__).resolve().parents[1] / "data/quickstart/dataset"
-STANDARD = (Path(__file__).resolve().parents[1] / "data/standards/quickstart.yaml").read_bytes()
+SCHEMA = (Path(__file__).resolve().parents[1] / "data/schemas/quickstart.yaml").read_bytes()
 
 
 def _through_the_fake(test: unittest.TestCase, share: FakeShare | None = None,
@@ -220,6 +220,36 @@ class SavedSetupTest(unittest.TestCase):
         saved.path.write_bytes(Fernet(self.key.encode()).encrypt(json.dumps(older).encode()))
         self.assertEqual(saved.load(), StorageSetup(
             (RemoteStorage("Lake", NEXTCLOUD, LINK, PASSWORD, added="then"),)))
+
+    def test_a_file_saved_when_schemas_were_called_standards_still_reads(self):
+        older = {"storages": [], "folders": {
+            "standards": {"storage": "Lake", "path": "Standards"},
+            "results": {"storage": "Lake", "path": "results"}}}
+        saved = self.saved()
+        saved.path.write_bytes(Fernet(self.key.encode()).encrypt(json.dumps(older).encode()))
+        self.assertEqual(saved.load().folders, {SCHEMAS: Place("Lake", "Standards"),
+                                                RESULTS: Place("Lake", "results")})
+
+    def test_a_storage_s_standards_folder_is_its_schemas_folder(self):
+        """A storage set up before schemas were called that keeps them in Standards."""
+        from demo.pages.data_storage import _its_folders
+
+        class Client:
+            def folders(self, path):
+                return ["Datasets", "Standards", "results"]
+
+            def upload(self, data, path):
+                pass
+
+            def delete(self, path):
+                pass
+
+        storage = RemoteStorage("Lake", NEXTCLOUD, LINK, PASSWORD)
+        setup, problem = _its_folders(StorageSetup(), storage, Client())
+        self.assertIsNone(problem)
+        self.assertEqual(setup.folders, {DATASETS: Place("Lake", "Datasets"),
+                                         SCHEMAS: Place("Lake", "Standards"),
+                                         RESULTS: Place("Lake", "results")})
 
     def test_removing_a_storage_unsets_the_folders_on_it(self):
         both = StorageSetup((_lake(), _lake("River")),
@@ -483,7 +513,7 @@ class DataStoragePageTest(unittest.TestCase):
         self.enterContext(mock.patch.dict(navigation.PAGES, clear=True))
         self.share = FakeShare({
             "datasets/lake/data.csv": b"a,b\n1,2\n", "datasets/river/data.csv": b"a\n3\n",
-            "standards/fish.yaml": STANDARD, "results/lake/lake_2026/lake_record.json": b"{}"})
+            "schemas/fish.yaml": SCHEMA, "results/lake/lake_2026/lake_record.json": b"{}"})
 
     def page(self) -> AppTest:
         from demo.pages import data_storage
@@ -518,7 +548,7 @@ class DataStoragePageTest(unittest.TestCase):
                          "only the Uploads tab's: the form is in the dialog Add storage opens")
         self.assertEqual(len(at.info), 0)
         self.assertEqual([m.value for m in at.markdown if m.value not in ("—",)],
-                         ["**Datasets**", "**Standards**", "**Results**"])
+                         ["**Datasets**", "**Schemas**", "**Results**"])
         add.click().run()
         self.assertEqual([t.label for t in at.text_input if t.key != "storage.upload_name"],
                          ["Name", "Share link", "Share password"])
@@ -544,12 +574,12 @@ class DataStoragePageTest(unittest.TestCase):
         setup = _own().load()
         self.assertEqual([s.name for s in setup.storages], ["Lake"])
         self.assertEqual(setup.folders, {DATASETS: Place("Lake", "datasets"),
-                                         STANDARDS: Place("Lake", "standards"),
+                                         SCHEMAS: Place("Lake", "schemas"),
                                          RESULTS: Place("Lake", "results")})
         shown = [m.value for m in at.markdown]
         self.assertIn("**Lake** :green-badge[In use]", shown)
         self.assertIn("☁ Lake · datasets · 2 datasets", shown)
-        self.assertIn("☁ Lake · standards · 1 standard", shown)
+        self.assertIn("☁ Lake · schemas · 1 schema", shown)
         self.assertIn("☁ Lake · results · 1 result", shown)
         self.assertEqual(self.share.gets, [], "nothing is fetched")
 
@@ -576,7 +606,7 @@ class DataStoragePageTest(unittest.TestCase):
         self.assertEqual((store.platform, store.bucket, store.key_id), (S3, BUCKET, KEY_ID))
         # The first storage is used at once: its folders of those names, else its top.
         self.assertEqual(setup.folders, {DATASETS: Place("Store", "datasets"),
-                                         STANDARDS: Place("Store", ""),
+                                         SCHEMAS: Place("Store", ""),
                                          RESULTS: Place("Store", "results")})
 
     def test_a_share_that_cannot_be_written_to_is_not_made_the_results_folder(self):
@@ -633,7 +663,7 @@ class DataStoragePageTest(unittest.TestCase):
     def test_the_three_folders_are_listed_together_and_no_deeper_than_the_layout(self):
         self.allow(HOST)
         self.share.change("datasets/lake/docs/old/notes.md", b"x")
-        self.share.change("standards/drafts/old/fish.yaml", b"x")
+        self.share.change("schemas/drafts/old/fish.yaml", b"x")
         _through_the_fake(self, share=self.share)
         at = self.connect_share(self.page(), reload=True)
         rounds = []
@@ -646,12 +676,12 @@ class DataStoragePageTest(unittest.TestCase):
         with mock.patch.object(workspace_folders, "list_together", listing):
             at.button(key="storage.refresh").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
-        self.assertEqual(rounds, [[DATASETS, RESULTS, STANDARDS]], "in one round, not three")
+        self.assertEqual(rounds, [[DATASETS, RESULTS, SCHEMAS]], "in one round, not three")
         asked = set(self.share.listed)
         self.assertIn("datasets/lake/", asked)                 # a dataset, or a group?
         self.assertNotIn("datasets/lake/docs/", asked)         # not what is in a dataset
-        self.assertIn("standards/drafts/", asked)
-        self.assertNotIn("standards/drafts/old/", asked)
+        self.assertIn("schemas/drafts/", asked)
+        self.assertNotIn("schemas/drafts/old/", asked)
         self.assertIn("☁ Lake · datasets · 2 datasets", [m.value for m in at.markdown])
 
     def test_use_points_the_workspace_at_another_storage(self):
@@ -664,7 +694,7 @@ class DataStoragePageTest(unittest.TestCase):
         at.button(key="storage.use_storage.River").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertEqual(_own().load().folders, {DATASETS: Place("River", "datasets"),
-                                                 STANDARDS: Place("River", "standards"),
+                                                 SCHEMAS: Place("River", "schemas"),
                                                  RESULTS: Place("River", "results")})
         shown = [m.value for m in at.markdown]
         self.assertIn("**River** :green-badge[In use]", shown)
@@ -759,7 +789,7 @@ class WorkspaceFoldersTest(unittest.TestCase):
 
 class WorkspaceFolderContentsTest(unittest.TestCase):
     """What the workspace's folders hold is offered by the pages, each fetched alone
-    when it is picked: a dataset, a standard, a result."""
+    when it is picked: a dataset, a schema, a result."""
 
     def setUp(self):
         self.local = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
@@ -769,11 +799,11 @@ class WorkspaceFolderContentsTest(unittest.TestCase):
                                                        workspace.PER_SESSION: ""}))
         self.share = FakeShare({
             "datasets/lake/data.csv": b"a,b\n1,2\n", "datasets/river/data.csv": b"a,b\n3,4\n",
-            "standards/fish.yaml": STANDARD, "standards/notes.yaml": b"just: notes\n",
+            "schemas/fish.yaml": SCHEMA, "schemas/notes.yaml": b"just: notes\n",
             "results/lake/lake_2026/lake_record.json": b"{}", "elsewhere/data.csv": b"a\n5\n"})
         _through_the_fake(self, share=self.share)
         _own().store(StorageSetup((_lake(),), {DATASETS: Place("Lake", "datasets"),
-                                               STANDARDS: Place("Lake", "standards"),
+                                               SCHEMAS: Place("Lake", "schemas"),
                                                RESULTS: Place("Lake", "results")}))
         self.copy = self.local / "remote" / "Lake"
 
@@ -852,26 +882,26 @@ class WorkspaceFolderContentsTest(unittest.TestCase):
         self.assertIn("datasets/lake is no longer in the share", at.error[0].value)
         self.assertFalse(lake.exists(), "its copy is deleted")
 
-    def test_the_standards_are_offered_and_the_one_picked_is_fetched_and_read(self):
+    def test_the_schemas_are_offered_and_the_one_picked_is_fetched_and_read(self):
         def page():
             import streamlit as st
             from demo import workspace
 
-            options = workspace.standard_choices()
-            choice = st.selectbox("Standard", options, key="std",
-                                  format_func=workspace.standard_label)
-            workspace.standard_ready(choice)
+            options = workspace.schema_choices()
+            choice = st.selectbox("Schema", options, key="std",
+                                  format_func=workspace.schema_label)
+            workspace.schema_ready(choice)
 
         at = AppTest.from_function(page, default_timeout=60).run()
-        fish, notes = (bundle_controls.in_repo(self.copy / "standards" / name)
+        fish, notes = (bundle_controls.in_repo(self.copy / "schemas" / name)
                        for name in ("fish.yaml", "notes.yaml"))
-        self.assertIn("☁ fish · " + str(self.copy / "standards"),
+        self.assertIn("☁ fish · " + str(self.copy / "schemas"),
                       at.selectbox(key="std").options)
         at.selectbox(key="std").set_value(fish).run()
         self.assertFalse(at.error, at.error and at.error[0].value)
-        self.assertEqual(self.share.gets, ["standards/fish.yaml"])
+        self.assertEqual(self.share.gets, ["schemas/fish.yaml"])
         at.selectbox(key="std").set_value(notes).run()
-        self.assertTrue(any("is not a standard this app reads" in e.value for e in at.error))
+        self.assertTrue(any("is not a schema this app reads" in e.value for e in at.error))
 
     def test_the_results_are_offered_by_the_result_viewer(self):
         from demo.pages import result_viewer
@@ -889,7 +919,7 @@ class WorkspaceFolderContentsTest(unittest.TestCase):
         data = b"a,b\n1,2\n"
         run = "results/lake/lake_2026/lake"
         self.share.change(f"{run}_record.json",
-                          json.dumps({"standard": "fish", "values": {}}).encode())
+                          json.dumps({"schema": "fish", "values": {}}).encode())
         self.share.change(f"{run}_catalog.json", json.dumps({
             "root": "/elsewhere/lake", "tables": ["/elsewhere/lake/data.csv"],
             "codebooks": [], "documents": [], "reader": "none", "catalog": {"columns": []},
@@ -1154,7 +1184,7 @@ class RunResultsTest(unittest.TestCase):
         _, problem, _ = self.save(Place("Lake", "results"))
         self.assertIn("Allow upload and editing", problem)
 
-    def test_a_run_names_its_dataset_and_standard_by_their_place(self):
+    def test_a_run_names_its_dataset_and_schema_by_their_place(self):
         dataset = self.local / "remote" / "Lake" / "datasets" / "lake"
 
         def page(dataset):
@@ -1169,7 +1199,7 @@ class RunResultsTest(unittest.TestCase):
         at = AppTest.from_function(page, args=(str(dataset),), default_timeout=60).run()
         self.assertEqual(at.session_state["inputs"], {
             "dataset": {"name": "lake", "storage": "Lake", "path": "datasets/lake"},
-            "standard": {"name": "quickstart"}})
+            "schema": {"name": "quickstart"}})
 
     def test_a_result_finds_its_dataset_where_the_run_names_it(self):
         _own().store(StorageSetup((_lake(),)))

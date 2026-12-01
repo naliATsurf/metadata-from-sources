@@ -3,7 +3,7 @@
 From a folder of files to a metadata record in which every value cites its source. Runs on
 the sample deposit in this repository, `data/quickstart/dataset`: a table of
 measurements, a workbook of the sampling sites, a data dictionary, a README and the
-accompanying article as a PDF. Its standard, `quickstart`, asks for every kind of field
+accompanying article as a PDF. Its schema, `quickstart`, asks for every kind of field
 the tool handles, so one run shows every stage at work.
 
 Describing the columns and routing the fields need no model. The record does: a model
@@ -21,20 +21,19 @@ Without activating, prefix the commands with `uv run`, as in `uv run metasource`
 
 ## Without a model: the columns and the routing
 
-```bash
-# What does each column mean?
-metasource resolve --bundle data/quickstart/dataset --out data/output/catalog.json
-# What answers each field of the standard?
-metasource route --catalog data/output/catalog.json --standard quickstart \
-                 --out data/output/plan.yaml
+```{literalinclude} ../../examples/cli/quickstart_without_a_model.sh
+:language: bash
+:start-after: set -x
 ```
+
+Run from the repository's root, these are `examples/cli/quickstart_without_a_model.sh`.
 
 **`resolve`** prints one row per column: the meaning it found, where it found it (a
 codebook row, the workbook's legend, a glossary in the README, the values themselves), a
 confidence and a citation. The workbook is split into what its sheets hold: a table, a
 legend read as a codebook, and notes read as a document.
 
-**`route`** prints one row per field of the standard, naming its **source types**: a
+**`route`** prints one row per field of the schema, naming its **source types**: a
 `column`, a `description` (what a data dictionary says a column is), a `tool` that
 computes the value, a `document` passage, or `none` when nothing answers it. It ends with
 the **coverage**: how many fields are routed, and which ones nothing can answer. The
@@ -42,8 +41,8 @@ the **coverage**: how many fields are routed, and which ones nothing can answer.
 
 Without a model, routing is lexical: BM25 ranks and rank 1 wins. Every field is routed,
 some wrongly, and none can be *unanswered*. So `extract` refuses this plan rather than
-give every wrong value a citation. Left out, `--bundle` and `--standard` default to this
-sample deposit and its standard.
+give every wrong value a citation. Left out, `--bundle` and `--schema` default to this
+sample deposit and its schema.
 
 ## Add a model
 
@@ -57,19 +56,13 @@ and `llm.model` for every role, and per role such as `llm.column_matcher.model`;
 
 ## The record: four commands
 
-```bash
-metasource resolve --bundle data/quickstart/dataset --llm \
-                   --out data/output/catalog.json
-metasource route --catalog data/output/catalog.json --standard quickstart \
-                 --llm --llm-workers 8 --out data/output/plan.yaml
-metasource extract --catalog data/output/catalog.json --plan data/output/plan.yaml \
-                   --standard quickstart --llm \
-                   --out data/output/extracted.json --record data/output/record.json
-metasource external-lookup --extracted data/output/extracted.json --llm \
-                   --out data/output/external_lookups.json --record data/output/record.json
+```{literalinclude} ../../examples/cli/quickstart_with_a_model.sh
+:language: bash
+:start-after: set -x
 ```
 
-Each command reads what the one before it saved, and `--llm` runs its model roles:
+Each command reads what the one before it saved, and `--llm` runs its model roles. They
+are `examples/cli/quickstart_with_a_model.sh`.
 
 - **`resolve --llm`**: the prose reader reads column meanings out of the README and the
   article, for the columns nothing else describes.
@@ -101,17 +94,12 @@ Each command reads what the one before it saved, and `--llm` runs its model role
 
 ## The same from Python
 
-```python
-from pathlib import Path
-from metasource.pipelines import (
-    build_arbiter, build_judges, build_readers, build_term_chooser,
-    extract, look_up, resolve_directory, route,
-)
+The code below is `examples/quickstart.py`, run from the repository's root.
 
-resolved = resolve_directory(Path("data/quickstart/dataset"), readers=build_readers())
-field_plan = route(resolved, "quickstart", judges=build_judges(workers=8))
-extracted = extract(field_plan, resolved, "quickstart", arbiter=build_arbiter().arbiter)
-lookups = look_up(extracted, "quickstart", chooser=build_term_chooser().chooser)
+```{literalinclude} ../../examples/quickstart.py
+:language: python
+:start-after: docs-start stages
+:end-before: docs-end
 ```
 
 Each stage stands alone, so stop where you like: after `resolve_directory` for described
@@ -120,45 +108,26 @@ two need no model; leave `readers` out and route without `judges` for the lexica
 
 Read the artifacts:
 
-```python
-column = resolved.catalog.get("ctmax")
-column.description, column.link_method, column.link_evidence
-# ('Critical thermal maximum', 'structured_dictionary', "codebook row 'ctmax'")
-
-field_plan.coverage()            # how many fields are routed, and which are unanswered
-routing = field_plan.routings["license"]
-routing.judge_values             # a document field: each passage's value, the sentences
-                                 # it was read in, and where
-
-value = extracted.values["record_count"]
-value.value, value.citation      # (180, 'get_item_count(measurements)')
-value.support, value.assurance   # how it follows from its evidence, and how well backed
-extracted.gaps                   # what the record cannot say, and why
-
-lookups.fields["families"].outcome   # 'added': the registries give what no file states
+```{literalinclude} ../../examples/quickstart.py
+:language: python
+:start-after: docs-start read
+:end-before: docs-end
 ```
 
 The final record joins what the files say and what the registries added:
 
-```python
-from metasource.external_lookup import final_record
-
-record = final_record(extracted, lookups)
-record.metadata()                # the plain mapping a catalogue takes
+```{literalinclude} ../../examples/quickstart.py
+:language: python
+:start-after: docs-start final
+:end-before: docs-end
 ```
 
 Save each stage's output and pick it up later, the way the commands do with `--out`:
 
-```python
-from metasource.router import FieldPlan
-
-resolved.save(Path("data/output/catalog.json"))         # resolve --out
-field_plan.save(Path("data/output/plan.yaml"))          # route --out
-extracted.save(Path("data/output/extracted.json"))      # extract --out
-lookups.save(Path("data/output/external_lookups.json")) # external-lookup --out
-record.save(Path("data/output/record.json"))            # external-lookup --record
-
-field_plan = FieldPlan.load(Path("data/output/plan.yaml"))   # what extract --plan reads
+```{literalinclude} ../../examples/quickstart.py
+:language: python
+:start-after: docs-start save
+:end-before: docs-end
 ```
 
 ## Next
@@ -166,9 +135,5 @@ field_plan = FieldPlan.load(Path("data/output/plan.yaml"))   # what extract --pl
 - [Guides](../guides/index.md) — the command line, the demo app, Python, extending
 - [CLI reference](../reference/cli.md) — every command, option and default
 - [Run many deposits](../guides/batch.md) — `metasource batch`: every deposit in a folder
-- `examples/describe_columns.py` — one stage, and what its artifact carries
-- `examples/route_with_your_own_judge.py` — routing with a judge that is code, not a model
-- `examples/extract_with_your_own_arbiter.py` — settling a record's disagreements your own way
-- `examples/cli/whole_path.sh` — a folder in, a record out, the four commands chained
-- `python -m eval score` — grade a router configuration against hand labels (`eval/readme.md`)
+- [Examples](../guides/examples.md) — every example, beside the page and section it runs
 - `make demo` — the whole thing in a browser

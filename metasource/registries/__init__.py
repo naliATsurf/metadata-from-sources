@@ -2,7 +2,7 @@
 
 A public registry knows what a deposit does not say, and can confirm what it does: the
 entry a species name is, with its identifier, and the genus and family above it; the
-entry a country is, and its continent. A standard declares a looked-up field with
+entry a country is, and its continent. A schema declares a looked-up field with
 ``link_to`` or ``fill_from`` (:class:`Lookup`), naming one registry or several in the
 order they are preferred, and a registry client answers it (:class:`RegistryClient`):
 Catalogue of Life, NCBI Taxonomy, and GeoNames.
@@ -30,7 +30,7 @@ from metasource.registries.catalogue_of_life import CatalogueOfLife
 from metasource.registries.geonames import GeoNames
 from metasource.registries.ncbi_taxonomy import NcbiTaxonomy
 
-#: Every registry a standard's ``lookup`` can name, by that name.
+#: Every registry a schema's ``lookup`` can name, by that name.
 REGISTRIES: Dict[str, Type[RegistryClient]] = {
     client.name: client for client in (CatalogueOfLife, NcbiTaxonomy, GeoNames)
 }

@@ -8,7 +8,7 @@ The files follow one layout (:mod:`demo.workspace_folders`)::
 so two runs on one dataset are two folders beside each other, in the order they ran,
 and no run's files are ever written over another's.
 
-**A run names its dataset and standard by their place** (:func:`inputs_of`), in
+**A run names its dataset and schema by their place** (:func:`inputs_of`), in
 ``<dataset>_run.json``: the remote storage and the path in it, or the workspace's — not
 the server's path, which is another from one session and one computer to the next. A
 saved catalog names its files by the server's path all the same, as the library writes
@@ -56,21 +56,21 @@ class Saved:
     lasting: bool = True
 
 
-def inputs_of(dataset: Path, standard: str) -> Dict[str, Any]:
-    """The run's dataset and standard, by their place: a remote storage and the path in
-    it, or the workspace and the path in it; a shipped standard by its name."""
+def inputs_of(dataset: Path, schema: str) -> Dict[str, Any]:
+    """The run's dataset and schema, by their place: a remote storage and the path in
+    it, or the workspace and the path in it; a shipped schema by its name."""
     found: Dict[str, Any] = {}
     place = workspace_folders.place_of(dataset)
     if place is not None:
         found["dataset"] = {"name": Path(dataset).name, "storage": place.storage,
                             "path": place.path}
-    if Path(standard).suffix.lower() in (".yaml", ".yml"):
-        where = workspace_folders.place_of(workspace.REPO / standard)
+    if Path(schema).suffix.lower() in (".yaml", ".yml"):
+        where = workspace_folders.place_of(workspace.REPO / schema)
         if where is not None:
-            found["standard"] = {"name": Path(standard).stem, "storage": where.storage,
+            found["schema"] = {"name": Path(schema).stem, "storage": where.storage,
                                  "path": where.path}
     else:
-        found["standard"] = {"name": standard}
+        found["schema"] = {"name": schema}
     return found
 
 

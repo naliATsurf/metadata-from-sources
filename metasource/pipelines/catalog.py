@@ -28,7 +28,7 @@ from metasource.router.bundle import input_fingerprints
 
 REPO = Path(__file__).resolve().parents[2]
 
-#: The bundle the examples, the demo and the eval start from when none is named: the
+#: The bundle the examples and the demo start from when none is named: the
 #: small test bundle that ships with the repository.
 DEFAULT_BUNDLE = REPO / "data/quickstart/dataset"
 

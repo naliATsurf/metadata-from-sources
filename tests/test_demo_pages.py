@@ -43,15 +43,15 @@ from demo.components.result_tabs import TABS
 from demo.components.routing_tables import rows_of
 from demo.pages import (
     catalog_resolver,
-    data_explorer,
+    data_viewer,
     external_lookup,
     extraction,
     field_router,
     modules,
     pipeline,
     result_viewer,
-    standard_viewer,
-    tool_explorer,
+    schema_viewer,
+    tool_viewer,
 )
 from demo.components import runner
 from metasource.context.workbook import read_workbook
@@ -69,11 +69,11 @@ from metasource.result_files import (
 )
 from metasource.router import ColumnMatcher, FieldPlan, ResolvedBundle, ToolMatcher
 from metasource.router.judge import TOOL_PREFIX, Verdict
-from metasource import standards
+from metasource import schemas
 from metasource.tools.base import all_tools, clear_registry
 
 BUNDLE = Path(__file__).resolve().parents[1] / "data/quickstart/dataset"
-STANDARD = "quickstart"
+SCHEMA = "quickstart"
 
 
 class CountsRows(ToolMatcher):
@@ -113,7 +113,7 @@ def _upstream(judged: bool):
         Judges(tools=CountsRows(), columns=PicksColumns(), label="fake")
         if judged else Judges()
     )
-    return resolved, route(resolved, STANDARD, judges=judges)
+    return resolved, route(resolved, SCHEMA, judges=judges)
 
 
 def _session(page, state: dict | None = None) -> AppTest:
@@ -182,8 +182,8 @@ class PageRenderTest(unittest.TestCase):
         self.assertIn("Run", [b.label for b in at.button])
         command = next(c.value for c in at.code if "metasource extract" in c.value)
         self.assertIn("dataset_plan.json", command)
-        # The standard is the one the plan was routed for, found by its schema's name.
-        self.assertTrue(any(m.value == f"**Standard** — `{STANDARD}`" for m in at.markdown))
+        # The schema is the one the plan was routed for, found by its schema's name.
+        self.assertTrue(any(m.value == f"**Schema** — `{SCHEMA}`" for m in at.markdown))
 
     def test_with_nothing_saved_the_router_says_so(self):
         empty = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -199,7 +199,7 @@ class PageRenderTest(unittest.TestCase):
         at = self._renders(external_lookup.main)
         self.assertTrue(at.selectbox(key=f"{external_lookup.INPUT_KEY}.file").value
                         .endswith("dataset_extracted.json"))
-        self.assertTrue(any(m.value == f"**Extracted record** — `{STANDARD}`"
+        self.assertTrue(any(m.value == f"**Extracted record** — `{SCHEMA}`"
                             for m in at.markdown))
         self.assertIn("Run", [b.label for b in at.button])
         command = next(c.value for c in at.code if "metasource external-lookup" in c.value)
@@ -207,17 +207,17 @@ class PageRenderTest(unittest.TestCase):
 
     def test_each_module_offers_the_viewers_of_what_it_reads(self):
         """A module's buttons open each viewer on what it reads: the dataset, the
-        standard, and the run a saved file belongs to."""
+        schema, and the run a saved file belongs to."""
         folder = self._saved_run()
         expected = {
-            catalog_resolver.main: ["Open in Data explorer"],
-            field_router.main: ["Open in Data explorer", "Open in Standard viewer",
+            catalog_resolver.main: ["Open in Data viewer"],
+            field_router.main: ["Open in Data viewer", "Open in Schema viewer",
                                 "Open in Result viewer"],
-            extraction.main: ["Open in Data explorer", "Open in Standard viewer",
+            extraction.main: ["Open in Data viewer", "Open in Schema viewer",
                               "Open in Result viewer"],
         }
         (folder / "run" / "dataset_record.json").write_text(
-            json.dumps({"standard": STANDARD, "values": {}}))
+            json.dumps({"schema": SCHEMA, "values": {}}))
         for page, labels in expected.items():
             with self.subTest(page=page.__module__):
                 at = self._renders(page)
@@ -234,23 +234,23 @@ class PageRenderTest(unittest.TestCase):
         self.assertFalse(viewer.exception, viewer.exception and str(viewer.exception[0]))
         self.assertEqual([tab.label for tab in viewer.tabs][-len(TABS):], list(TABS.values()))
         self.assertFalse(viewer.warning)
-        next(b for b in at.button if b.label == "Open in Standard viewer").click().run()
-        self.assertEqual(at.session_state["kept_values"][standard_viewer.STANDARD_KEY],
-                         STANDARD)
+        next(b for b in at.button if b.label == "Open in Schema viewer").click().run()
+        self.assertEqual(at.session_state["kept_values"][schema_viewer.SCHEMA_KEY],
+                         SCHEMA)
 
     def test_the_external_lookup_is_a_module(self):
         self.assertIs(modules.MODULES["External lookup"], external_lookup)
 
     def test_the_landing_page_asks_three_questions_up_front(self):
-        """The tool, not a tour of it: a folder, a standard, and whether to use a model."""
+        """The tool, not a tour of it: a folder, a schema, and whether to use a model."""
         at = self._renders(pipeline.main)
         self.assertFalse(at.title)    # the top bar names the page
-        self.assertEqual([s.label for s in at.selectbox][:2], ["Folder", "Standard"])
+        self.assertEqual([s.label for s in at.selectbox][:2], ["Folder", "Schema"])
         self.assertIn("Use LLM", [c.label for c in at.checkbox])
         self.assertIn("Extract metadata", [b.label for b in at.button])
 
-    def test_lookups_are_offered_only_for_a_standard_that_looks_fields_up(self):
-        """The sample's standard looks fields up, so the switch is offered, and turning it
+    def test_lookups_are_offered_only_for_a_schema_that_looks_fields_up(self):
+        """The sample's schema looks fields up, so the switch is offered, and turning it
         on sets the panel's; one that looks nothing up greys it out."""
         at = self._renders(pipeline.main)
         switch = next(c for c in at.checkbox if c.label == "Look up in public registries")
@@ -260,16 +260,16 @@ class PageRenderTest(unittest.TestCase):
         self.assertTrue(at.session_state["pipeline.settings"].run("external_lookup", "run"))
 
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        shutil.copy(standards.standard_path(STANDARD), folder / f"{STANDARD}.yaml")
+        shutil.copy(schemas.schema_path(SCHEMA), folder / f"{SCHEMA}.yaml")
         (folder / "plain.yaml").write_text(
             "fields:\n"
             "  title:\n"
             "    type: str\n"
             "    description: Title of the dataset\n"
         )
-        self.enterContext(mock.patch.object(standards, "STANDARDS_DIR", folder))
+        self.enterContext(mock.patch.object(schemas, "SCHEMAS_DIR", folder))
         at = self._renders(pipeline.main)
-        at.selectbox(key=f"{pipeline.KEY}.standard").set_value("plain").run()
+        at.selectbox(key=f"{pipeline.KEY}.schema").set_value("plain").run()
         switch = next(c for c in at.checkbox if c.label == "Look up in public registries")
         self.assertTrue(switch.disabled)
 
@@ -358,7 +358,7 @@ class PageRenderTest(unittest.TestCase):
     def test_the_split_view_shows_the_routing_beside_its_record(self):
         resolved, plan = _upstream(judged=True)
         at = self._split(_outputs(resolved, plan, _record(resolved, plan)))
-        self.assertEqual(_metric(at, "Standard"), STANDARD)
+        self.assertEqual(_metric(at, "Schema"), SCHEMA)
         self.assertTrue(_metric(at, "Filled"))
         self.assertFalse(at.warning)
 
@@ -422,11 +422,11 @@ class LandingPageTest(unittest.TestCase):
 
         resolved, plan = _upstream(judged=True)
         record = _record(resolved, plan)
-        run = FieldDrivenRun(resolved, plan, STANDARD, record,
+        run = FieldDrivenRun(resolved, plan, SCHEMA, record,
                              {"resolve": 1.0, "route": 2.0, "extract": 3.0},
                              {"resolve": 0, "route": 5, "extract": 1})
         at = _session(pipeline.main, {pipeline.OUTPUT_KEY: {
-            "result": run, "error": None, "llm_calls": 6, "standard": STANDARD,
+            "result": run, "error": None, "llm_calls": 6, "schema": SCHEMA,
         }})
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         # Drawn, not figures: the run's time and calls by stage, where the fields ended
@@ -469,7 +469,7 @@ class LandingPageTest(unittest.TestCase):
         reported: list[str] = []
         no_model = PipelineSettings().with_runs(
             {"resolve": {"llm": False}, "route": {"llm": False}, "extract": {"llm": False}})
-        pipeline._stages(BUNDLE, STANDARD, no_model, reported.append)
+        pipeline._stages(BUNDLE, SCHEMA, no_model, reported.append)
         narration = " ".join(reported)
         self.assertIn("Describing the columns", narration)
         self.assertIn("Finding what answers each field", narration)
@@ -497,23 +497,24 @@ class LandingPageTest(unittest.TestCase):
     def test_concurrent_calls_are_asked_with_a_model_and_agree_with_the_panel(self):
         """The field router's LLM workers, asked up front: a view of the panel's setting."""
         page = "pipeline.routing.llm_workers@pipeline"
+        # Without a model it is there, greyed out, so turning one on moves nothing.
         off = _session(pipeline.main, pipeline_settings.llm_switches_state(False))
-        self.assertNotIn(page, [n.key for n in off.slider])
+        self.assertTrue(off.selectbox(key=page).disabled)
 
         at = _session(pipeline.main, pipeline_settings.llm_switches_state(True))
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
-        at.slider(key=page).set_value(6).run()
+        at.selectbox(key=page).set_value(6).run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertEqual(at.session_state["pipeline.settings"].run("route", "llm_workers"), 6)
         panel = at.slider(key="pipeline.routing.llm_workers@overview")
         self.assertEqual(panel.value, 6)
         # …and back the other way.
         panel.set_value(3).run()
-        self.assertEqual(at.slider(key=page).value, 3)
+        self.assertEqual(at.selectbox(key=page).value, 3)
 
         # With the router's model off, it changes nothing, and is greyed out.
         [c for c in at.checkbox if c.label == f"Run the {named('route')}"][0].uncheck().run()
-        self.assertTrue(at.slider(key=page).disabled)
+        self.assertTrue(at.selectbox(key=page).disabled)
 
     def test_a_stopped_run_still_offers_the_way_inside(self):
         at = self._extracted()
@@ -534,7 +535,7 @@ class LandingPageTest(unittest.TestCase):
         console = recording_console()
         reported: list[str] = []
         run = pipeline._stages(
-            BUNDLE, STANDARD, PipelineSettings(), reported.append, console=console,
+            BUNDLE, SCHEMA, PipelineSettings(), reported.append, console=console,
         )
         printed = console_text(console)
         for line in reported:
@@ -544,7 +545,7 @@ class LandingPageTest(unittest.TestCase):
 
     def test_a_failed_run_opens_its_terminal_under_the_error(self):
         failed = {"result": None, "error": "ModelCallFailed: the endpoint is down",
-                  "llm_calls": 0, "standard": STANDARD,
+                  "llm_calls": 0, "schema": SCHEMA,
                   "terminal": "<pre>LLM error · passage reader</pre>"}
         at = _session(pipeline.main, {
             **pipeline_settings.llm_switches_state(False), pipeline.OUTPUT_KEY: failed,
@@ -557,7 +558,7 @@ class LandingPageTest(unittest.TestCase):
     def test_a_new_run_clears_the_last_one_s_results(self):
         """Left below a run in flight, they read as its results."""
         stale = {"result": None, "error": "an old run's failure", "llm_calls": 0,
-                 "standard": STANDARD}
+                 "schema": SCHEMA}
         at = _session(pipeline.main, {
             **pipeline_settings.llm_switches_state(False), pipeline.OUTPUT_KEY: stale,
         })
@@ -569,15 +570,15 @@ class LandingPageTest(unittest.TestCase):
         self.assertNotIn(pipeline.OUTPUT_KEY, at.session_state)
         self.assertFalse(any("an old run's failure" in e.value for e in at.error))
 
-    def test_the_dataset_and_the_standard_open_in_their_viewers(self):
+    def test_the_dataset_and_the_schema_open_in_their_viewers(self):
         """Each page opens on what was picked here."""
         at = _session(pipeline.main, pipeline_settings.llm_switches_state(False))
-        next(b for b in at.button if b.label == "Open in Data explorer").click().run()
-        next(b for b in at.button if b.label == "Open in Standard viewer").click().run()
+        next(b for b in at.button if b.label == "Open in Data viewer").click().run()
+        next(b for b in at.button if b.label == "Open in Schema viewer").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         kept = at.session_state["kept_values"]
-        self.assertEqual(kept[f"{data_explorer.KEY}.bundle"], str(BUNDLE.relative_to(REPO)))
-        self.assertEqual(kept[standard_viewer.STANDARD_KEY], STANDARD)
+        self.assertEqual(kept[f"{data_viewer.KEY}.bundle"], str(BUNDLE.relative_to(REPO)))
+        self.assertEqual(kept[schema_viewer.SCHEMA_KEY], SCHEMA)
 
     def test_inspecting_hands_the_run_to_the_module_pages(self):
         at = self._extracted()
@@ -591,7 +592,7 @@ class LandingPageTest(unittest.TestCase):
         resolved, plan = _upstream(judged=True)
         run = _run(resolved, plan, _record(resolved, plan), _lookups())
         at = _session(pipeline.main, {pipeline.OUTPUT_KEY: {
-            "result": run, "error": None, "llm_calls": 0, "standard": STANDARD,
+            "result": run, "error": None, "llm_calls": 0, "schema": SCHEMA,
         }})
         [b for b in at.button if b.label == "Inspect in Modules"][0].click().run()
         handed = at.session_state[external_lookup.OUTPUT_KEY]["result"]
@@ -608,7 +609,7 @@ class LandingPageTest(unittest.TestCase):
         resolved, plan = _upstream(judged=True)
         run = _run(resolved, plan, _record(resolved, plan), _lookups())
         at = _session(pipeline.main, {pipeline.OUTPUT_KEY: {
-            "result": run, "error": None, "llm_calls": 0, "standard": STANDARD,
+            "result": run, "error": None, "llm_calls": 0, "schema": SCHEMA,
         }})
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         tabs = _result_tabs(at)
@@ -620,7 +621,7 @@ class LandingPageTest(unittest.TestCase):
                          ("✓ filled", "＋ added", "Gammarus duebeni"))
         self.assertEqual(taxa["Identifier"], "https://www.catalogueoflife.org/data/taxon/6JWXK")
         # Its source is the registry's answer, read from the lookups beside the record.
-        self.assertEqual(taxa["Source type"], "◎ registry")
+        self.assertIn("◎ registry · ", taxa["Source"])
         looked = tabs["External lookups"].dataframe[0].value
         self.assertEqual(list(looked["Field"]), ["taxa_recorded", "doi"])
         self.assertEqual(list(looked["Outcome"]), ["＋ added", "– not made"])
@@ -638,7 +639,7 @@ class LandingPageTest(unittest.TestCase):
         from metasource.registries import LinkedEntry
 
         biome = "http://purl.obolibrary.org/obo/ENVO_01000253"
-        lookups = ExternalLookups(STANDARD, {"habitats_sampled": LookedUpField(
+        lookups = ExternalLookups(SCHEMA, {"habitats_sampled": LookedUpField(
             "habitats_sampled", "linked", source="habitats_sampled",
             registries="ENVO under ENVO:00000428 (OLS)", stated="freshwater river",
             note="'freshwater river' → freshwater river biome (ENVO:01000253), chosen by "
@@ -661,12 +662,12 @@ class LandingPageTest(unittest.TestCase):
         resolved, plan = _upstream(judged=True)
         at = _session(pipeline.main, {pipeline.OUTPUT_KEY: {
             "result": _run(resolved, plan, _record(resolved, plan), lookups),
-            "error": None, "llm_calls": 0, "standard": STANDARD,
+            "error": None, "llm_calls": 0, "schema": SCHEMA,
         }})
         tab = _result_tabs(at)["External lookups"]
         looked = tab.dataframe[0].value
         self.assertEqual(list(looked["Outcome"]), ["🔗 linked"])
-        self.assertEqual(list(looked["Looks up"]), ["its own value"])
+        self.assertEqual(list(looked["Lookup"]), ["own value"])
         self.assertEqual(list(looked["Identifier"]), [biome])
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         # A selected row lists every candidate, the chosen one marked, with its score.
@@ -713,7 +714,7 @@ class LandingPageTest(unittest.TestCase):
         resolved, plan = _upstream(judged=True)
         last = {pipeline.OUTPUT_KEY: {
             "result": _run(resolved, plan, _record(resolved, plan)),
-            "error": None, "llm_calls": 0, "standard": STANDARD,
+            "error": None, "llm_calls": 0, "schema": SCHEMA,
         }}
         done = _session(pipeline.main, last)
         self.assertFalse(_download(done).disabled)
@@ -733,18 +734,18 @@ class LandingPageTest(unittest.TestCase):
 
     def test_inspecting_opens_the_module_forms_on_the_run_s_inputs(self):
         """They opened on what they were last left at — another folder, another
-        standard, some sources off — beside results run on this one."""
-        # The repository ships one standard; any other in data/standards is a local
-        # copy's, git-ignored. So the run's standard and another are given here.
+        schema, some sources off — beside results run on this one."""
+        # The repository ships one schema; any other in data/schemas is a local
+        # copy's, git-ignored. So the run's schema and another are given here.
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for name in (STANDARD, "other"):
-            shutil.copy(standards.standard_path(STANDARD), folder / f"{name}.yaml")
-        self.enterContext(mock.patch.object(standards, "STANDARDS_DIR", folder))
+        for name in (SCHEMA, "other"):
+            shutil.copy(schemas.schema_path(SCHEMA), folder / f"{name}.yaml")
+        self.enterContext(mock.patch.object(schemas, "SCHEMAS_DIR", folder))
         other = "other"
         at = self._extracted({"kept_values": {
             f"{catalog_resolver.KEY}.bundle": "data/elsewhere",
             f"{catalog_resolver.KEY}.dictionary@{BUNDLE}": [],
-            f"{field_router.KEY}.standard": other,
+            f"{field_router.KEY}.schema": other,
         }})
         [b for b in at.button if b.label == "Inspect in Modules"][0].click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
@@ -763,8 +764,8 @@ class LandingPageTest(unittest.TestCase):
 
         inside.segmented_control(key=modules.SELECTION_KEY).set_value("Field router").run()
         self.assertFalse(inside.exception, inside.exception and str(inside.exception[0]))
-        standard = next(s for s in inside.selectbox if s.label == "Metadata standard")
-        self.assertEqual(standard.value, STANDARD)
+        schema = next(s for s in inside.selectbox if s.label == "Metadata schema")
+        self.assertEqual(schema.value, SCHEMA)
 
     def test_the_results_are_shown_as_the_result_viewer_shows_them(self):
         """The judged path, reached with a judge written in code rather than a model: a
@@ -775,7 +776,7 @@ class LandingPageTest(unittest.TestCase):
         at = _session(pipeline.main, {
             pipeline.OUTPUT_KEY: {
                 "result": _run(resolved, plan, record),
-                "error": None, "llm_calls": 0, "standard": STANDARD,
+                "error": None, "llm_calls": 0, "schema": SCHEMA,
             }
         })
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
@@ -784,7 +785,7 @@ class LandingPageTest(unittest.TestCase):
         # Only the lookups are missing: the run did not ask the registries.
         self.assertEqual([name for name, tab in tabs.items() if tab.info], ["External lookups"])
         values = tabs["Record"].dataframe[0].value
-        self.assertEqual(list(values.columns), ["Property", "Field", "Required", "Status", "Chosen", "Value", "Source type", "Source", "Quote", "Confidence", "Reason"])
+        self.assertEqual(list(values.columns), ["Property", "Field", "Chosen", "Value", "Source", "Reason", "Required", "Status", "Quote", "Confidence"])
         self.assertIn("record_count", list(values["Field"]))
         self.assertIn("✓ filled", list(values["Status"]))
 
@@ -816,7 +817,7 @@ class PageFlowTest(unittest.TestCase):
         router = self._ran(field_router.main, {
             catalog_resolver.OUTPUT_KEY: resolver.session_state[catalog_resolver.OUTPUT_KEY]
         })
-        self.assertEqual(_metric(router, "Standard"), STANDARD)
+        self.assertEqual(_metric(router, "Schema"), SCHEMA)
 
         extract = self._ran(extraction.main, {
             field_router.OUTPUT_KEY: router.session_state[field_router.OUTPUT_KEY]
@@ -879,7 +880,7 @@ class DownloadNameTest(unittest.TestCase):
         at, names = _offered(lambda: _session(pipeline.main, {
             pipeline.OUTPUT_KEY: {
                 "result": _run(resolved, plan, _record(resolved, plan)),
-                "error": None, "llm_calls": 0, "standard": STANDARD,
+                "error": None, "llm_calls": 0, "schema": SCHEMA,
             }
         }))
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
@@ -989,7 +990,7 @@ class DownloadFormatTest(unittest.TestCase):
         finished = datetime(2026, 10, 19, 14, 32, 5)
         at, names = _offered(lambda: _session(pipeline.main, {pipeline.OUTPUT_KEY: {
             "result": _run(resolved, plan, record), "error": None, "llm_calls": 0,
-            "standard": STANDARD, "finished": finished,
+            "schema": SCHEMA, "finished": finished,
         }}))
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertIn("dataset_results_2026-10-19_143205.zip", names)
@@ -1007,7 +1008,7 @@ class DownloadFormatTest(unittest.TestCase):
         resolved, plan, record, _ = self._artifacts()
         at = _session(pipeline.main, {pipeline.OUTPUT_KEY: {
             "result": _run(resolved, plan, record),
-            "error": None, "llm_calls": 0, "standard": STANDARD,
+            "error": None, "llm_calls": 0, "schema": SCHEMA,
         }})
         at, names = _offered(
             lambda: at.segmented_control(key=f"{pipeline.KEY}.format").set_value("CSV").run()
@@ -1096,7 +1097,7 @@ class ResultViewerTest(unittest.TestCase):
     def test_every_result_under_the_folder_is_offered(self):
         """However deep: a run's downloads are kept a folder per dataset, and folders of
         them in turn. The folder is shown as the computer writes it."""
-        record = {"standard": STANDARD, "values": {}}
+        record = {"schema": SCHEMA, "values": {}}
         for folder in ("a_results", "batch/b_results"):
             (self.folder / folder).mkdir(parents=True)
             (self.folder / folder / "x_record.json").write_text(json.dumps(record))
@@ -1125,8 +1126,8 @@ class ResultViewerTest(unittest.TestCase):
         self.assertFalse(any("records; the newest" in c.value for c in at.caption))
 
         values = at.dataframe[0].value
-        self.assertEqual(list(values.columns), ["Property", "Field", "Required", "Status", "Chosen", "Value", "Source type", "Source", "Quote", "Confidence", "Reason"])
-        self.assertTrue(any(f"`{STANDARD}`" in c.value for c in at.caption))
+        self.assertEqual(list(values.columns), ["Property", "Field", "Chosen", "Value", "Source", "Reason", "Required", "Status", "Quote", "Confidence"])
+        self.assertTrue(any(f"`{SCHEMA}`" in c.value for c in at.caption))
         # Each source as source#location, never the ledger's ids.
         sources = [s for s in values["Source"] if s]
         self.assertTrue(sources)
@@ -1153,8 +1154,8 @@ class ResultViewerTest(unittest.TestCase):
         self.assertEqual([name for name, tab in tabs.items() if tab.info], ["External lookups"])
         routing = tabs["Routing"].dataframe[0].value
         self.assertEqual(list(routing.columns),
-                         ["Field", "Applies", "Source type", "Mapped source",
-                          "Match confidence", "Stated value", "Quote", "Rationale"])
+                         ["Field", "Stated value", "Mapped source", "Reason", "Quote",
+                          "Match confidence", "Applies"])
         # A field is named on its first row; its further sources follow it unnamed.
         self.assertEqual([f for f in routing["Field"] if f], list(plan.routings))
         mapped = sum(max(1, len(rows_of(p, r, judged=plan.judged)))
@@ -1162,8 +1163,8 @@ class ResultViewerTest(unittest.TestCase):
         self.assertEqual(len(routing), mapped)
         catalog = tabs["Catalog"].dataframe[0].value
         self.assertEqual(list(catalog.columns),
-                         ["Table", "Column", "Description", "Unit", "Confidence",
-                          "Source type", "Source", "Quote"])
+                         ["Table", "Column", "Description", "Unit", "Source", "Quote",
+                          "Confidence"])
         self.assertEqual(len([c for c in catalog["Column"] if c]),
                          len(resolved.catalog.columns))
         self.assertTrue(tabs["Metadata"].table)
@@ -1242,7 +1243,7 @@ class ResultViewerTest(unittest.TestCase):
         from metasource.pipelines.field_driven import FieldDrivenRun
 
         run = FieldDrivenRun(
-            resolved, plan, STANDARD, _record(resolved, plan),
+            resolved, plan, SCHEMA, _record(resolved, plan),
             {"resolve": 1.0, "route": 2.0, "extract": 3.0},
             {"resolve": 0, "route": 5, "extract": 1},
         )
@@ -1283,7 +1284,7 @@ class ResultViewerTest(unittest.TestCase):
         """``varies`` leaves ``value`` empty and keeps the values in ``considered``: a
         row each, none in the record."""
         (self.folder / "x_record.json").write_text(json.dumps({
-            "standard": STANDARD,
+            "schema": SCHEMA,
             "values": {"temperature": {
                 "field": "temperature", "value": None, "status": "varies",
                 "match": "medium", "assurance": "none",
@@ -1393,39 +1394,39 @@ class ResultViewerTest(unittest.TestCase):
         self.assertTrue(any("No result in" in i.value for i in at.info))
 
 
-class StandardViewerTest(unittest.TestCase):
-    """A standard is shown as the pipeline reads it: a row per field, and its file."""
+class SchemaViewerTest(unittest.TestCase):
+    """A schema is shown as the pipeline reads it: a row per field, and its file."""
 
     def test_every_field_is_a_row_with_whether_it_is_required(self):
-        at = _session(standard_viewer.main)
+        at = _session(schema_viewer.main)
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
-        self.assertEqual(at.selectbox(key=standard_viewer.STANDARD_KEY).value, STANDARD)
+        self.assertEqual(at.selectbox(key=schema_viewer.SCHEMA_KEY).value, SCHEMA)
         fields = at.dataframe[0].value
         self.assertEqual(list(fields["field"]),
-                         [spec.path for spec in standards.read_standard(STANDARD).fields])
+                         [spec.path for spec in schemas.read_schema(SCHEMA).fields])
         marks = fields.set_index("field")["required"]
         self.assertEqual(marks["title"], "● required")
         self.assertEqual(marks["abstract"], "○ optional")
         self.assertIn("name: quickstart", at.code[0].value)
 
-    def test_the_standard_is_used_in_the_pipeline(self):
-        # The repository ships one standard; any other in data/standards is a local
+    def test_the_schema_is_used_in_the_pipeline(self):
+        # The repository ships one schema; any other in data/schemas is a local
         # copy's, git-ignored. So a second one is made here, not the default.
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        for name in (STANDARD, "other"):
-            shutil.copy(standards.standard_path(STANDARD), folder / f"{name}.yaml")
-        self.enterContext(mock.patch.object(standards, "STANDARDS_DIR", folder))
+        for name in (SCHEMA, "other"):
+            shutil.copy(schemas.schema_path(SCHEMA), folder / f"{name}.yaml")
+        self.enterContext(mock.patch.object(schemas, "SCHEMAS_DIR", folder))
         other = "other"
-        at = _session(standard_viewer.main)
-        at.selectbox(key=standard_viewer.STANDARD_KEY).set_value(other).run()
+        at = _session(schema_viewer.main)
+        at.selectbox(key=schema_viewer.SCHEMA_KEY).set_value(other).run()
         next(b for b in at.button if b.label == "Use in Pipeline").click().run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
-        self.assertEqual(at.session_state["kept_values"][f"{pipeline.KEY}.standard"], other)
+        self.assertEqual(at.session_state["kept_values"][f"{pipeline.KEY}.schema"], other)
 
 
-class StandardResourcesTest(unittest.TestCase):
-    """The Standard viewer's External resources tab: each registry a run may ask, and the
-    fields of the standard shown that are looked up in one."""
+class SchemaResourcesTest(unittest.TestCase):
+    """The Schema viewer's External resources tab: each registry a run may ask, and the
+    fields of the schema shown that are looked up in one."""
 
     TIED = (
         "fields:\n"
@@ -1442,15 +1443,15 @@ class StandardResourcesTest(unittest.TestCase):
 
     def _shown(self, text: str) -> AppTest:
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (folder / f"{STANDARD}.yaml").write_text(text)
-        self.enterContext(mock.patch.object(standards, "STANDARDS_DIR", folder))
-        at = _session(standard_viewer.main)
+        (folder / f"{SCHEMA}.yaml").write_text(text)
+        self.enterContext(mock.patch.object(schemas, "SCHEMAS_DIR", folder))
+        at = _session(schema_viewer.main)
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertEqual([tab.label for tab in at.tabs],
                          ["Fields", "External resources", "Source file"])
         return at
 
-    def test_each_registry_and_each_field_of_the_standard_tied_to_it_is_listed(self):
+    def test_each_registry_and_each_field_of_the_schema_tied_to_it_is_listed(self):
         tab = self._shown(self.TIED).tabs[1]
         texts = [m.value for m in tab.markdown]
         catalogue = next(t for t in texts if t.startswith("**Catalogue of Life**"))
@@ -1469,30 +1470,30 @@ class StandardResourcesTest(unittest.TestCase):
              "Declared on": "field", "Required": "● required"},
         ])
 
-    def test_a_standard_that_looks_nothing_up_says_so(self):
+    def test_a_schema_that_looks_nothing_up_says_so(self):
         tab = self._shown("fields:\n  title: {type: str, description: The title}\n").tabs[1]
         self.assertFalse(tab.dataframe)
         self.assertEqual([i.value for i in tab.info],
-                         ["This standard ties no field to an external resource."])
+                         ["This schema ties no field to an external resource."])
 
-    def test_a_standard_that_cannot_be_read_says_why(self):
+    def test_a_schema_that_cannot_be_read_says_why(self):
         folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        (folder / f"{STANDARD}.yaml").write_text("fields:\n  taxa: {type: list[str]}\n")
-        self.enterContext(mock.patch.object(standards, "STANDARDS_DIR", folder))
-        at = _session(standard_viewer.main)
+        (folder / f"{SCHEMA}.yaml").write_text("fields:\n  taxa: {type: list[str]}\n")
+        self.enterContext(mock.patch.object(schemas, "SCHEMAS_DIR", folder))
+        at = _session(schema_viewer.main)
         self.assertIn("not valid YAML", at.error[0].value)
         # Its source is shown under the error, to put it right.
         self.assertIn("taxa: {type: list[str]}", at.code[0].value)
 
     def test_the_source_file_is_a_tab(self):
-        at = _session(standard_viewer.main)
+        at = _session(schema_viewer.main)
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertEqual([tab.label for tab in at.tabs], ["Fields", "External resources",
                                                           "Source file"])
         self.assertIn("name: quickstart", at.tabs[2].code[0].value)
 
 
-class ToolExplorerTest(unittest.TestCase):
+class ToolViewerTest(unittest.TestCase):
     """A tool is shown as the model that picks it is shown it, with what it is given,
     its code, and the fields it answered in the last run."""
 
@@ -1500,16 +1501,16 @@ class ToolExplorerTest(unittest.TestCase):
         clear_registry()
 
     def _opened(self, tool: str | None = None, state: dict | None = None) -> AppTest:
-        at = _session(tool_explorer.main, state)
+        at = _session(tool_viewer.main, state)
         if tool is not None:
-            at.selectbox(key=tool_explorer.TOOL_KEY).set_value(tool).run()
+            at.selectbox(key=tool_viewer.TOOL_KEY).set_value(tool).run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         return at
 
     def test_the_calculations_that_answer_a_field_come_first(self):
         at = self._opened()
-        options = at.selectbox(key=tool_explorer.TOOL_KEY).options
-        answering = [t.name for t in tool_explorer.tools_in_order() if t.answers_field]
+        options = at.selectbox(key=tool_viewer.TOOL_KEY).options
+        answering = [t.name for t in tool_viewer.tools_in_order() if t.answers_field]
         self.assertTrue(answering)
         self.assertEqual(options[:len(answering)],
                          [f"{name} · answers a field" for name in answering])
@@ -1550,13 +1551,13 @@ class ToolExplorerTest(unittest.TestCase):
         # Without a navigation, as a page renders alone: a test that built the whole app
         # leaves its pages registered, and switching to one would leave this page.
         self.enterContext(mock.patch.dict(navigation.PAGES, clear=True))
-        at = _session(lambda: tool_explorer.open_on("tool::get_field_names"))
+        at = _session(lambda: tool_viewer.open_on("tool::get_field_names"))
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         opened = self._opened(state={"kept_values": at.session_state["kept_values"]})
-        self.assertEqual(opened.selectbox(key=tool_explorer.TOOL_KEY).value, "get_field_names")
+        self.assertEqual(opened.selectbox(key=tool_viewer.TOOL_KEY).value, "get_field_names")
 
 
-class DataExplorerTest(unittest.TestCase):
+class DataViewerTest(unittest.TestCase):
     """A bundle's files are listed as the pipeline sorts them, and each is shown as the
     pipeline reads it."""
 
@@ -1591,16 +1592,16 @@ class DataExplorerTest(unittest.TestCase):
 
     def _opened(self, name: str | None = None) -> AppTest:
         """The page on the bundle, a folder of the workspace, with ``name`` picked."""
-        picker = f"{data_explorer.KEY}.bundle"
-        at = _session(data_explorer.main, {"kept_values": {picker: str(self.bundle)}})
+        picker = f"{data_viewer.KEY}.bundle"
+        at = _session(data_viewer.main, {"kept_values": {picker: str(self.bundle)}})
         self.assertEqual(at.selectbox(key=picker).value, str(self.bundle))
         if name is not None:
-            at.radio(key=f"{data_explorer.KEY}.file@{self.bundle}").set_value(name).run()
+            at.radio(key=f"{data_viewer.KEY}.file@{self.bundle}").set_value(name).run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         return at
 
     def test_the_files_are_listed_as_the_pipeline_sorts_them(self):
-        files = self._opened().radio(key=f"{data_explorer.KEY}.file@{self.bundle}")
+        files = self._opened().radio(key=f"{data_viewer.KEY}.file@{self.bundle}")
         self.assertEqual(files.options, [
             "📊 measurements.csv", "📗 sites.xlsx", "📗 trial.xlsx", "📖 codebook.csv",
             "📄 README.md", "📄 article.pdf", "📄 notes.txt", "📄 paper.pdf",
@@ -1623,7 +1624,7 @@ class DataExplorerTest(unittest.TestCase):
         self.assertEqual(len(at.get("imgs")), 1)
         self.assertIn("Fish were kept in tanks at 20 degrees.", at.code[0].value)
         self.assertNotIn("Mass was weighed", at.code[0].value)
-        at.number_input(key=f"{data_explorer.KEY}.page@{self.bundle / 'paper.pdf'}") \
+        at.number_input(key=f"{data_viewer.KEY}.page@{self.bundle / 'paper.pdf'}") \
             .set_value(2).run()
         self.assertEqual(at.code[0].value, "Mass was weighed to the nearest gram.")
         passages = at.dataframe[0].value
@@ -1634,7 +1635,7 @@ class DataExplorerTest(unittest.TestCase):
         left out; turning full screen off goes back to the page beside its text."""
         at = self._opened("paper.pdf")
         pdf = self.bundle / "paper.pdf"
-        page, full = f"{data_explorer.KEY}.page@{pdf}", f"{data_explorer.KEY}.full@{pdf}"
+        page, full = f"{data_viewer.KEY}.page@{pdf}", f"{data_viewer.KEY}.full@{pdf}"
         beside, texts = at.get("imgs")[0].proto.imgs[0].url, len(at.code)
         at.toggle(key=full).set_value(True).run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
@@ -1685,22 +1686,22 @@ class DataExplorerTest(unittest.TestCase):
         regions = at.dataframe[0].value
         self.assertEqual(list(regions["cells"]), ["A1:A1", "A3:B5"])
         self.assertEqual(list(regions["read as"]), ["notes", "data table"])
-        piece = at.selectbox(key=f"{data_explorer.KEY}.piece@{self.bundle / 'trial.xlsx'}@trial")
+        piece = at.selectbox(key=f"{data_viewer.KEY}.piece@{self.bundle / 'trial.xlsx'}@trial")
         [table] = read_workbook(self.bundle / "trial.xlsx").tables
         piece.set_value(str(table)).run()
         self.assertFalse(at.exception, at.exception and str(at.exception[0]))
         self.assertTrue(any(list(d.value.columns) == ["id", "mass"] for d in at.dataframe))
 
     def _opened_at(self, file: Path, page: int | None = None) -> AppTest:
-        """The page as a source's **Open in Data explorer** leaves it."""
+        """The page as a source's **Open in Data viewer** leaves it."""
         def run(bundle, file, page):
             import streamlit as st
-            from demo.pages import data_explorer
+            from demo.pages import data_viewer
 
             if not st.session_state.get("_opened"):
                 st.session_state["_opened"] = True
-                data_explorer.open_at(bundle, file, page=page)
-            data_explorer.main()
+                data_viewer.open_at(bundle, file, page=page)
+            data_viewer.main()
 
         with mock.patch.dict(navigation.PAGES, clear=True):
             at = AppTest.from_function(run, args=(self.bundle, file, page),
@@ -1710,21 +1711,21 @@ class DataExplorerTest(unittest.TestCase):
 
     def test_a_source_opens_its_file_a_pdf_on_its_page(self):
         at = self._opened_at(self.bundle / "paper.pdf", page=2)
-        self.assertEqual(at.radio(key=f"{data_explorer.KEY}.file@{self.bundle}").value,
+        self.assertEqual(at.radio(key=f"{data_viewer.KEY}.file@{self.bundle}").value,
                          "paper.pdf")
         self.assertEqual(
-            at.number_input(key=f"{data_explorer.KEY}.page@{self.bundle / 'paper.pdf'}").value, 2)
+            at.number_input(key=f"{data_viewer.KEY}.page@{self.bundle / 'paper.pdf'}").value, 2)
 
     def test_a_source_in_a_workbook_opens_the_workbook_on_its_sheet_and_piece(self):
         """A piece of a workbook is not a file of the folder."""
         [table] = read_workbook(self.bundle / "trial.xlsx").tables
         at = self._opened_at(Path(table))
         workbook = self.bundle / "trial.xlsx"
-        self.assertEqual(at.radio(key=f"{data_explorer.KEY}.file@{self.bundle}").value,
+        self.assertEqual(at.radio(key=f"{data_viewer.KEY}.file@{self.bundle}").value,
                          "trial.xlsx")
-        self.assertEqual(at.selectbox(key=f"{data_explorer.KEY}.sheet@{workbook}").value, "trial")
+        self.assertEqual(at.selectbox(key=f"{data_viewer.KEY}.sheet@{workbook}").value, "trial")
         self.assertEqual(
-            at.selectbox(key=f"{data_explorer.KEY}.piece@{workbook}@trial").value, str(table))
+            at.selectbox(key=f"{data_viewer.KEY}.piece@{workbook}@trial").value, str(table))
 
 
 def _offered(run) -> tuple[AppTest, set[str]]:
@@ -1813,7 +1814,7 @@ def _metric(at: AppTest, label: str) -> str | None:
 def _run(resolved, plan, record=None, lookups=None):
     from metasource.pipelines.field_driven import FieldDrivenRun
 
-    return FieldDrivenRun(resolved, plan, STANDARD, record, lookups=lookups)
+    return FieldDrivenRun(resolved, plan, SCHEMA, record, lookups=lookups)
 
 
 def _lookups():
@@ -1832,7 +1833,7 @@ def _lookups():
                      "citation": "Catalogue of Life COL26.10: Gammarus duebeni (6JWXK)",
                      "evidence": ["ev_lookup"], "match": "high", "assurance": "high"}],
     )
-    return ExternalLookups(STANDARD, {
+    return ExternalLookups(SCHEMA, {
         "taxa_recorded": LookedUpField(
             "taxa_recorded", "added", source="species", take="name",
             registries="Catalogue of Life", found=found, identifier=[LinkedEntry(
@@ -1859,7 +1860,7 @@ def _lookups():
 def _record(resolved, plan):
     from metasource.pipelines import extract
 
-    return extract(plan, resolved, STANDARD)
+    return extract(plan, resolved, SCHEMA)
 
 
 def _outputs(resolved, plan, record):

@@ -9,7 +9,7 @@ order they ran: the catalog a row per column (:mod:`demo.components.catalog_tabl
 the routing a row per field (:mod:`demo.components.routing_tables`), what extraction read
 as the record is, and what the registries said a row per field looked up
 (:mod:`demo.components.lookup_tables`). What a
-file was made from, and how much of the standard it covers, are collapsed. **View file**
+file was made from, and how much of the schema it covers, are collapsed. **View file**
 opens the file as saved, every part under the names it uses. Each source the catalog and
 the routing name shows where it is, in the files the catalog lists
 (:mod:`demo.components.source_view`).
@@ -87,7 +87,8 @@ def render_result_tabs(
     """
     files = _files_of(results.get("catalog"))
     # Whether each field applied, as the run's record came to it, for the Routing tab.
-    applies = applicability_of(_plain(results.get("record") or results.get("extracted")))
+    record = _plain(results.get("record") or results.get("extracted"))
+    applies = applicability_of(upgrade_record(record) if isinstance(record, dict) else None)
     for (name, label), tab in zip(TABS.items(), st.tabs(list(TABS.values()))):
         with tab:
             data = results.get(name)

@@ -2,11 +2,12 @@
 
 The lookups file names its parts as the stage does — an outcome, what the record
 ``stated``, what the registries ``found``, the ``entries`` they gave. A reader wants, for
-each field looked up: what it asks about, what the files said, what the registries
-give, the entry that is, and what the two came to. So the External lookups tab shows
-that, a row per field; a selected row the entries each registry gave and the values
-they offered, each source a click away (:mod:`demo.components.record_tables`); and,
-collapsed, how many fields came to each outcome.
+each field looked up: the outcome, the extracted value, the registry value, the entry
+that is, and the reason for the outcome. So the External lookups tab shows that, a row
+per field, labelled as the other tabs label theirs; a selected row the entries each
+registry gave and the values they offered, each source a click away
+(:mod:`demo.components.record_tables`); and, collapsed, how many fields came to each
+outcome.
 """
 
 from __future__ import annotations
@@ -25,27 +26,34 @@ from demo.components.sources import NO_FILES, SourceFiles
 
 _COLUMNS = {
     "Field": st.column_config.TextColumn(width="medium", pinned=True),
-    "Looks up": st.column_config.TextColumn(
-        width="medium",
-        help="What is asked about: the field's own value, linked to the entry it names, "
-             "or a part of the entry another field's value was linked to."),
     "Outcome": st.column_config.TextColumn(
         width=130,
-        help="🔗 linked, the value is an entry of theirs; ＋ added, the files are "
-             "silent and a registry gives it; ✓ confirmed, a registry gives what the files "
-             "state; ≠ differs, a registry gives something else, and the files' value "
-             "is kept; ≈ several entries, none chosen; ∅ not found; – not made."),
-    "Files say": st.column_config.TextColumn(
-        width="medium", help="The field's value in the extracted record."),
-    "Registries give": st.column_config.TextColumn(width="medium"),
+        help="What the lookup came to: 🔗 linked, the value is an entry in a registry; "
+             "＋ added, the files are silent and a registry gives the value; ✓ confirmed, "
+             "a registry gives the value the files state; ≠ differs, a registry gives "
+             "another value, and the files' value is kept; ≈ several entries, none "
+             "chosen; ∅ not found; – not made."),
+    "Extracted value": st.column_config.TextColumn(
+        width="medium", help="The field's value in the extracted record, read from the "
+                             "files."),
+    "Registry value": st.column_config.TextColumn(
+        width="medium", help="The value the registries give the field."),
     "Identifier": st.column_config.LinkColumn(
-        width="large", help="The entry the value is, as its persistent link, a row each. "
-                            "Click one to check it. Select the row for its name with who "
-                            "named it, and the release it was found in."),
+        width="large", help="The registry entry the value is, as its persistent link, a "
+                            "row each. Click one to check it. Select the row for its "
+                            "name, who named it, and the release it was found in."),
+    "Reason": st.column_config.TextColumn(
+        width="large",
+        help="Why the lookup came to its outcome: the entries a value names, a name the "
+             "registry writes otherwise, the value it differs by, or why nothing was "
+             "found. Empty when the outcome says it all."),
+    "Lookup": st.column_config.TextColumn(
+        width="medium",
+        help="What is looked up: the field's own value, linked to the entry it names, or "
+             "a part of the entry another field's value is linked to."),
     "Registries": st.column_config.TextColumn(
         width="medium", help="The registries asked, tier by tier: a later one only for "
                              "what no earlier one gave."),
-    "Note": st.column_config.TextColumn(width="large"),
 }
 
 
@@ -55,7 +63,7 @@ def render_lookup_tables(lookups: dict[str, Any], *, key: str,
     collapsed. ``files`` are those of the run, for a source in one."""
     fields = lookups.get("fields") or {}
     if not fields:
-        st.info("The standard looks no field up.")
+        st.info("The schema looks no field up.")
         return
     rows, paths = [], []
     for path, looked in fields.items():
@@ -88,19 +96,20 @@ def _row(path: str, looked: dict[str, Any]) -> dict[str, Any]:
     found = looked.get("found") or {}
     return {
         "Field": path,
-        "Looks up": looks_up(looked),
         "Outcome": LOOKUP_MARK.get(looked.get("outcome"), looked.get("outcome") or ""),
-        "Files say": shown(looked.get("stated")),
-        "Registries give": shown(found.get("value")),
+        "Extracted value": shown(looked.get("stated")),
+        "Registry value": shown(found.get("value")),
+        "Reason": looked.get("note") or found.get("reason") or "",
+        "Lookup": lookup_of(looked),
         "Registries": looked.get("registries") or "",
-        "Note": looked.get("note") or found.get("reason") or "",
     }
 
 
-def looks_up(looked: dict[str, Any]) -> str:
-    """What a field asks about: ``its own value``, or ``genus of species``."""
+def lookup_of(looked: dict[str, Any]) -> str:
+    """What a field looks up: ``own value``, or a part of another field's entry,
+    ``genus of species``."""
     if not looked.get("take") or looked.get("from") == looked.get("field"):
-        return "its own value"
+        return "own value"
     return f"{looked['take']} of {looked.get('from')}"
 
 
@@ -109,15 +118,15 @@ def _render_field(path: str, looked: dict[str, Any], ledger: dict[str, dict[str,
     """One field: what it came to, the entries the registries gave, and the values they
     offered with their sources."""
     outcome = LOOKUP_MARK.get(looked.get("outcome"), looked.get("outcome") or "")
-    st.markdown(f"**{escape_markdown(path)}** · {escape_markdown(looks_up(looked))} · {outcome}")
+    st.markdown(f"**{escape_markdown(path)}** · {escape_markdown(lookup_of(looked))} · {outcome}")
     if looked.get("note"):
-        st.markdown(escape_markdown(looked["note"]))
+        st.markdown(f"**Reason** · {escape_markdown(looked['note'])}")
     for linked in looked.get("identifier") or []:
         st.markdown(f"**Identifier** · {identifier_line(linked)}")
     entries = looked.get("entries") or []
     if entries:
-        st.markdown("**Candidates the search found**" if _searched(entries)
-                    else "**Entries the registries gave**")
+        st.markdown("**Search candidates**" if _searched(entries)
+                    else "**Registry entries**")
         st.dataframe(entries_frame(entries), hide_index=True, width="stretch",
                      column_config={"Entry": st.column_config.LinkColumn(),
                                     "Score": st.column_config.NumberColumn(
@@ -126,7 +135,7 @@ def _render_field(path: str, looked: dict[str, Any], ledger: dict[str, dict[str,
                                              "the value: a rank, not a decision.")})
     offered = offered_values(looked.get("found") or {}, ledger)
     if offered:
-        st.markdown("**Values the registries gave**")
+        st.markdown("**Registry values**")
         render_lines([value_line(options) for options in by_source(offered)],
                      files=files, key=key)
 
@@ -158,6 +167,6 @@ def outcome_lines(lookups: dict[str, Any]) -> list[str]:
               for outcome in LOOKUP_MARK}
     lines = [f"**Fields looked up** · {len(fields)}"]
     if any(counts.values()):
-        lines.append("**By outcome** · " + " · ".join(
+        lines.append("**Fields by outcome** · " + " · ".join(
             f"{LOOKUP_MARK[outcome]} {count}" for outcome, count in counts.items() if count))
     return lines

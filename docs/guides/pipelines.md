@@ -33,7 +33,7 @@ result.record        # MetadataRecord — the final record: each field's outcome
 
 Extraction refuses a routing no judge decided, so a run without `judges` has to say
 which of the two it wants: `extracting=False` stops after the routing, and anything
-else raises `UnjudgedRouting`. `lookups=True` asks the public registries the standard
+else raises `UnjudgedRouting`. `lookups=True` asks the public registries the schema
 names after extraction, which contacts them; `choosing=build_term_chooser()` adds the
 model that names an ontology term. Without lookups, `record` is the extracted record's
 outcomes.
@@ -110,6 +110,8 @@ catalog.conflicts                                # claims the sources disagreed 
 ```
 
 `catalog.find(name, resource)` disambiguates a column name that occurs in two tables.
+`examples/describe_columns.py` prints all of this for the sample deposit, and what
+changes when the codebook is taken away.
 
 ### The field plan
 
@@ -130,16 +132,19 @@ One field:
 routing = field_plan.routings["taxa_recorded"]
 routing.source_types(), routing.match    # (['column'], 'high'): the leading source's first
 [c.match for c in routing.candidates]    # each source's own grade
-# The judge_* and tool_* fields are filled when judges ran; without them they are empty
-# and the candidates are BM25's ranking.
+# The column_*, passage_* and tool_* fields are filled when judges ran; without them
+# they are empty and the candidates are BM25's ranking.
 routing.candidates                       # EvidenceRefs: where the value may be read
-routing.judge_choice, routing.judge_note # what a judge picked, and why
-routing.judge_values                     # each passage's value, its quotes and where
+routing.reason_for(routing.candidates[0])  # why that source was taken, as what chose it said
+routing.column_choice, routing.column_note # what the column matcher picked, and why
+routing.passage_values                   # each passage's value, its quotes and where, and
+                                         # its reason; a quote not found has no citation
 routing.description_values               # a value read in a column's description, and
                                          # the row or sentence the description is from
-routing.judge_grounded                   # was every quote found in the source?
 routing.tool_choice, routing.tool_arguments   # the tool, and the table/columns bound to it
+routing.tool_note, routing.tool_argument_notes  # why that tool, and why each argument
 routing.mismatches, routing.varies       # type or unit problems; a column that varies
+routing.why_unanswered()                 # for a field nothing answers, why
 ```
 
 ### The record
@@ -166,7 +171,7 @@ One field:
 ```python
 value = record.values["record_count"]
 value.value, value.status      # (180, 'filled')
-value.required                 # does the standard require it? empty, it is a gap
+value.required                 # does the schema require it? empty, it is a gap
 value.citation                 # 'get_item_count(measurements)'
 value.evidence                 # the evidence log's ids the value was read from
 value.support                  # computed | quoted | interpreted | classified | assumed
@@ -270,7 +275,7 @@ stop = threading.Event()
 
 with cancel.cancel_on(stop.is_set):
     try:
-        field_plan = route(resolved, standard, judges=build_judges())
+        field_plan = route(resolved, schema, judges=build_judges())
     except cancel.Cancelled:
         ...             # somebody asked; nothing half-written was kept
 ```
@@ -286,36 +291,21 @@ unaffected.
 Extraction has one decision in it: which value to take when two sources disagree. That
 is a seam, not a rule — `ByAssurance` (the default) takes the best-backed value,
 declines a tie and leaves the data disagreeing with the documents unsettled, and
-anything with a `settle` method can replace it.
+anything with a `settle` method can replace it. This one is
+`examples/extract_with_a_reviewer.py`, which runs both policies over one record:
+
+```{literalinclude} ../../examples/extract_with_a_reviewer.py
+:language: python
+:pyobject: AskTheReviewer
+```
 
 ```python
-from metasource.extract import Arbiter, Settlement
-
-class AskTheReviewer(Arbiter):
-    def settle(self, *, spec, candidates):
-        chosen = show_them(spec, candidates)          # a prompt, a form, a queue
-        return Settlement(status="filled", chosen=chosen,
-                          considered=tuple(candidates),
-                          reason="a reviewer chose it")
-
-record = extract(field_plan, resolved, standard, arbiter=AskTheReviewer())
+record = extract(field_plan, resolved, schema, arbiter=AskTheReviewer())
 ```
 
 An arbiter is handed every candidate with its value, citation, evidence and grade —
 which is what a debate between models would need as much as a person would.
 
-## Worked examples
-
-`examples/describe_columns.py` runs the catalog stage and prints everything above for the
-sample bundle: the resolved table, the evidence behind a meaning, the enriched search, and
-what changes when the codebook is taken away.
-`examples/extract_with_your_own_arbiter.py` runs the whole path with a judge written in
-code, no model, and
-settles the same record two ways.
-
-```bash
-python examples/describe_columns.py
-python examples/extract_with_your_own_arbiter.py
-```
+[Examples](examples.md) lists every example beside the section it runs.
 
 Next: [Working with the modules](modules.md), for what happens inside a stage.

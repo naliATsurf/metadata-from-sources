@@ -29,7 +29,7 @@ interpreted   low     the passage reader converted it — "four weeks" to ``28``
 looked_up     high    the value is the part a registry's record gives
 classified    medium  a term of the field's vocabulary its quotes mean, not
                       state as written: "eggs per female" → ``fecundity``
-assumed       low     the value the standard gives a record found in the
+assumed       low     the value the schema gives a record found in the
                       data until a source states one: a test condition
 ============  ======  ====================================================
 
@@ -56,7 +56,7 @@ from metasource.extract.values import (
     ASSUMED, CLASSIFIED, COMPUTED, INTERPRETED, LOOKED_UP, QUOTED, QuotedValue, SourceValue,
 )
 from metasource.router.judge import contains, weaker
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 #: What each kind of support is worth, on the confidence scale the router grades in.
 SUPPORT_GRADE = {
@@ -118,7 +118,7 @@ def to_field_type(spec: FieldSpec, value: Any) -> Tuple[Any, Optional[str]]:
 
 
 def term_of(spec: FieldSpec, value: Any) -> Optional[str]:
-    """The term of the field's vocabulary ``value`` is, written as the standard writes it
+    """The term of the field's vocabulary ``value`` is, written as the schema writes it
     — ``Pop measure`` is ``pop_measure`` — or ``None`` when it is none of them."""
     from metasource.extract.arbiter import same_value     # the arbiter imports this module
 

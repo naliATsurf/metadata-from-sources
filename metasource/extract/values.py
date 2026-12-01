@@ -50,7 +50,7 @@ LOOKED_UP = "looked_up"
 #: to — one they mean, not one they state as written.
 CLASSIFIED = "classified"
 
-#: The value the standard gives a record found in the data, until a source states
+#: The value the schema gives a record found in the data, until a source states
 #: another (``records_from_data``): the phase of a condition measurements were taken
 #: under, a test. Nothing in the files says it.
 ASSUMED = "assumed"
@@ -355,14 +355,14 @@ def read_stated(
     """
     if opened.documents is None:
         return [], ["the bundle has no documents to read the quotes from"]
-    if not routing.judge_values:
+    if not routing.passage_values:
         # A passage with no reading: what a routing looks like when the passage reader
         # did not run, a BM25 hit rather than an answer.
         return [], [
             "the routing names a passage, but no passage reader read it; route again "
             "with the passage reader on"
         ]
-    return read_quoted(routing.judge_values, opened)
+    return read_quoted(routing.passage_values, opened)
 
 
 def read_quoted(

@@ -1,8 +1,8 @@
 """Tests for the shipped command line (metasource/cli/).
 
-The commands are the surface three callers share — the terminal, the app's forms and the
-eval harness — so what is tested here is the shape they all rely on, and that the
-generated reference cannot fall behind it.
+The commands are the surface two callers share — the terminal and the app's forms — so
+what is tested here is the shape they both rely on, and that the generated reference
+cannot fall behind it.
 """
 
 import io
@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 
 from rich.console import Console
 
-from metasource.cli import COMMANDS, main, standard, usage
+from metasource.cli import COMMANDS, main, schema, usage
 from metasource.cli import display
 from metasource.config import LLMSettings
 from metasource.pipelines import DEFAULT_BUNDLE, models, resolve_directory
@@ -173,15 +173,15 @@ class SavedArtifactsTest(unittest.TestCase):
             self.assertEqual(before, after)   # the default location was left alone
 
 
-class StandardCommandTest(unittest.TestCase):
+class SchemaCommandTest(unittest.TestCase):
     """What ``route`` will look for can be read before routing."""
 
     def _output(self, argv: list[str]) -> str:
         console = Console(record=True, width=160)
-        standard.run(standard.build_parser().parse_args(argv), console)
+        schema.run(schema.build_parser().parse_args(argv), console)
         return console.export_text()
 
-    def test_with_no_name_it_lists_the_standards(self):
+    def test_with_no_name_it_lists_the_schemas(self):
         self.assertIn("quickstart  (30 fields, 2 required)", self._output([]))
 
     def test_it_shows_each_field_its_requirement_and_its_description(self):
@@ -189,11 +189,46 @@ class StandardCommandTest(unittest.TestCase):
         self.assertIn("thermal_limit_units", output)
         self.assertIn("persistent identifier, as a DOI", output)   # doi's description
 
-    def test_an_unknown_standard_fails_with_the_reason(self):
+    def test_an_unknown_schema_fails_with_the_reason(self):
         with redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as caught:
-            standard.main(["no_such_standard"])
+            schema.main(["no_such_schema"])
         self.assertEqual(caught.exception.code, 1)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorkingTest(unittest.TestCase):
+    """``--working`` prints each candidate with its reason, and each passage with its own."""
+
+    def _printed(self, routings) -> str:
+        console = Console(record=True, width=200, file=io.StringIO())
+        display.print_working(FieldPlan("S", routings, judged=True), console)
+        return console.export_text()
+
+    def test_each_source_is_printed_with_the_reason_it_was_taken_on(self):
+        from metasource.context.base_context import EvidenceRef
+        from metasource.router import FieldRouting, StatedValue
+
+        printed = self._printed({"pH": FieldRouting(
+            field_path="pH", query="the pH", match="high",
+            column_choice="growth::pH", column_note="the only pH column",
+            candidates=[EvidenceRef("growth", "pH", "computed_column", "", 0.0, "high"),
+                        EvidenceRef("readme", (0, 90), "quoted_span", "", 0.0, "low")],
+            passage_values=[StatedValue("7", ("pH was 7.",), (None,), "low", "it says so")],
+        )})
+        self.assertIn("reason the only pH column", printed)
+        self.assertIn("because it says so", printed)
+        self.assertIn("quote not found", printed)
+
+    def test_a_field_nothing_answers_is_printed_with_why(self):
+        from metasource.router import FieldRouting
+
+        printed = self._printed({"doi": FieldRouting(
+            field_path="doi", query="the DOI", status="unanswered",
+            column_note="no column holds a DOI",
+            unanswered_note="none of the 3 passages read states it")})
+        self.assertIn("column_note no column holds a DOI", printed)
+        self.assertIn("unanswered_note none of the 3 passages read states it", printed)
+        self.assertNotIn("no candidates retrieved", printed)

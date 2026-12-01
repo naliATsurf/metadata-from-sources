@@ -1,4 +1,4 @@
-"""One file of a bundle as the pipeline reads it — what the Data explorer shows.
+"""One file of a bundle as the pipeline reads it — what the Data viewer shows.
 
 Each file is read through the context the pipeline reads it through
 (:func:`metasource.context.create_context`), so what is shown is what the stages get. A

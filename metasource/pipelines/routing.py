@@ -13,21 +13,21 @@ from typing import List, Optional
 from metasource.context import create_context
 from metasource.pipelines.models import Judges
 from metasource.router import FieldPlan, ResolvedBundle, route_fields
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 
-#: The standard routed when none is named: the one written for the default bundle.
-DEFAULT_STANDARD = "quickstart"
+#: The schema routed when none is named: the one written for the default bundle.
+DEFAULT_SCHEMA = "quickstart"
 
 
 def route(
     resolved: ResolvedBundle,
-    standard: str = DEFAULT_STANDARD,
+    schema: str = DEFAULT_SCHEMA,
     *,
     candidates: int = 5,
     judges: Optional[Judges] = None,
     documents: Optional[List[Path]] = None,
 ) -> FieldPlan:
-    """Route every field of ``standard`` over a resolution.
+    """Route every field of ``schema`` over a resolution.
 
     ``documents`` narrows which of the resolution's documents are *searched*, without
     resolving again. The two document choices answer different questions: the resolver's
@@ -35,7 +35,7 @@ def route(
     column answers. A bundle carrying three variants of one README routes them as three
     rival sources unless one is named here.
     """
-    read = read_standard(standard)
+    read = read_schema(schema)
     judges = judges or Judges()
     searched = resolved.documents if documents is None else documents
     return route_fields(

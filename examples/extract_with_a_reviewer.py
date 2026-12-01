@@ -1,4 +1,4 @@
-"""Example: extract a record, and settle its disagreements your own way.
+"""Example: extract a record, and settle its disagreements with a reviewer.
 
 Extraction has exactly one decision in it. Everything else is a reading or a rule: run
 the tool the router bound, read the column it matched, re-read the sentence it located,
@@ -10,7 +10,7 @@ a policy, not a law.
 This routes the test bundle with a judge written in code, extracts it twice, and shows
 the difference the arbiter makes::
 
-    python examples/extract_with_your_own_arbiter.py
+    python examples/extract_with_a_reviewer.py
 
 ``ByAssurance`` is what ships: it takes the strongest evidence and, when the strongest
 is shared, declines — the field comes back ``conflict`` with every candidate kept.
@@ -26,7 +26,7 @@ from __future__ import annotations
 from metasource.extract import Arbiter, Settlement
 from metasource.pipelines import (
     DEFAULT_BUNDLE,
-    DEFAULT_STANDARD,
+    DEFAULT_SCHEMA,
     Judges,
     extract,
     resolve_directory,
@@ -34,7 +34,7 @@ from metasource.pipelines import (
 )
 from metasource.router import ColumnMatcher, Verdict
 
-STANDARD = DEFAULT_STANDARD
+SCHEMA = DEFAULT_SCHEMA
 
 
 class OneColumnEach(ColumnMatcher):
@@ -110,12 +110,12 @@ def show(record, title: str) -> None:
 
 def main() -> None:
     resolved = resolve_directory(DEFAULT_BUNDLE)
-    field_plan = route(resolved, STANDARD, judges=Judges(columns=OneColumnEach()))
+    field_plan = route(resolved, SCHEMA, judges=Judges(columns=OneColumnEach()))
     coverage = field_plan.coverage()
     print(f"{DEFAULT_BUNDLE.name}: {coverage['routed']}/{coverage['total']} fields routed, "
           f"by source type {coverage['by_source_type']}")
 
-    shipped = extract(field_plan, resolved, STANDARD)
+    shipped = extract(field_plan, resolved, SCHEMA)
     show(shipped, "With the arbiter that ships — the best-backed value wins:")
     print("  `sampling_phase` is routed to a column holding two phases. One source, two "
           "values,\n  and nothing to choose between them: assurance declines, and the "
@@ -123,7 +123,7 @@ def main() -> None:
 
     print("\nWith a reviewer as the arbiter — the same candidates, a different policy:")
     reviewer = AskTheReviewer()
-    show(extract(field_plan, resolved, STANDARD, arbiter=reviewer), "")
+    show(extract(field_plan, resolved, SCHEMA, arbiter=reviewer), "")
     print(f"\n  The reviewer was asked about {len(reviewer.asked)} field(s), and what "
           "they chose is the record's reason.\n  A debate between models plugs in at the "
           "same seam and is handed the same candidates.")

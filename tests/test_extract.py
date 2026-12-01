@@ -28,10 +28,10 @@ from metasource.extract import (
 )
 from metasource.router import Catalog, FieldPlan, FieldRouting, ResolvedBundle, StatedValue
 from metasource.router.bundle import fingerprints_of
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 from metasource.tools.base import clear_registry
 
-STANDARD = """
+SCHEMA = """
 name: extraction_test
 fields:
   title:
@@ -71,7 +71,7 @@ def _span(resource: str, start: int, end: int) -> EvidenceRef:
 
 
 class ExtractionTestBase(unittest.TestCase):
-    """A two-table bundle with a document, and a standard written for it."""
+    """A two-table bundle with a document, and a schema written for it."""
 
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -87,9 +87,9 @@ class ExtractionTestBase(unittest.TestCase):
         (self.dir / "doc.md").write_text(
             "# Clew Bay Benthos\n\nSampling ran for four weeks in June 2021.\n"
         )
-        (self.dir / "standard.yaml").write_text(STANDARD)
-        self.standard = str(self.dir / "standard.yaml")
-        self.schema = read_standard(self.standard)
+        (self.dir / "schema.yaml").write_text(SCHEMA)
+        self.schema = str(self.dir / "schema.yaml")
+        self.schema_read = read_schema(self.schema)
         self.resolved = ResolvedBundle(
             root=self.dir,
             tables=[self.dir / "obs.csv", self.dir / "other.csv"],
@@ -102,22 +102,22 @@ class ExtractionTestBase(unittest.TestCase):
     def tearDown(self):
         clear_registry()
 
-    def _plan(self, **routings: FieldRouting) -> FieldPlan:
+    def _plan(self, passages_read: bool = False, **routings: FieldRouting) -> FieldPlan:
         """A judged plan routing only the fields named; the rest are unanswered."""
 
         filled = dict(routings)
-        for spec in self.schema.fields:
+        for spec in self.schema_read.fields:
             filled.setdefault(spec.path, FieldRouting(
-                field_path=spec.path, query=spec.description, status="unanswered", judge_note="nothing answers this field",
+                field_path=spec.path, query=spec.description, status="unanswered", unanswered_note="nothing answers this field",
             ))
         return FieldPlan(
-            schema_name=self.schema.schema_name,
-            routings={s.path: filled[s.path] for s in self.schema.fields},
-            judged=True,
+            schema_name=self.schema_read.schema_name,
+            routings={s.path: filled[s.path] for s in self.schema_read.fields},
+            judged=True, passages_read=passages_read,
         )
 
     def _extract(self, plan: FieldPlan, **kwargs) -> MetadataRecord:
-        return extract_fields(plan, self.resolved, self.standard, **kwargs)
+        return extract_fields(plan, self.resolved, self.schema, **kwargs)
 
 
 class RefusalTest(ExtractionTestBase):
@@ -129,7 +129,7 @@ class RefusalTest(ExtractionTestBase):
             self._extract(plan)
         self.assertIn("metasource route --llm", str(caught.exception))
 
-    def test_a_plan_routed_for_another_standard_is_refused(self):
+    def test_a_plan_routed_for_another_schema_is_refused(self):
         with self.assertRaises(ValueError) as caught:
             extract_fields(self._plan(), self.resolved, "quickstart")
         self.assertIn("routed for", str(caught.exception))
@@ -173,22 +173,40 @@ class ChangedFilesTest(ExtractionTestBase):
         (self.dir / "other.csv").write_text("site,depth\nKillary,12.0\n")
         self.assertIsInstance(self._extract(self._plan()), MetadataRecord)
 
-    def test_an_unknown_standard_is_refused(self):
+    def test_an_unknown_schema_is_refused(self):
         with self.assertRaises(ValueError) as caught:
-            extract_fields(self._plan(), self.resolved, "no_such_standard")
-        self.assertIn("Unknown standard", str(caught.exception))
+            extract_fields(self._plan(), self.resolved, "no_such_schema")
+        self.assertIn("Unknown schema", str(caught.exception))
 
     def test_a_plan_routed_before_the_passage_reader_read_values_is_refused(self):
         """Its document fields carry quotes and no value; extracting would call them silent."""
-        plan = self._plan(collected_on=FieldRouting(
+        plan = self._plan(passages_read=True, collected_on=FieldRouting(
             field_path="collected_on", query="", status="routed",
             match="medium", candidates=[_span("doc", 20, 61)],
-            judge_choice="doc::doc", judge_grounded=True,
         ))
         with self.assertRaises(PlanWithoutValues) as caught:
             self._extract(plan)
         self.assertIn("collected_on", str(caught.exception))
         self.assertIn("metasource route --llm", str(caught.exception))
+
+    def test_a_plan_saved_in_that_shape_by_an_older_version_is_refused(self):
+        """Its judge chose a passage and kept no value: a passage reader read it."""
+        old = self._plan().to_dict()
+        del old["passages_read"]
+        old["routings"]["collected_on"] = {
+            "field_path": "collected_on", "status": "routed", "match": "medium",
+            "judge_choice": "doc::doc", "candidates": [_span("doc", 20, 61).to_dict()]}
+        with self.assertRaises(PlanWithoutValues):
+            self._extract(FieldPlan.from_dict(old))
+
+    def test_a_field_nothing_answers_says_why_in_the_matchers_words(self):
+        plan = self._plan(collected_on=FieldRouting(
+            field_path="collected_on", query="", status="unanswered",
+            column_note="no column holds a date",
+            unanswered_note="none of the 2 passages read states it"))
+        value = self._extract(plan).values["collected_on"]
+        self.assertEqual((value.status, value.reason), (
+            "not_stated", "no column holds a date; none of the 2 passages read states it"))
 
 
 class ColumnValueTest(ExtractionTestBase):
@@ -347,7 +365,7 @@ class ToolValueTest(ExtractionTestBase):
         self.assertEqual(value.status, "varies")
         self.assertEqual(sorted(c["value"] for c in value.considered), [1, 4])
 
-    def test_a_count_answers_a_field_the_standard_types_as_text(self):
+    def test_a_count_answers_a_field_the_schema_types_as_text(self):
         """`site` is text; the row count is 4, and the record says "4", computed."""
         plan = self._plan(site=FieldRouting(
             field_path="site", query="", status="routed",
@@ -386,9 +404,7 @@ class DocumentValueTest(ExtractionTestBase):
         return self._plan(**{field: FieldRouting(
             field_path=field, query="", status="routed",
             match="medium", candidates=[_span("doc", self.start, self.end)],
-            judge_choice="doc::doc",
-            judge_grounded=all(c for value in values for c in value.citations),
-            judge_values=list(values),
+            passage_values=list(values),
         )})
 
     def _read(self, value, *, quote: str = SENTENCE, citation: str = "") -> StatedValue:
@@ -521,7 +537,7 @@ class VocabularyTest(DocumentValueTest):
     """A field with a controlled vocabulary takes one of its terms: the term a sentence
     means, graded classified, unless it states it as written."""
 
-    VOCABULARY = STANDARD + """  activity:
+    VOCABULARY = SCHEMA + """  activity:
     type: str
     description: What the sampling was
     values:
@@ -532,8 +548,8 @@ class VocabularyTest(DocumentValueTest):
 
     def setUp(self):
         super().setUp()
-        (self.dir / "standard.yaml").write_text(self.VOCABULARY)
-        self.schema = read_standard(self.standard)
+        (self.dir / "schema.yaml").write_text(self.VOCABULARY)
+        self.schema_read = read_schema(self.schema)
 
     def activity(self, value):
         return self._extract(self._routed("activity", self._read(value))).values["activity"]
@@ -557,6 +573,49 @@ class VocabularyTest(DocumentValueTest):
         self.assertIn("'growth' is not one of the values the field takes: sampling, "
                       "development, metabolic_rate", value.reason)
         self.assertEqual(value.considered[0]["value"], "growth")
+
+
+class FilledByARegistryTest(DocumentValueTest):
+    """A field a registry fills (``fill_from``) takes from the files only a value they
+    write: one read from a sentence that does not write it is a guess — a species'
+    family named from what a model knows — and is left for the registry, kept to read
+    back."""
+
+    REGISTRY_FILLED = SCHEMA + """  species:
+    type: str
+    description: The species sampled
+    link_to: catalogue_of_life
+  family:
+    type: str
+    description: The family of the species sampled
+    fill_from: {field: species, take: family}
+"""
+
+    def setUp(self):
+        super().setUp()
+        (self.dir / "schema.yaml").write_text(self.REGISTRY_FILLED)
+        self.schema_read = read_schema(self.schema)
+
+    def test_a_value_the_files_do_not_write_is_left_for_the_registry_and_kept(self):
+        value = self._extract(self._routed("family", self._read("Gadidae"))).values["family"]
+        self.assertEqual((value.status, value.value), ("not_stated", None))
+        self.assertIn("the files do not write it: 'Gadidae'", value.reason)
+        self.assertIn("species's registry entry", value.reason)
+        [guess] = value.considered
+        self.assertEqual((guess["value"], guess["role"], guess["support"]),
+                         ("Gadidae", "not_taken", "interpreted"))
+        self.assertIn("not written in the files", guess["why"])
+
+    def test_a_value_the_files_write_is_taken_and_a_guess_beside_it_is_not(self):
+        heading = f"doc#0-{len(self.HEADING)}"
+        value = self._extract(self._routed(
+            "family", self._read("Benthos", quote=self.HEADING, citation=heading),
+            self._read("Gadidae"),
+        )).values["family"]
+        self.assertEqual((value.status, value.value, value.support),
+                         ("filled", "Benthos", "quoted"))
+        self.assertEqual([(c["value"], c["role"]) for c in value.considered],
+                         [("Benthos", "chosen"), ("Gadidae", "not_taken")])
 
 
 class PdfValueTest(ExtractionTestBase):
@@ -585,8 +644,7 @@ class PdfValueTest(ExtractionTestBase):
             field_path="collected_on", query="", status="routed",
             match="medium",
             candidates=[_span("paper", self.start, self.start + len(self.SENTENCE))],
-            judge_choice="doc::paper", judge_grounded=True,
-            judge_values=[StatedValue("June 2021", (self.SENTENCE,), (self.citation,),
+            passage_values=[StatedValue("June 2021", (self.SENTENCE,), (self.citation,),
                                       "high", "")],
         ))
         value = self._extract(plan).values["collected_on"]
@@ -598,17 +656,17 @@ class WrittenForTheFieldTest(unittest.TestCase):
     """A value is written the way its field takes it, losing nothing, before it is typed."""
 
     def _typed(self, type_name: str, value):
-        from metasource.standards import read_standard
+        from metasource.schemas import read_schema
 
         folder = Path(tempfile.mkdtemp())
         (folder / "s.yaml").write_text(
             f"name: s\nfields:\n  f:\n    type: {type_name}\n    description: a field\n"
         )
-        [spec] = read_standard(str(folder / "s.yaml")).fields
+        [spec] = read_schema(str(folder / "s.yaml")).fields
         return to_field_type(spec, value)
 
     def test_a_count_fills_a_text_field(self):
-        """A tool counting individuals answers a field the standard types as text."""
+        """A tool counting individuals answers a field the schema types as text."""
         self.assertEqual(self._typed("str", 36), ("36", None))
 
     def test_a_whole_number_read_as_a_float_loses_its_point(self):
@@ -704,7 +762,7 @@ class DisagreementTest(ExtractionTestBase):
             field_path=field, query="", status="routed",
             match="high",
             candidates=[column, _span("doc", start, start + 20)],
-            judge_values=[StatedValue(stated, (quote,), (citation,), "high", "")],
+            passage_values=[StatedValue(stated, (quote,), (citation,), "high", "")],
         )})
 
     def test_the_data_and_a_document_that_agree_corroborate(self):
@@ -796,13 +854,13 @@ class DisagreementTest(ExtractionTestBase):
 
 class GapsAndRecordTest(ExtractionTestBase):
     def test_a_required_field_nothing_states_is_a_gap_not_an_error(self):
-        """Rule 4: the record is not validated against the standard's model."""
+        """Rule 4: the record is not validated against the schema's model."""
         record = self._extract(self._plan())
         self.assertIsNone(record.values["title"].value)
         gap = next(g for g in record.gaps if g.field == "title")
         self.assertIn("required", gap.why)
 
-    def test_each_value_says_whether_the_standard_requires_it(self):
+    def test_each_value_says_whether_the_schema_requires_it(self):
         record = self._extract(self._plan())
         self.assertTrue(record.values["title"].required)
         self.assertFalse(record.values["depth"].required)
@@ -881,27 +939,26 @@ if __name__ == "__main__":
 
 
 class ApplicabilityTest(ExtractionTestBase):
-    """Extraction applies the standard's rules once every field is read: a field the
+    """Extraction applies the schema's rules once every field is read: a field the
     rule says does not apply, and nothing states, is not applicable, not a gap."""
 
     HEADING = "# Clew Bay Benthos"
 
     def setUp(self):
         super().setUp()
-        ruled = STANDARD.replace(
+        ruled = SCHEMA.replace(
             "  depth:\n    type: float\n",
             "  depth:\n    type: float\n    required: true\n    applies_when: {realm: marine}\n",
         ) + ("  realm:\n    type: str\n    description: The realm sampled\n"
              "    values: [terrestrial, marine]\n")
-        (self.dir / "standard.yaml").write_text(ruled)
-        self.schema = read_standard(self.standard)
+        (self.dir / "schema.yaml").write_text(ruled)
+        self.schema_read = read_schema(self.schema)
 
     def _realm(self, realm):
         return self._plan(realm=FieldRouting(
             field_path="realm", query="", status="routed", match="high",
-            candidates=[_span("doc", 0, len(self.HEADING))], judge_choice="doc::doc",
-            judge_grounded=True,
-            judge_values=[StatedValue(realm, (self.HEADING,),
+            candidates=[_span("doc", 0, len(self.HEADING))],
+            passage_values=[StatedValue(realm, (self.HEADING,),
                                       (f"doc#0-{len(self.HEADING)}",), "high", "")],
         ))
 
@@ -909,7 +966,7 @@ class ApplicabilityTest(ExtractionTestBase):
         record = self._extract(self._realm("terrestrial"))
         depth = record.values["depth"]
         self.assertEqual(depth.status, "not_applicable")
-        self.assertIn("realm is terrestrial; the standard applies it when realm is marine",
+        self.assertIn("realm is terrestrial; the schema applies it when realm is marine",
                       depth.reason)
         self.assertNotIn("depth", [gap.field for gap in record.gaps])
         self.assertEqual(record.coverage()["by_status"]["not_applicable"], 1)

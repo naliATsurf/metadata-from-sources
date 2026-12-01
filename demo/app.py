@@ -8,15 +8,15 @@ setup.
 Six entries, in a bar across the top. **Pipeline** is the tool itself: a folder of
 data in, a metadata record out, with the stages showing as progress rather than as
 pages. **Modules**, beside it, is the view for looking inside — a stage at a time, with
-every setting it has. **Data explorer**
+every setting it has. **Data viewer**
 shows a folder's files as the pipeline reads them, to check they are read as they should
-be, **Standard viewer** the fields a standard asks for, and **Tool explorer** the
+be, **Schema viewer** the fields a schema asks for, and **Tool viewer** the
 calculations a field can be answered with. **Result viewer** shows a run's results saved
 earlier as tables rather than JSON. The pages built here are registered in :mod:`demo.navigation`, so one can
 send you to another without importing this module back.
 
 **Data storage** is apart from them: the page a researcher connects their remote storage
-on, and sets the workspace's Datasets, Standards and Results folders
+on, and sets the workspace's Datasets, Schemas and Results folders
 (:mod:`demo.workspace_folders`). It is shown on
 its own, the bar hidden, in place of the page the address names: on the first page
 after logging in, and from **Data storage** top right, until **Continue**
@@ -28,8 +28,8 @@ import streamlit as st
 from demo import navigation, workspace
 from demo.components import login_status
 from demo.pages import (
-    data_explorer, data_storage, modules, pipeline, result_viewer, standard_viewer,
-    tool_explorer,
+    data_viewer, data_storage, modules, pipeline, result_viewer, schema_viewer,
+    tool_viewer,
 )
 
 
@@ -101,7 +101,7 @@ def main() -> None:
     st.html(_PAGE_STYLE)
 
     # The order they are shown in: the tool and the view inside it, then where the data
-    # comes from, the pages that read what goes in — the data, the standard and its
+    # comes from, the pages that read what goes in — the data, the schema and its
     # registries, the calculations — and what came out.
     pages = {
         "pipeline": st.Page(
@@ -112,16 +112,16 @@ def main() -> None:
             modules.main, title="Modules", icon=":material/account_tree:",
             url_path="modules",
         ),
-        "explorer": st.Page(
-            data_explorer.main, title=data_explorer.TITLE, icon=":material/folder_open:",
-            url_path="explorer",
+        "data": st.Page(
+            data_viewer.main, title=data_viewer.TITLE, icon=":material/folder_open:",
+            url_path="data",
         ),
-        "standards": st.Page(
-            standard_viewer.main, title=standard_viewer.TITLE, icon=":material/checklist:",
-            url_path="standards",
+        "schemas": st.Page(
+            schema_viewer.main, title=schema_viewer.TITLE, icon=":material/checklist:",
+            url_path="schemas",
         ),
         "tools": st.Page(
-            tool_explorer.main, title=tool_explorer.TITLE, icon=":material/calculate:",
+            tool_viewer.main, title=tool_viewer.TITLE, icon=":material/calculate:",
             url_path="tools",
         ),
         "results": st.Page(

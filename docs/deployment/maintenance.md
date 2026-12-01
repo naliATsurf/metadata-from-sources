@@ -65,8 +65,8 @@ What the server keeps, in Docker volumes:
 
 Nothing else needs a backup. A user's workspace is deleted at log-out, and results are
 saved in the user's own storage. Caddy fetches its certificates again. The code and the
-images you build again, and `.env` is your own copy: `.env.deployment` when you
-[deploy built images](images.md).
+images you build again, and `.env` is your own copy: `deployment_materials/.env.deployment`
+when you [deploy built images](images.md).
 
 `backup.sh`, beside `docker-compose.yml`, saves all four while the service runs:
 
@@ -81,7 +81,10 @@ ending in `-key`, both readable by you only. Each file is read inside its own
 container, so nothing is downloaded. A run that fails stops there: delete its folders.
 
 - **Copy both folders off the server**, and keep the key's apart from the rest. With
-  the saved storage, the key opens every user's share passwords and access keys.
+  the saved storage, the key opens every user's share passwords and access keys. On
+  your computer, the backup folders go in `deployment_materials/backups/`, beside
+  `.env.deployment` ([Deploy built images](images.md#everything-in-deployment_materials));
+  keep the `-key` folders somewhere else, such as another disk.
 - **Keep them as safe as `.env`**: the accounts hold everyone's email address and
   password hash.
 - **Keep `.env` with them.** The accounts are of use only with the same

@@ -12,7 +12,7 @@ want results for many deposits at once, to deliver.
 - **The deposits.** A folder holding one folder per deposit. Each deposit's folder holds
   its files, as for any other run ([Dataset files](dataset-files.md)). Files directly in
   the folder of deposits, such as a manifest, are ignored.
-- **The standard.** A name in `data/standards`, or the path to a `.yaml` file.
+- **The schema.** A name in `data/schemas`, or the path to a `.yaml` file.
 
 The run contacts the model's endpoint and, for the external lookup, the public
 registries and OLS. One deposit takes about a minute and some 8 model calls, or two to
@@ -21,8 +21,13 @@ three minutes and some 16 calls when it holds a manuscript, so 40 deposits take 
 
 ## Run it
 
-```bash
-metasource batch --deposits data/my_deposits --standard my_standard --settings batch
+`data/quickstart` is a folder of deposits holding one, the sample. This is
+`examples/cli/run_every_deposit.sh`; give `--deposits` your folder and `--schema` your
+schema:
+
+```{literalinclude} ../../examples/cli/run_every_deposit.sh
+:language: bash
+:start-after: set -x
 ```
 
 The `batch` profile turns on a model at every stage and the external lookup, with five
@@ -38,13 +43,13 @@ A long batch outlives a closed terminal when started in the background. Follow i
 the newest one, as it runs:
 
 ```bash
-nohup metasource batch --deposits data/my_deposits --standard my_standard \
+nohup metasource batch --deposits data/my_deposits --schema my_schema \
       --settings batch > /dev/null 2>&1 &
 sleep 5; tail -f "$(ls -t data/batch_results/*.log | head -1)"
 ```
 
 When no new log appears, the command stopped before it began, at a folder of deposits or
-a standard it could not find: run it without `nohup` to see why.
+a schema it could not find: run it without `nohup` to see why.
 
 ## Set what it runs with
 
@@ -109,7 +114,7 @@ llm:
 ```
 
 ```bash
-metasource batch --deposits data/my_deposits --standard my_standard --settings my_batch
+metasource batch --deposits data/my_deposits --schema my_schema --settings my_batch
 ```
 
 For one run, an environment variable does the same: the command and the setting in
@@ -117,10 +122,10 @@ capitals, such as `ROUTE_LLM_WORKERS`, `EXTERNAL_LOOKUP_RUN` or `LLM_MODEL_ARBIT
 It wins over the profile:
 
 ```bash
-ROUTE_LLM_WORKERS=2 metasource batch --deposits data/my_deposits --standard my_standard --settings batch
+ROUTE_LLM_WORKERS=2 metasource batch --deposits data/my_deposits --schema my_schema --settings batch
 ```
 
-A batch resumes only with the same standard, the same profile and the same switches.
+A batch resumes only with the same schema, the same profile and the same switches.
 Change a switch — the number of calls at once too — and the next run starts a new batch.
 A change of model alone is not noticed, and the batch resumes on the new model: after
 changing a model, add `--new`.
@@ -129,7 +134,7 @@ changing a model, add `--new`.
 
 ```text
 Starting data/batch_results/my_deposits_results_2026-11-11_103000
-standard: my_standard · settings: batch · models at: resolve, route, extract, external lookup · external lookup: on · model calls at once: 5
+schema: my_schema · settings: batch · models at: resolve, route, extract, external lookup · external lookup: on · model calls at once: 5
 45 deposits: 0 done, 4 empty, 2 with no table, 39 to run.
 No table, so not run: deposit_x, deposit_y
 [1/39] deposit_a   10:30
@@ -157,7 +162,7 @@ Stop it any time with Ctrl-C, or let it be stopped by a crash or a lost connecti
 - a deposit that failed is tried again.
 
 Only the stage that was running when it stopped is lost. A new batch, in a new folder,
-starts instead when the last one finished, when the standard or the settings are not
+starts instead when the last one finished, when the schema or the settings are not
 the same, or with `--new`.
 
 ## What it saves
@@ -190,7 +195,7 @@ data/batch_results/my_deposits_batch_2026-11-11_103000.log
 | `<deposit>_catalog.json`, `_plan.json`, `_extracted.json`, `_external_lookups.json` | each stage's own file, with its working and evidence: the same files the app's **Download results** holds |
 | `<deposit>_run.json` | each stage's time, model calls and outcome |
 | `summary.csv` | a row per deposit, rewritten after each one |
-| `batch.json` | what the batch ran with: the deposits, the standard, the settings profile and its run settings, the code's commit, and when it started and finished |
+| `batch.json` | what the batch ran with: the deposits, the schema, the settings profile and its run settings, the code's commit, and when it started and finished |
 | the `.zip` | with `--zip`: the whole folder, made each time the command finishes, the file to deliver |
 | the `.log` | what the command printed, one log per run. Beside the folder, so not in the zip |
 
@@ -211,7 +216,7 @@ zip -r my_deposits_results_2026-11-11_103000.zip my_deposits_results_2026-11-11_
 | Column | Means |
 |---|---|
 | `status` | `done`, `failed`, `empty` (no files: skipped), `no table` (skipped, see [Deposits that are skipped](#deposits-that-are-skipped)), or `to do` |
-| `fields` | the fields the standard asks for |
+| `fields` | the fields the schema asks for |
 | `filled` | the fields with a value, from the files or the registries |
 | `not_applicable` | the fields that do not apply to the deposit |
 | `conflict` | the fields whose sources disagree, left unsettled |

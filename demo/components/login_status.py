@@ -225,7 +225,7 @@ def storage_button(user: Optional[LoggedInUser]) -> bool:
     return st.button("Data storage", key=STORAGE_BUTTON, type="tertiary",
                      icon=":material/cloud_sync:",
                      help="Your remote storage, and where the workspace's datasets, "
-                          "standards and results are.")
+                          "schemas and results are.")
 
 
 def render(*, storage: bool = True) -> bool:

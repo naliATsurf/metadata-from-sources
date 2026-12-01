@@ -43,7 +43,7 @@ a card per table added when a table is asked for.
 
 Which it is depends on the deposit, not the field: a long table holding the trait's
 name in a ``trait`` column answers the trait's name by its cells. So the matcher says
-which, column by column, and a standard says nothing about it.
+which, column by column, and a schema says nothing about it.
 
 Matching a column's cells needs no quote. A column's card *is* its evidence — meaning,
 units, value range — and what a model would copy back from it is the codebook text
@@ -76,7 +76,7 @@ from metasource.router.judge import (
     rank_of,
     weaker,
 )
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def column_ref(column: ResolvedColumn) -> str:
@@ -240,21 +240,25 @@ PROMPT = (
     "You match metadata fields to the data columns that hold them.\n\n"
     "A column answers a field only if it holds *the quantity the field asks for*. "
     "Sharing a word is not enough. Check the units, the value range and the distinct "
-    "values: a field wanting a duration in days is not answered by a column of "
-    "minutes, and a field wanting a temperature is not answered by a unitless index "
-    "ranging 0.9 to 1.2. A column measuring the subject's response is not the "
-    "experimental condition it was measured under, and an identifier or a treatment "
-    "label is not a measurement. A column whose distinct_values is a single value "
+    "values: a field wanting a price in euros is not answered by a column of prices in "
+    "cents, and a field wanting a price is not answered by a discount ratio ranging 0 "
+    "to 1. A column of an outcome measured is not the setting it was measured in, and "
+    "an identifier or a group label is not a measurement. A column whose distinct_values is a single value "
     "holds that value for every record. When a field asks for one value and the column "
     "holds several, lower your confidence — unless the field asks for a summary of "
     "them, such as a range, a minimum or a list.\n\n"
     "A column answers a field in one of two ways. By its cells: its values are the "
-    "field's values — a field wanting a temperature, a column of temperatures. Or by its "
+    "field's values — a field wanting a price, a column of prices. Or by its "
     "description: the field asks for something about the column — the name of what it "
     "measures, how that is defined, the unit it is measured in — and the card's meaning, "
-    "units or source_text states it. A field wanting the unit a trait is measured in is "
-    "answered by the trait column's units, not by its measurements; a field wanting the "
-    "trait's name, by its meaning. Say which with \"from\". For a description, give the "
+    "units or source_text states it. A field wanting the currency prices are given in "
+    "is answered by the price column's units, not by its prices. A field whose values "
+    "are names — which kind of quantity, method or setting was used — is never "
+    "answered by cells that are numbers: those are measurements of that kind, and the "
+    "column's meaning may name it. A field asking which price was recorded is answered "
+    "by a column \"price: retail price (EUR)\" from its description, retail price, not "
+    "by its amounts. Say which with \"from\". "
+    "For a description, give the "
     "field's value as the card states it, and the words of the card you read it in, "
     "copied exactly.\n\n"
     "Most fields in a typical dataset have NO answer, because the schema and the data "

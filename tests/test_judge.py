@@ -14,7 +14,7 @@ from dataclasses import replace
 from typing import List, Optional
 
 import pandas as pd
-from inline_standard import inline_standard
+from inline_schema import inline_schema
 
 from metasource import thresholds
 from metasource.context import create_context
@@ -33,7 +33,7 @@ def _led_by(routing) -> str:
     return source_type(routing.lead) if routing.lead else "none"
 
 
-Meta = inline_standard(
+Meta = inline_schema(
     "Meta",
     duration_days=(Optional[int], "duration period in days of the condition"),
     title=(str, "The title of the dataset"),
@@ -136,7 +136,7 @@ class RoutingIntegrationTest(unittest.TestCase):
                                sources=sources)
 
     def _ph_match(self, catalog, confidence=None):
-        Water = inline_standard(
+        Water = inline_schema(
             "Water",
             ph=(Optional[float], "The pH of the water"),
         )
@@ -169,14 +169,30 @@ class RoutingIntegrationTest(unittest.TestCase):
             Meta, catalog=self.catalog, docs=[self.doc], k=5
         ).routings["duration_days"]
         self.assertEqual(routing.status, "routed")
-        self.assertIsNone(routing.judge_choice)
+        self.assertIsNone(routing.column_choice)
+        # The reason a word search gives: the words the source shares with the field.
+        self.assertTrue(routing.candidates[0].matched_terms)
+        self.assertIn("with the field's description",
+                      routing.reason_for(routing.candidates[0]))
+
+    def test_a_plan_says_whether_a_passage_reader_read_its_documents(self):
+        self.assertTrue(self._route(_json()).passages_read)
+        self.assertFalse(route_fields(Meta, catalog=self.catalog, docs=[self.doc]).passages_read)
+
+    def test_without_judges_a_field_nothing_matches_says_no_word_is_shared(self):
+        lone = inline_schema("Lone", doi=(str, "The digital object identifier"))
+        routing = route_fields(lone, catalog=self.catalog, docs=[self.doc]).routings["doi"]
+        self.assertEqual(routing.status, "unanswered")
+        self.assertEqual(routing.why_unanswered(),
+                         "no column, tool or passage shares a word with the field's "
+                         "description")
 
     def test_the_matchers_pick_becomes_rank_one(self):
         routing = self._route(
             _json(duration_days={"choice": "growth::days", "confidence": "high"})
         ).routings["duration_days"]
         self.assertEqual(candidate_ref(routing.candidates[0]), "growth::days")
-        self.assertEqual(routing.judge_choice, "growth::days")
+        self.assertEqual(routing.column_choice, "growth::days")
         # Everything downstream reads candidates[0], so the pick leading is what makes
         # the leading source and the task's resource follow a judgement instead of a BM25 tie.
         self.assertEqual(_led_by(routing), "column")
@@ -192,16 +208,19 @@ class RoutingIntegrationTest(unittest.TestCase):
         plan = self._route(_json(duration_days={"choice": None, "because": "no duration"}))
         routing = plan.routings["duration_days"]
         self.assertEqual(routing.status, "unanswered")
-        self.assertEqual(routing.status, "unanswered")
         self.assertIn("duration_days", plan.unanswered())
+        # The matcher's own reason for none, then what the reader found.
+        self.assertEqual(routing.column_note, "no duration")
+        self.assertEqual(routing.why_unanswered(),
+                         "no duration; the one passage read does not state it")
 
     def test_a_refused_field_lists_nothing_and_says_the_judges_refused_it(self):
         routing = self._route(_json()).routings["duration_days"]
         # What does not answer the field is no place to look for its value; the note is
         # what tells a refusal apart from an empty search.
         self.assertEqual(routing.candidates, [])
-        self.assertIsNone(routing.judge_choice)
-        self.assertTrue(routing.judge_note)
+        self.assertIsNone(routing.column_choice)
+        self.assertTrue(routing.why_unanswered())
 
     def test_rejecting_the_structured_tier_falls_through_to_documents(self):
         """A matcher that dismisses the columns still leaves the prose to be read."""
@@ -211,8 +230,10 @@ class RoutingIntegrationTest(unittest.TestCase):
                          "confidence": "medium"}),
         ).routings["title"]
         self.assertEqual(_led_by(routing), "document")
-        self.assertEqual(routing.judge_choice, "doc::doc")
-        self.assertTrue(routing.judge_grounded)
+        # The column matcher's reason for none stays its own, not the passage's.
+        self.assertEqual((routing.column_choice, routing.column_note),
+                         (None, "no column holds a title"))
+        self.assertTrue(all(routing.passage_values[0].citations))
         self.assertEqual(routing.match, "medium")
         # The located quote narrows the routing from the passage to the sentence.
         start, end = routing.candidates[0].locator
@@ -234,11 +255,11 @@ class RoutingIntegrationTest(unittest.TestCase):
         self.assertIn("- duration_days", self.read.prompts[0])
         self.assertIn("- title", self.read.prompts[0])
         self.assertEqual(len(self.read.prompts), 1)
-        self.assertEqual((_led_by(routing), routing.judge_choice), ("column", "growth::days"))
+        self.assertEqual((_led_by(routing), routing.column_choice), ("column", "growth::days"))
         self.assertEqual(candidate_ref(routing.candidates[0]), "growth::days")
         self.assertEqual([c.kind for c in routing.candidates[1:]], ["quoted_span"])
         self.assertEqual(routing.candidates[1].snippet, "Fish were held for 14 days.")
-        self.assertEqual([v.value for v in routing.judge_values], [14])
+        self.assertEqual([v.value for v in routing.passage_values], [14])
         self.assertEqual(routing.match, "high")
 
     def test_a_sentence_beside_the_data_has_its_own_grade(self):
@@ -257,7 +278,7 @@ class RoutingIntegrationTest(unittest.TestCase):
             _json(duration_days={"choice": "growth::days", "confidence": "high"})
         ).routings["duration_days"]
         self.assertEqual([candidate_ref(c) for c in routing.candidates], ["growth::days"])
-        self.assertEqual(routing.judge_values, [])
+        self.assertEqual(routing.passage_values, [])
 
     def test_a_located_sentence_is_graded_by_the_readers_confidence(self):
         """Not ranked below the data: a sure reading stands level with a sure match."""
@@ -300,7 +321,7 @@ class RoutingIntegrationTest(unittest.TestCase):
         self.assertTrue(any("condition" in reason for reason in routing.mismatches))
 
     def test_without_judges_a_mismatched_winner_is_kept_at_low(self):
-        Counted = inline_standard(
+        Counted = inline_schema(
             "Counted",
             condition_count=(Optional[int], "condition"),
         )
@@ -370,14 +391,14 @@ class DocumentAnswersTest(unittest.TestCase):
             return _json(title={"stated": False})
 
         routing = self._title(reply)
-        self.assertEqual([v.value for v in routing.judge_values], ["Foo Survey", "Foo survey"])
-        first = routing.judge_values[0]
+        self.assertEqual([v.value for v in routing.passage_values], ["Foo Survey", "Foo survey"])
+        first = routing.passage_values[0]
         self.assertEqual(first.quotes, ("The dataset title is Foo Survey.",))
         start, end = self._span("The dataset title is Foo Survey.")
         self.assertEqual(first.citations, (f"readme#{start}-{end}",))
         self.assertEqual((first.confidence, first.because), ("high", "it says so"))
         again = FieldRouting.from_dict(routing.to_dict())
-        self.assertEqual(again.judge_values, routing.judge_values)
+        self.assertEqual(again.passage_values, routing.passage_values)
 
     def test_a_quote_found_only_loosely_is_cited_but_not_exact(self):
         from metasource.router import FieldRouting
@@ -388,11 +409,11 @@ class DocumentAnswersTest(unittest.TestCase):
                          "confidence": "high"}),
             passage_chars=10_000,
         )
-        [stated] = routing.judge_values
+        [stated] = routing.passage_values
         self.assertTrue(all(stated.citations))
         self.assertEqual(stated.exact, (True, False))
         self.assertEqual((stated.is_exact(0), stated.is_exact(1)), (True, False))
-        self.assertEqual(FieldRouting.from_dict(routing.to_dict()).judge_values, [stated])
+        self.assertEqual(FieldRouting.from_dict(routing.to_dict()).passage_values, [stated])
 
     def test_a_passage_saying_the_field_does_not_apply_is_kept_with_its_quote(self):
         from metasource.router import FieldRouting
@@ -402,11 +423,11 @@ class DocumentAnswersTest(unittest.TestCase):
                          "quotes": ["The dataset title is Foo Survey."], "confidence": "high"}),
             passage_chars=10_000,
         )
-        [stated] = routing.judge_values
+        [stated] = routing.passage_values
         self.assertEqual((stated.not_applicable, stated.value), (True, None))
         self.assertTrue(all(stated.citations))
         self.assertEqual(routing.status, "routed")
-        self.assertEqual(FieldRouting.from_dict(routing.to_dict()).judge_values, [stated])
+        self.assertEqual(FieldRouting.from_dict(routing.to_dict()).passage_values, [stated])
 
     def test_one_passage_stating_it_twice_gives_two_quotes(self):
         quotes = ["The dataset title is Foo Survey.", "Cite this dataset as Foo Survey."]
@@ -417,22 +438,31 @@ class DocumentAnswersTest(unittest.TestCase):
         self.assertEqual([quote for quote, _ in routing.quotes()], quotes)
         self.assertEqual([c.locator for c in routing.candidates],
                          [self._span(q) for q in quotes])
-        self.assertTrue(routing.judge_grounded)
+        self.assertTrue(all(citation for _, citation in routing.quotes()))
 
-    def test_a_located_answer_drops_a_passage_whose_quote_was_not_found(self):
+    def test_a_passage_whose_quote_was_not_found_is_kept_after_a_located_one(self):
+        """Its value and reason are kept, so a value the documents state is not lost."""
         def reply(prompt):
             if "The dataset title" in prompt:
-                return _json(title={"stated": True, "confidence": "low",
+                return _json(title={"stated": True, "confidence": "low", "value": "Foo",
                                     "quotes": ["The dataset title is Foo Survey."]})
             if "Cite this" in prompt:
-                return _json(title={"stated": True, "confidence": "high",
+                return _json(title={"stated": True, "confidence": "high", "value": "Bar",
+                                    "because": "a citation line",
                                     "quotes": ["The title is Bar."]})
             return _json(title={"stated": False})
 
         routing = self._title(reply)
-        self.assertEqual([c.locator for c in routing.candidates],
-                         [self._span("The dataset title is Foo Survey.")])
-        self.assertTrue(routing.judge_grounded)
+        located, not_found = routing.passage_values
+        self.assertEqual((located.value, not_found.value), ("Foo", "Bar"))
+        self.assertTrue(all(located.citations))
+        self.assertEqual(not_found.citations, (None,))
+        self.assertEqual((not_found.because, not_found.confidence), ("a citation line", "low"))
+        # The located passage leads, and grades the field; the other is kept whole.
+        self.assertEqual(routing.candidates[0].locator,
+                         self._span("The dataset title is Foo Survey."))
+        self.assertEqual(len(routing.candidates), 2)
+        self.assertEqual(routing.match, "low")
 
     def test_an_answer_with_no_located_quote_keeps_its_passage_and_says_so(self):
         routing = self._title(
@@ -441,7 +471,6 @@ class DocumentAnswersTest(unittest.TestCase):
         )
         self.assertEqual(routing.candidates[0].locator, (0, len(self.TEXT.rstrip("\n"))))
         self.assertEqual(routing.quotes(), [("The title is Bar.", None)])
-        self.assertFalse(routing.judge_grounded)
         self.assertEqual(routing.match, "low")
 
 
@@ -478,7 +507,7 @@ class ReadAllPassagesTest(unittest.TestCase):
 class LicenceFileTest(unittest.TestCase):
     """A licence file is read for the fields about the licence, and for no other."""
 
-    Fields = inline_standard(
+    Fields = inline_schema(
         "Fields",
         title=(str, "The title of the dataset"),
         licence=(str, "The licence under which the data may be reused"),
@@ -561,7 +590,7 @@ class MergedColumnRoutingTest(unittest.TestCase):
         self.assertTrue(plan.judged)
 
 
-Tooled = inline_standard(
+Tooled = inline_schema(
     "Tooled",
     record_count=(Optional[str], "number of records collected"),
     sampling_period=(Optional[str], "period over which the data were collected"),
@@ -673,6 +702,25 @@ class ToolBindingTest(unittest.TestCase):
         ).routings["sampling_period"]
         self.assertEqual([c.kind for c in routing.candidates], ["tool"])
 
+    def test_each_reason_stays_with_the_matcher_that_gave_it(self):
+        """The tool's, the column matcher's for each argument, and its own for the
+        field: none stands in for another."""
+        routing = self._route(
+            {"sampling_period": {"choice": "tool::get_temporal_extent", "confidence": "high",
+                                 "because": "the period sampled"}},
+            {"sampling_period[time_column]": {"choice": "obs::date", "confidence": "high",
+                                              "because": "the sampling date"},
+             "sampling_period": {"choice": "obs::date", "confidence": "high",
+                                 "because": "the dates sampled"}},
+        ).routings["sampling_period"]
+        self.assertEqual(routing.tool_note, "the period sampled")
+        self.assertEqual(routing.tool_argument_notes, {"time_column": "the sampling date"})
+        self.assertEqual((routing.column_choice, routing.column_note),
+                         ("obs::date", "the dates sampled"))
+        [run] = routing.candidates
+        self.assertEqual(routing.reason_for(run, routing.tool_arguments[0]),
+                         "the period sampled · time_column: the sampling date")
+
     def test_a_different_column_leads_and_caps_confidence(self):
         routing = self._counted(
             record_count={"choice": "obs::day", "confidence": "high"}
@@ -700,7 +748,7 @@ class ToolBindingTest(unittest.TestCase):
             route_fields(Tooled, catalog=self.catalog, tool_matcher=LLMToolMatcher(_scripted("{}")))
 
     def test_without_judges_a_tool_needing_columns_is_never_a_candidate(self):
-        Extent = inline_standard(
+        Extent = inline_schema(
             "Extent",
             extent=(Optional[str], "temporal extent start end duration timestamp column"),
         )

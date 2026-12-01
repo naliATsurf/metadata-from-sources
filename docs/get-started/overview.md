@@ -1,7 +1,7 @@
 # Overview
 
-`metasource` fills a metadata standard from a dataset's own files. It starts from the
-fields the standard asks for, finds the source that answers each one, keeps the evidence,
+`metasource` fills a metadata schema from a dataset's own files. It starts from the
+fields the schema asks for, finds the source that answers each one, keeps the evidence,
 and says so when nothing in the dataset answers a field. Describing the columns and
 routing the fields need no model. A record does: a model decides which source answers
 each field, or that none does.
@@ -16,18 +16,18 @@ read. Files are classified by their content, not their names: [Dataset
 files](../guides/dataset-files.md) says how each is read. `data/quickstart/dataset` is a
 small one that ships with the repository.
 
-**Standard** — the fields to fill, each with a type, whether it is required, and a
+**Schema** — the fields to fill, each with a type, whether it is required, and a
 description. The description is what the router matches against the data. One ships
 with the repository, `quickstart`, written for the sample deposit; any other is a YAML
-file (see [Extending](../guides/extending.md)). A field can also be looked up in a public
+file (see [Writing a schema](../guides/schema.md)). A field can also be looked up in a public
 registry, or linked to a term of an ontology.
 
 **Catalog** — what each column of the bundle means: a description, units, how it was
 found (a codebook row, a glossary in a README, the values themselves), how sure that is,
-and a citation. Column names like `ctmax` or `lat_dd` mean nothing to a standard until the
+and a citation. Column names like `ctmax` or `lat_dd` mean nothing to a schema until the
 catalog describes them.
 
-**Field plan** — for each field of the standard, where its value comes from: its
+**Field plan** — for each field of the schema, where its value comes from: its
 **sources**, the leading one first. A field can have more than one — a column, and a
 sentence stating the same value. Each source has a **type**:
 
@@ -54,18 +54,18 @@ others. A value says how it follows from its evidence, its **support**:
 | `quoted` | in its located sentences, as written |
 | `interpreted` | converted by the passage reader: "four weeks" to `28` |
 | `classified` | a term of the field's vocabulary its sentences mean, not state as written |
-| `assumed` | the value the standard gives a record found in the data, until a source states one |
+| `assumed` | the value the schema gives a record found in the data, until a source states one |
 | `looked_up` | the part of a registry's entry the field takes |
 
 Its **assurance** is the weaker of the support and the match. Nothing is filled that the
 evidence does not fill: a field nothing states, a column holding several values, sources
 that disagree and a value that cannot be the field's type are all left null and listed
-among the record's **gaps**. A field that does not apply, because the standard's rule for
+among the record's **gaps**. A field that does not apply, because the schema's rule for
 it fails or a source says so, is *not applicable*, and no gap. A property that repeats,
 such as a study's conditions, is read a record at a time, so the values of one record
 stay together.
 
-**External lookup** — after extraction, the public registries a standard names
+**External lookup** — after extraction, the public registries a schema names
 (Catalogue of Life, NCBI Taxonomy, GeoNames) are asked about the record's values, and a
 value linked to an ontology is searched for in OLS. Each field looked up comes to one
 outcome:
@@ -94,7 +94,7 @@ without the ones before it.
 | Stage | Question | Command | Produces |
 |---|---|---|---|
 | Resolve | what does each column mean? | `metasource resolve` | a catalog (`ResolvedBundle`) |
-| Route | what answers each field of the standard? | `metasource route` | a field plan (`FieldPlan`) |
+| Route | what answers each field of the schema? | `metasource route` | a field plan (`FieldPlan`) |
 | Extract | what is each field's value? | `metasource extract` | a record (`MetadataRecord`) in which every value cites its evidence |
 | External lookup | what do public registries say about the values? | `metasource external-lookup` | what the registries said (`ExternalLookups`), and the final record |
 
@@ -105,7 +105,7 @@ runs only when asked for. `metasource batch` runs every stage on each dataset in
 
 Without a model, resolving and routing are deterministic: the catalog comes from
 codebooks, glossaries and the values, and routing ranks candidates lexically (BM25) and
-takes the best. That over-answers, because a standard and a dataset are written by
+takes the best. That over-answers, because a schema and a dataset are written by
 different people, and it can never answer *none*. So extraction refuses a routing no
 model judged: a record needs a model.
 
@@ -132,5 +132,5 @@ exist in the catalog. Every prompt is published in the
 - To try it: [Quickstart](quickstart.md), on the sample deposit: the columns and the
   routing without a model, the record with one.
 - To use it: the [Guides](../guides/index.md), from the command line to your own
-  standards and judges.
+  schemas and judges.
 - To look something up: the [Reference](../reference/index.md).

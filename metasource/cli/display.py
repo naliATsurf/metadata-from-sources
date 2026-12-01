@@ -1,4 +1,4 @@
-"""Rendering a standard and a run to a terminal — the command line's half of the path.
+"""Rendering a schema and a run to a terminal — the command line's half of the path.
 
 The pipeline returns artifacts; this prints them. Everything goes through a ``Console``,
 so a caller can pass ``Console(record=True)`` and capture a whole run rather than print
@@ -21,12 +21,13 @@ from metasource.extract import MetadataRecord
 from metasource.external_lookup import ExternalLookups
 from metasource.registries import described
 from metasource.router import FieldPlan
-from metasource.standards import (
+from metasource.router.route import NO_REASON
+from metasource.schemas import (
     base_type_name,
     group_label,
-    read_standard,
+    read_schema,
     rule_text,
-    standard_names,
+    schema_names,
     vocabulary_named,
 )
 
@@ -34,32 +35,32 @@ from metasource.standards import (
 OUT = Path(__file__).resolve().parents[2] / "data" / "sample_output"
 
 
-def plan_path(standard: str) -> Path:
-    """Where ``route`` saved this standard's field plan — what ``extract`` reads by default."""
-    return OUT / f"{read_standard(standard).name}_field_plan.yaml"
+def plan_path(schema: str) -> Path:
+    """Where ``route`` saved this schema's field plan — what ``extract`` reads by default."""
+    return OUT / f"{read_schema(schema).name}_field_plan.yaml"
 
 
-def extracted_path_for(standard: str) -> Path:
-    """Where ``extract`` saves what it read for this standard — what ``external-lookup``
+def extracted_path_for(schema: str) -> Path:
+    """Where ``extract`` saves what it read for this schema — what ``external-lookup``
     reads by default."""
-    return OUT / f"{read_standard(standard).name}_extracted.json"
+    return OUT / f"{read_schema(schema).name}_extracted.json"
 
 
-def lookups_path_for(standard: str) -> Path:
-    """Where ``external-lookup`` saves what the registries said for this standard."""
-    return OUT / f"{read_standard(standard).name}_external_lookups.json"
+def lookups_path_for(schema: str) -> Path:
+    """Where ``external-lookup`` saves what the registries said for this schema."""
+    return OUT / f"{read_schema(schema).name}_external_lookups.json"
 
 
-def record_path_for(standard: str) -> Path:
-    """Where the final record for this standard is saved: by ``extract``, and again by
+def record_path_for(schema: str) -> Path:
+    """Where the final record for this schema is saved: by ``extract``, and again by
     ``external-lookup`` with what the registries added."""
-    return OUT / f"{read_standard(standard).name}_record.json"
+    return OUT / f"{read_schema(schema).name}_record.json"
 
 
-def print_standard(standard: str, console: Console) -> None:
-    """A standard's fields: name, type, whether it is required, and the description the
+def print_schema(schema: str, console: Console) -> None:
+    """A schema's fields: name, type, whether it is required, and the description the
     router matches on."""
-    read = read_standard(standard)
+    read = read_schema(schema)
     grouped = any(spec.group for spec in read.fields)
     required = sum(spec.required for spec in read.fields)
     table = Table(
@@ -95,11 +96,11 @@ def print_standard(standard: str, console: Console) -> None:
         console.print(f"↻ {group.described()}.")
 
 
-def print_standards(console: Console) -> None:
-    """Every standard in ``data/standards``, by the name it is passed as."""
-    console.print("[bold]Standards in data/standards[/]")
-    for name in standard_names():
-        fields = read_standard(name).fields
+def print_schemas(console: Console) -> None:
+    """Every schema in ``data/schemas``, by the name it is passed as."""
+    console.print("[bold]Schemas in data/schemas[/]")
+    for name in schema_names():
+        fields = read_schema(name).fields
         required = sum(spec.required for spec in fields)
         console.print(f"  [cyan]{name}[/]  [dim]({len(fields)} fields, {required} required)[/]")
 
@@ -148,13 +149,19 @@ def print_working(field_plan: FieldPlan, console: Console) -> None:
     the artifact should have been carrying.
 
     The distinction to look for is *why* a field is unanswered: nothing retrieved (no
-    judges ran) and everything refused (a judge note) both end at ``unanswered``, and
-    they call for opposite fixes.
+    judges ran) and everything refused (the matchers' notes) both end at
+    ``unanswered``, and they call for opposite fixes. Each candidate is printed with its
+    reason (:meth:`~metasource.router.route.FieldRouting.reason_for`), each passage's
+    value with its own.
     """
     console.print("\n[bold]Working (per field)[/]")
     for path, routing in field_plan.routings.items():
         console.print(f"\n[bold]{path}[/] [dim]— {routing.query}[/]")
         console.print(f"  match={routing.match} status={routing.status}")
+        if routing.column_choice or routing.column_note:
+            console.print(f"  [cyan]column_choice[/] {escape(routing.column_choice or 'none')}")
+        if routing.column_note:
+            console.print(f"  [cyan]column_note[/] {escape(routing.column_note)}")
         if routing.tool_choice:
             console.print(f"  [magenta]tool_choice[/] {routing.tool_choice}")
         if routing.tool_note:
@@ -162,12 +169,17 @@ def print_working(field_plan: FieldPlan, console: Console) -> None:
         for arguments in routing.tool_arguments:
             bound = ", ".join(f"{name}={value}" for name, value in arguments.items())
             console.print(f"  [magenta]tool_arguments[/] {escape(bound or 'the whole context')}")
+        for name, note in routing.tool_argument_notes.items():
+            console.print(f"  [magenta]tool_argument_notes[/] {escape(name)}: {escape(note)}")
         for reason in routing.mismatches:
             console.print(f"  [yellow]mismatches[/] {escape(reason)}")
         for note in routing.varies:
             console.print(f"  [dim]varies[/] {escape(note)}")
-        if not routing.candidates and not routing.judge_note:
+        if routing.unanswered_note:
+            console.print(f"  [cyan]unanswered_note[/] {escape(routing.unanswered_note)}")
+        if not routing.candidates and not routing.why_unanswered():
             console.print("  [dim]no candidates retrieved[/]")
+        runs = iter(routing.tool_arguments)
         for rank, c in enumerate(routing.candidates, 1):
             mark = "[green]→[/]" if rank == 1 and routing.status == "routed" else " "
             where = escape(f"{c.resource or '—'}:{c.locator}")
@@ -175,21 +187,23 @@ def print_working(field_plan: FieldPlan, console: Console) -> None:
                 f"  {mark} {rank}. {where} "
                 f"[dim]{c.kind} match={c.match or 'none'} score={c.score:.2f}[/]"
             )
-        if routing.judge_choice or routing.judge_note:
-            console.print(f"  [cyan]judge_choice[/] {escape(routing.judge_choice or 'none')}")
-        if routing.judge_note:
-            console.print(f"  [cyan]judge_note[/] {escape(routing.judge_note)}")
+            reason = routing.reason_for(c, next(runs, None) if c.kind == "tool" else None)
+            if reason or c.kind != "quoted_span":    # a passage's reason is on its value
+                console.print(f"       [dim]reason[/] {escape(reason or NO_REASON)}")
         for stated in routing.description_values:
             console.print(f"  [cyan]description_values[/] value={stated.value!r} "
                           f"confidence={stated.confidence}")
             for quote, citation in zip(stated.quotes, stated.citations):
                 where = escape(citation) if citation else "[red]no source cited[/]"
                 console.print(f"    [cyan]quotes[/] {quote!r}\n    [cyan]citations[/] {where}")
-        for stated in routing.judge_values:
-            console.print(f"  [cyan]judge_values[/] value={stated.value!r} "
+        for stated in routing.passage_values:
+            console.print(f"  [cyan]passage_values[/] value={stated.value!r} "
                           f"confidence={stated.confidence}")
+            console.print(f"    [cyan]because[/] {escape(stated.because or NO_REASON)}")
+            if not stated.quotes:
+                console.print("    [cyan]quotes[/] [red]no quote given[/]")
             for quote, citation in zip(stated.quotes, stated.citations):
-                where = escape(citation) if citation else "[red]not located[/]"
+                where = escape(citation) if citation else "[red]quote not found[/]"
                 console.print(f"    [cyan]quotes[/] {quote!r}\n    [cyan]citations[/] {where}")
 
 
@@ -297,7 +311,7 @@ def _short(value, width: int) -> str:
 
 
 def save_plan(
-    field_plan: FieldPlan, standard: str, console: Console, path: Path | None = None
+    field_plan: FieldPlan, schema: str, console: Console, path: Path | None = None
 ) -> Path:
     """Write ``route``'s field plan, by default where ``extract`` looks for it.
 
@@ -306,7 +320,7 @@ def save_plan(
     pipeline is trying inputs, not building outputs, and should not overwrite the saved
     plans on every click.
     """
-    path = field_plan.save(Path(path) if path else plan_path(standard))
+    path = field_plan.save(Path(path) if path else plan_path(schema))
     console.print(f"\nWrote {path}.")
     return path
 

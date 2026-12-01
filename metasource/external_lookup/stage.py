@@ -1,6 +1,6 @@
-"""The stage: a record's values, asked of the registries its standard names.
+"""The stage: a record's values, asked of the registries its schema names.
 
-For each field the standard looks up, in the standard's order:
+For each field the schema looks up, in the schema's order:
 
 1. **Link.** A field whose own value is looked up (``lookup: true``) is asked about as
    the record states it, for the entry it names. One entry: the value is linked to it,
@@ -48,29 +48,29 @@ from metasource.external_lookup.result import (
 )
 from metasource.provenance import Caller, attributed_to, clear_evidence, get_evidence
 from metasource.registries import LinkedEntry, Lookup, RegistryClient, tiers_named
-from metasource.standards import FieldSpec, read_standard
+from metasource.schemas import FieldSpec, read_schema
 from metasource.vocabularies import Ols
 
 
 def look_up_record(
     record: MetadataRecord,
     registries: Mapping[str, RegistryClient],
-    standard: Optional[str] = None,
+    schema: Optional[str] = None,
     *,
     ols: Optional[Ols] = None,
     chooser: Optional[TermChooser] = None,
     today: Callable[[], datetime.date] = datetime.date.today,
 ) -> ExternalLookups:
-    """Ask the registries, and OLS, about every field of ``record`` its standard looks up.
+    """Ask the registries, and OLS, about every field of ``record`` its schema looks up.
 
     ``registries`` are the clients a run asks (:func:`~metasource.registries.open_registries`),
     each answering from one edition. ``ols`` searches the vocabularies a field's values
     are linked to, and ``chooser`` decides which term a value means when none is written
     as it is (:mod:`metasource.external_lookup.terms`); without one, only exact matches
-    are linked. ``standard`` is the record's own unless given — a standard file moved
+    are linked. ``schema`` is the record's own unless given — a schema file moved
     since the record was made, say. ``today`` dates the entries the values are linked to.
     """
-    specs = read_standard(standard or record.standard).fields
+    specs = read_schema(schema or record.schema).fields
     key = f"external_lookup_{uuid.uuid4().hex[:8]}"
     lookups = Lookups(registries, key, today=today)
     fields: Dict[str, LookedUpField] = {}
@@ -87,7 +87,7 @@ def look_up_record(
     finally:
         clear_evidence(key)
     ordered = {spec.path: fields[spec.path] for spec in specs if spec.path in fields}
-    return ExternalLookups(record.standard, ordered, evidence)
+    return ExternalLookups(record.schema, ordered, evidence)
 
 
 def _look_up(spec: FieldSpec, record: MetadataRecord, lookups: Lookups) -> LookedUpField:

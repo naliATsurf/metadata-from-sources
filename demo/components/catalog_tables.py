@@ -2,9 +2,9 @@
 
 The catalog's file names its parts as the resolver does — a link method, a link
 confidence, alternatives — and keeps the shape of every column's values. A reader of a
-run wants less: for each column, its description, unit and confidence, and the type of
-source the description is from, and where it is stated. So the Catalog tab
-shows that, a row per column, and a selected row every source's claim on it and what
+run wants less: for each column, its description and unit, the type of source the
+description is from and where it is stated, the quote, and the confidence. So the
+Catalog tab shows that, a row per column, and a selected row every source's claim on it and what
 its values look like. A click on a source shows it where it is, highlighted, and so
 does every source the column's detail names (:mod:`demo.components.source_view`).
 Collapsed below: every column more than one source spoke to, with
@@ -53,25 +53,28 @@ _COLUMNS = {
         help="What the column holds, as its source describes it. ⚖ a description its "
              "sources contest: each one still claimed is a row of its own, and none is "
              "taken."),
-    "Unit": st.column_config.TextColumn(width="small"),
-    "Confidence": st.column_config.TextColumn(
-        width="small", help="Confidence in the description, from how its source states it."),
-    "Source type": st.column_config.TextColumn(
+    "Unit": st.column_config.TextColumn(
         width="small",
-        help="The kind of source the description is from: a codebook table, a list of "
-             "definitions in a document, or a document's text; contested when sources "
-             "disagree and nothing settles which is right."),
+        help="The column's unit, as its source gives it: a codebook table's unit column; "
+             "the brackets after a term or its definition in a list of definitions "
+             "(mass (g) – body mass); or, from a document's text, the unit the model "
+             "read beside the description. A note follows when the quote does not "
+             "state it: taken from the column's name, or not in the quote."),
     "Source": st.column_config.TextColumn(
         width="large",
-        help="Where the description is stated, as source#location: a codebook and its "
-             "row, or a document and the characters the sentence is at, counted from "
-             "its start. Click one marked 🔍 to see it where it is, highlighted. Not "
+        help="Where the description is stated: its type, then source#location. ▤ A "
+             "codebook table: the codebook and its row. ≡ A list of definitions in a "
+             "document, or ¶ a document's text: the document and the characters the "
+             "sentence is at, counted from its start. – none, when no source describes "
+             "the column. Click one marked 🔍 to see it where it is, highlighted. Not "
              "exact: the quote is found only once case, spacing and what is not a letter "
              "or digit are set aside; compare it with the text."),
     "Quote": st.column_config.TextColumn(
         width="large",
         help="The sentence the description is read from: as the document has it, or for "
              "a quote that is not exact, as the model quoted it."),
+    "Confidence": st.column_config.TextColumn(
+        width="small", help="Confidence in the description, from how its source states it."),
 }
 
 
@@ -158,8 +161,8 @@ def _render_columns(columns: list[ResolvedColumn], *, files: SourceFiles, key: s
 def rows_of(column: ResolvedColumn, *, with_table: bool,
             files: SourceFiles = NO_FILES) -> list[dict[str, Any]]:
     """A column's rows: one, with the description taken; or, for a contested column,
-    one per description still claimed, each with its own unit, confidence, source type
-    and source, named where it is in ``files``. The table and the column are named on
+    one per description still claimed, each with its own unit, source — its type, then
+    where it is in ``files`` (:func:`_source`) — quote and confidence. The table and the column are named on
     the first row only, so a column reads as one block."""
     quotes = [source.quote if source and source.kind == QUOTE else ""
               for source in sources_of(column)]
@@ -167,22 +170,28 @@ def rows_of(column: ResolvedColumn, *, with_table: bool,
         return [_named(column, with_table=with_table, first=True) | {
             "Description": column.description or "",
             "Unit": units_shown(column.units, column.units_note),
-            "Confidence": GRADE_MARK.get(column.link_confidence, "—"),
-            "Source type": SOURCE_TYPE.get(column.link_method, column.link_method),
-            "Source": source_location(column.link_evidence or "", files),
+            "Source": _source(column.link_method, column.link_evidence, files),
             "Quote": quotes[0],
+            "Confidence": GRADE_MARK.get(column.link_confidence, "—"),
         }]
     return [
         _named(column, with_table=with_table, first=index == 0) | {
             "Description": f"⚖ {claim.get('description') or ''}",
             "Unit": units_shown(claim.get("units"), claim.get("units_note")),
-            "Confidence": GRADE_MARK.get(claim.get("confidence"), "—"),
-            "Source type": SOURCE_TYPE.get(claim.get("method"), claim.get("method") or ""),
-            "Source": source_location(claim.get("evidence") or "", files),
+            "Source": _source(claim.get("method"), claim.get("evidence"), files),
             "Quote": quote,
+            "Confidence": GRADE_MARK.get(claim.get("confidence"), "—"),
         }
         for index, (claim, quote) in enumerate(zip(column.contending, quotes))
     ]
+
+
+def _source(method: Optional[str], evidence: Optional[str], files: SourceFiles) -> str:
+    """Where a description is stated: its type of source (:data:`SOURCE_TYPE`), then
+    where it is in ``files``; :data:`SOURCE_TYPE`'s none, for a column nothing
+    describes."""
+    kind = SOURCE_TYPE.get(method or "none", method or "")
+    return " · ".join(part for part in (kind, source_location(evidence or "", files)) if part)
 
 
 def sources_of(column: ResolvedColumn) -> list[Optional[Source]]:

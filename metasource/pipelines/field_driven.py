@@ -22,7 +22,7 @@ from metasource.pipelines.catalog import DEFAULT_BUNDLE, resolve_directory
 from metasource.pipelines.external_lookup import look_up
 from metasource.pipelines.extraction import extract
 from metasource.pipelines.models import Arbitration, Judges, Readers, TermChoosing
-from metasource.pipelines.routing import DEFAULT_STANDARD, route
+from metasource.pipelines.routing import DEFAULT_SCHEMA, route
 from metasource.router import FieldPlan, ResolvedBundle
 
 
@@ -41,7 +41,7 @@ class FieldDrivenRun:
 
     resolved: ResolvedBundle
     field_plan: FieldPlan
-    standard: str
+    schema: str
     extracted: Optional[MetadataRecord] = None
     seconds: Dict[str, float] = field(default_factory=dict)
     llm_calls: Dict[str, int] = field(default_factory=dict)
@@ -56,7 +56,7 @@ class FieldDrivenRun:
 
 def run(
     bundle: Path = DEFAULT_BUNDLE,
-    standard: str = DEFAULT_STANDARD,
+    schema: str = DEFAULT_SCHEMA,
     *,
     dictionaries: Optional[List[str]] = None,
     documents: Optional[List[str]] = None,
@@ -69,7 +69,7 @@ def run(
     lookups: bool = False,
     choosing: Optional[TermChoosing] = None,
 ) -> FieldDrivenRun:
-    """Resolve the bundle, route the standard over it, and extract the record.
+    """Resolve the bundle, route the schema over it, and extract the record.
 
     ``dictionaries`` and ``documents`` narrow what the *resolver* reads, by filename;
     ``searched`` narrows which of the resolution's documents the *router* reads, as
@@ -81,7 +81,7 @@ def run(
     judge decided, so a run with ``judges`` off either stops here or raises
     :class:`~metasource.extract.UnjudgedRouting`; which of the two is the caller's to
     say, not this function's to guess. ``lookups`` runs the external lookup after
-    extraction: the public registries the standard names are asked about the record,
+    extraction: the public registries the schema names are asked about the record,
     which contacts them; ``choosing`` decides which ontology term a value means.
     """
     seconds: Dict[str, float] = {}
@@ -91,15 +91,15 @@ def run(
     )
     seconds["resolve"], started = time.monotonic() - started, time.monotonic()
     field_plan = route(
-        resolved, standard, candidates=candidates, judges=judges, documents=searched
+        resolved, schema, candidates=candidates, judges=judges, documents=searched
     )
     seconds["route"], started = time.monotonic() - started, time.monotonic()
     record = found = None
     if extracting:
-        record = extract(field_plan, resolved, standard,
+        record = extract(field_plan, resolved, schema,
                          arbiter=(arbitration or Arbitration()).arbiter)
         seconds["extract"], started = time.monotonic() - started, time.monotonic()
         if lookups:
-            found = look_up(record, standard, chooser=(choosing or TermChoosing()).chooser)
+            found = look_up(record, schema, chooser=(choosing or TermChoosing()).chooser)
             seconds["external-lookup"] = time.monotonic() - started
-    return FieldDrivenRun(resolved, field_plan, standard, record, seconds, lookups=found)
+    return FieldDrivenRun(resolved, field_plan, schema, record, seconds, lookups=found)

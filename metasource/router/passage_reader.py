@@ -51,7 +51,7 @@ from metasource.router.judge import (
     field_lines,
     in_groups,
 )
-from metasource.standards import FieldSpec
+from metasource.schemas import FieldSpec
 
 
 def passage_card(candidate: EvidenceRef, text: str) -> Dict[str, Any]:
@@ -68,7 +68,7 @@ class RecordRequest:
     """A passage, read for the records it describes of one property that repeats."""
 
     group: str                       # the property's path: method/condition
-    description: str                 # its definition, as the standard gives it
+    description: str                 # its definition, as the schema gives it
     identified_by: Tuple[str, ...]   # the fields that tell its records apart
     fields: Sequence[FieldSpec]      # every field of it
     passage: Dict[str, Any]
@@ -106,18 +106,31 @@ class PassageReader:
         return [self.read_records(request=request) for request in requests]
 
 
+#: What both prompts say of what the model knows: it is not in the passage. Models fill a
+#: field with what they know of a thing a sentence names, quoting that sentence. The
+#: example is from a subject no schema here has, as every prompt's is
+#: (``tests/test_llm_roles.py``): one from the schema measured would tell the model what
+#: to do for that schema alone.
+ONLY_THE_PASSAGE = (
+    "Give only what the passage says. What you know about the things it names is not in "
+    "the passage: a sentence that names a car model does not state its maker or its "
+    "engine. The value must be in the sentence you quote, written there or said in "
+    "other words (\"€12\" says euros); when it is not, leave the field out.\n\n"
+)
+
+
 PROMPT = (
     "You read a passage from a dataset's documentation and decide, for each metadata "
     "field, whether the passage states the value that field asks for.\n\n"
     "A field is stated only if the passage gives *the value the field asks for*. "
     "Mentioning a related topic is not enough, and neither is a value of a different "
-    "quantity: a field wanting the temperature the animals were held at is not "
-    "answered by the temperature a sample was analysed at.\n\n"
+    "quantity: a field wanting the price a product was sold at is not answered by the "
+    "price it was bought in at.\n\n"
     "Most fields are not stated in any given passage. Leaving a field out of your "
     "answer is the normal, expected outcome — a wrong answer is far worse than none.\n\n"
     "A field the passage says does not apply to this study — the thing it asks about "
-    "was not done or does not exist: \"the animals were not acclimated\" for an "
-    "acclimation temperature — is answered not_applicable=true, with the sentence that "
+    "was not done or does not exist: \"no discount was offered\" for a discount rate — "
+    "is answered not_applicable=true, with the sentence that "
     "says so quoted. Only when the passage says so: a field it is silent on is left "
     "out.\n\n"
     "Quote the sentence that states the value, copied exactly from its first word to "
@@ -126,14 +139,14 @@ PROMPT = (
     "Give the value in the field's type, read from the sentences you quote: the bare "
     "value, not a sentence about it. A str field takes the phrase that states it, "
     "without the words around it; an int or float field takes a number; a list field "
-    "takes a list; a dict field takes an object. Do not use anything you know about "
-    "the dataset that the passage does not say.\n\n"
-    "Return ONE JSON object with an entry for each field the passage states, or says "
+    "takes a list; a dict field takes an object.\n\n"
+    + ONLY_THE_PASSAGE
+    + "Return ONE JSON object with an entry for each field the passage states, or says "
     "does not apply, and for no other field: a field left out is one the passage does "
     "not state, and {{}} is the answer for a passage that states none. Each entry maps "
     'the field name to {{"value": <the value, or null when the field does not apply>, '
     '"quotes": [<the sentence(s) that state it, or that it does not apply>], '
-    '"not_applicable": true|false, "because": <why>, '
+    '"not_applicable": true|false, "because": <what in the quoted sentence states it>, '
     '"confidence": "high"|"medium"|"low"}}. No prose outside the JSON, no code '
     "fence.\n\n"
     # The passage precedes the fields so that calls over one passage share a prefix.
@@ -148,7 +161,7 @@ RECORDS_PROMPT = (
     "property of the study: {group} — {description}\n\n"
     "A study can have several of these, and the values of one belong together: list "
     "each one the passage describes as one record, with the values the passage gives "
-    "for it. Records are told apart by {identified_by}: two temperatures tested are two "
+    "for it. Records are told apart by {identified_by}: two prices tested are two "
     "records. A value the passage states for all of them goes in each.\n\n"
     "Give a field in a record only when the passage states its value for that record, "
     "and leave every other field out. Most passages describe none: an empty list is the "
@@ -158,9 +171,9 @@ RECORDS_PROMPT = (
     'its last — never shortened, never with "..." in it.\n\n'
     "Give each value in the field's type, read from the sentence you quote: the bare "
     "value, not a sentence about it. A str field takes the phrase that states it, "
-    "without the words around it; an int or float field takes a number. Do not use "
-    "anything you know about the dataset that the passage does not say.\n\n"
-    'Return ONE JSON object {{"records": [{{"<field>": {{"value": <the value>, '
+    "without the words around it; an int or float field takes a number.\n\n"
+    + ONLY_THE_PASSAGE
+    + 'Return ONE JSON object {{"records": [{{"<field>": {{"value": <the value>, '
     '"quote": "<the sentence that states it>"}}, ...}}, ...], "because": <why>, '
     '"confidence": "high"|"medium"|"low"}}. No prose outside the JSON, no code fence.\n\n'
     'PASSAGE ({ref}):\n"""\n{text}\n"""\n\n'
@@ -244,9 +257,12 @@ class LLMPassageReader(PassageReader):
 def _referee(data: Any, passage: Dict[str, Any]) -> Verdict:
     """Validate one field's answer against the passage the call showed.
 
-    No quote is not a citation, and an answer with any quote not found in the passage
-    is not grounded: either is kept but capped at ``low``. A lone ``"quote"`` string —
-    the older reply shape — is read as a list of one.
+    An answer with no quote, or with a quote not found in the passage, is not grounded:
+    either is kept, capped at ``low``, and marked where it is shown — *no quote given*,
+    *quote not found*. Extraction takes no value from a sentence that is not there, so
+    kept, such an answer only records what the model said: often a value it named from
+    what it knows, a species' family, worth keeping to study. A lone ``"quote"`` string
+    — the older reply shape — is read as a list of one.
 
     The value is kept as given, or ``None`` when there is none: whether the passage
     states the field is the routing's question, and a stated field with no value still

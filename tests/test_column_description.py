@@ -24,11 +24,11 @@ from metasource.router import FieldPlan, ResolvedBundle, StatedValue, resolve_ca
 from metasource.router.column_matcher import LLMColumnMatcher
 from metasource.router.passage_reader import LLMPassageReader
 from metasource.router.route import FieldRouting, source_type
-from metasource.standards import read_standard
+from metasource.schemas import read_schema
 from metasource.tools.base import clear_registry
 from local_demo import setUpModule  # noqa: E402,F401 — data/, connections kept aside
 
-STANDARD = """
+SCHEMA = """
 name: description_test
 fields:
   trait_name:
@@ -82,8 +82,8 @@ class DescriptionBase(unittest.TestCase):
             "units": ["days", ""],
         }).to_csv(self.dir / "codebook.csv", index=False)
         (self.dir / "readme.md").write_text(README)
-        (self.dir / "standard.yaml").write_text(STANDARD)
-        self.standard = str(self.dir / "standard.yaml")
+        (self.dir / "schema.yaml").write_text(SCHEMA)
+        self.schema = str(self.dir / "schema.yaml")
         self.catalog = resolve_catalog(
             create_context(str(self.dir / "growth.csv"), name="growth"),
             sources=[create_context(str(self.dir / "codebook.csv"), name="codebook")])
@@ -93,7 +93,7 @@ class DescriptionBase(unittest.TestCase):
 
     def _plan(self, matched: str = MATCHED) -> FieldPlan:
         return route_fields(
-            read_standard(self.standard), catalog=self.catalog,
+            read_schema(self.schema), catalog=self.catalog,
             docs=[create_context(str(self.dir / "readme.md"), name="readme")],
             matcher=LLMColumnMatcher(_scripted(matched)),
             reader=LLMPassageReader(_scripted("{}")),
@@ -140,7 +140,7 @@ class RoutingTest(DescriptionBase):
 
 class ExtractionTest(DescriptionBase):
     def test_the_value_is_read_from_the_data_dictionary_s_row_not_the_cells(self):
-        record = extract_fields(self._plan(), self._resolved(), self.standard)
+        record = extract_fields(self._plan(), self._resolved(), self.schema)
         unit = record.values["trait_unit"]
         self.assertEqual((unit.value, unit.status), ("days", "filled"))
         self.assertEqual(unit.citation, "codebook row 'dev_time'")
@@ -159,7 +159,7 @@ class ExtractionTest(DescriptionBase):
         plan.routings["trait_unit"].description_values = [StatedValue(
             value="days", quotes=(README[start:end],), citations=(f"readme#{start}-{end}",),
             confidence="high")]
-        unit = extract_fields(plan, self._resolved(), self.standard).values["trait_unit"]
+        unit = extract_fields(plan, self._resolved(), self.schema).values["trait_unit"]
         self.assertEqual(unit.value, "days")
         self.assertEqual(unit.citation, f"readme#{start}-{end}")
 
@@ -167,13 +167,13 @@ class ExtractionTest(DescriptionBase):
         plan = self._plan()
         plan.routings["trait_unit"].description_values = [StatedValue(
             value="days", quotes=("",), citations=(None,), confidence="high")]
-        unit = extract_fields(plan, self._resolved(), self.standard).values["trait_unit"]
+        unit = extract_fields(plan, self._resolved(), self.schema).values["trait_unit"]
         self.assertIsNone(unit.value)
         self.assertIn("catalog cites no source", unit.reason)
 
     def test_without_the_data_dictionary_the_row_cannot_be_read(self):
         unit = extract_fields(self._plan(), self._resolved(codebooks=False),
-                              self.standard).values["trait_unit"]
+                              self.schema).values["trait_unit"]
         self.assertIsNone(unit.value)
         self.assertIn("no data dictionary", unit.reason)
 
@@ -187,7 +187,8 @@ class AppTest(DescriptionBase):
         self.assertEqual((mapped.type, mapped.value), ("description", "days"))
         self.assertEqual(str(mapped.source), "codebook#row 'dev_time'")
         [row] = rows_of("trait_unit", routing, judged=True)
-        self.assertEqual(row["Source type"], "▤ column description")
+        self.assertEqual(row["Mapped source"],
+                         "▤ column description · codebook#row 'dev_time'")
 
     def test_a_row_read_shows_as_the_data_dictionary_s_row(self):
         from demo.components.sources import of_evidence

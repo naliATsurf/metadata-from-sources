@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from typing import Callable, Optional
 
 import streamlit as st
 
@@ -38,7 +39,7 @@ def in_repo(path: Path) -> str:
         return str(resolved)
 
 # The folders at the top of the workspace that hold output rather than bundles.
-NOT_BUNDLES = ("sample_output", "output", "standards")
+NOT_BUNDLES = ("sample_output", "output", "schemas")
 
 #: The two source kinds a bundle carries besides its data tables.
 CODEBOOKS, DOCUMENTS = 0, 1
@@ -96,11 +97,16 @@ def bundle_picker(action: argparse.Action, key: str) -> Path:
     return pick_bundle(key, "Bundle", default=Path(action.default), help=action.help or "")
 
 
-def pick_bundle(key: str, label: str, *, default: Path, help: str) -> Path:
+def pick_bundle(key: str, label: str, *, default: Path, help: str,
+                buttons: Optional[Callable[[Path], None]] = None) -> Path:
     """One of the bundles in the workspace, or in the workspace's Datasets folder on a
     remote storage, or a folder chosen with **Browse…**, which walks the remote storages
     too (:mod:`demo.workspace_folders`). One from a remote storage is fetched once it is
     picked, and checked against the storage each time it is picked anew.
+
+    The picker takes the whole width it is given, since a folder is named with the path
+    it is in, which a narrow one cuts off. **Browse…** is under it, with the page's own
+    buttons for the folder chosen (``buttons``), in a row.
 
     Every folder in the Datasets folder is offered, as the layout says, and none in
     them: a dataset's own files are read, not its folders'. One with no table directly
@@ -114,6 +120,8 @@ def pick_bundle(key: str, label: str, *, default: Path, help: str) -> Path:
         label: The picker's label.
         default: The bundle chosen at first, the shipped example.
         help: The picker's help text.
+        buttons: Draws the page's own buttons for the folder chosen, beside
+            **Browse…**.
 
     Returns:
         The chosen bundle directory.
@@ -141,17 +149,19 @@ def pick_bundle(key: str, label: str, *, default: Path, help: str) -> Path:
     told = browsed is not None and kept in options
     if told:
         st.session_state[key] = kept
-    with st.container(horizontal=True, vertical_alignment="bottom", gap="small"):
-        choice = keep(key, st.selectbox(
-            label, options, index=0 if told else starting_index(key, options, first),
-            format_func=bundle_label, help=help, key=key,
-        ))
+    choice = keep(key, st.selectbox(
+        label, options, index=0 if told else starting_index(key, options, first),
+        format_func=bundle_label, help=help, key=key,
+    ))
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
         browse_button(
             f"{key}.browse", root=workspace.root(), start=REPO / choice,
             folders=workspace_folders.browsed, root_name=workspace.root_name(),
             help="Choose a folder in the workspace, or in a remote storage, under "
                  "remote: the folder you choose there is fetched, and only it.",
         )
+        if buttons is not None:
+            buttons(REPO / choice)
     problem = workspace_folders.ready(REPO / choice, picked_by=key)
     if problem:
         st.error(problem)
